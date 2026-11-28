@@ -136,6 +136,10 @@ native/browser driver. Receiver-delivery and encoded-event diagnostics are
 mandatory for this path. Source hashing and container mounts include current N11
 helpers. A shared native-software identity function binds the prepared plan to
 the actual driver context; it is distinct from the broader source-manifest hash.
+The relay shares the exact challenge grammar with the host and enables both raw
+browser modules and the protected telemetry route for every challenge/control
+variant. Script mounts cover both the Python and Node import roots, including
+relative N11 helpers used by the relay; cached helper copies are not a fallback.
 
 The one-shot collector retains original acquisition/plan/exclusion bytes,
 complete command strings and three raw phase captures. It never emits an N2

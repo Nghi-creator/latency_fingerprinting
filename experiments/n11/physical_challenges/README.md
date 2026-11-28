@@ -41,3 +41,50 @@ creates six synthetic cases and frozen source copies, then runs every replay
 gate. Its identifiers are software vectors, not allocated research acquisitions.
 It makes no claim about physical dose or live media behavior. Keep this output
 separate from native pilot and study evidence.
+
+## Bounded native engineering pilot
+
+The v2 `prepare_pilot` freezes a successor review subject for four ordered cases: the matched
+no-injection control, simultaneous delay/pressure, delay-to-pressure and
+pressure-to-delay. It requires a reviewed, terminal predecessor and its exact
+carried-forward exclusion ledger, a fresh pilot identity, an idle Docker runtime
+and the exact cached Linux/arm64 image. Every predecessor slot is excluded,
+including its unstarted suffix; its authorization does not approve the successor.
+Preparation starts no container and creates no acquisition attempt.
+
+```sh
+.venv/bin/python -m experiments.n11.physical_challenges.prepare_pilot \
+  --producer "$PRODUCER_REPOSITORY" --docker "$DOCKER_BINARY" \
+  --image "$CACHED_IMAGE_DIGEST" --exclusions "$EXCLUSION_LEDGER" \
+  --pilot-id "$NEW_PILOT_ID" --prior-pilot-directory "$CLOSED_PILOT_DIRECTORY" \
+  --output-directory "$NEW_PILOT_DIRECTORY"
+```
+
+The review subject pins all core execution sources, frozen/current producer
+sources, interpreter/tool/browser executables, package lock files and Python
+distribution metadata. This is a recorded environment and file freeze, not
+independent runtime authentication. Collection requires a separate exact review
+receipt bound to the original `pilot.json` bytes and the four-case scope.
+
+After that review, launch `experiments.n11.physical_challenges.pilot` through the
+existing `experiments/run_study_job.py` durable supervisor with the declared
+900-second whole-job limit. Each case has a 120-second outer process watchdog;
+the existing 42-second container, 20-second condition, 40-second child failsafe
+and original cadence/read limits remain unchanged. Source/dependency/runtime
+checks run before and after each case. No image pull or rebuild is performed.
+
+Every case must reconstruct all measurement windows and reach its expected
+descriptive or changing-pair rejection state. Pressure-active phases must show
+positive CPU progress for both owned workers within the declared allocation.
+The existing 50% one-core plus throttling indicator is descriptive; it does not
+establish media degradation. This pilot performs no fitting or recognition.
+
+An exclusive pilot attempt marker prevents retry/resume. Durable progress is
+saved before acquisition and after verification. Any failure or interruption
+closes the remaining suffix; an abrupt termination without a terminal result
+leaves an uncertain attempted case, never implicit success. Preserve original
+captures and all unstarted cases. A new source or pilot requires a new review.
+Historical v1 preparations retain their fixed identity sets and frozen code.
+The v2 runner additionally verifies the predecessor's original approval, attempt,
+terminal result and complete exclusion chain before collection. Closed slots
+cannot be recycled, and a running or incomplete predecessor cannot seed a successor.
