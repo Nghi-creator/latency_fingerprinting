@@ -66,6 +66,12 @@ distribution metadata. This is a recorded environment and file freeze, not
 independent runtime authentication. Collection requires a separate exact review
 receipt bound to the original `pilot.json` bytes and the four-case scope.
 
+Git revisions are part of that identity even when commits contain identical file
+trees. Preparation requires consistent revisions across plans and rechecks both
+checkouts before publishing. Execution checks both revisions before creating an
+attempt marker and before/after each case. A later commit requires a new review
+subject; it does not permit rewriting a frozen plan.
+
 After that review, launch `experiments.n11.physical_challenges.pilot` through the
 existing `experiments/run_study_job.py` durable supervisor with the declared
 900-second whole-job limit. Each case has a 120-second outer process watchdog;
@@ -88,3 +94,52 @@ Historical v1 preparations retain their fixed identity sets and frozen code.
 The v2 runner additionally verifies the predecessor's original approval, attempt,
 terminal result and complete exclusion chain before collection. Closed slots
 cannot be recycled, and a running or incomplete predecessor cannot seed a successor.
+
+## Prospective matched-control experiment
+
+`prepare_study` prepares a separate 30-acquisition review subject after a completed
+four-case engineering pilot. It replays that pilot from its originals and requires
+the same producer/image plus the exact carried exclusion ledger. It collects no
+data. Proposed calibration is six complete blocks of the three `control_` recipes,
+covering all six orders. Twelve later cases contain three matched single-condition
+controls, three mixtures and three of each condition change.
+
+```sh
+.venv/bin/python -m experiments.n11.physical_challenges.prepare_study \
+  --producer "$PRODUCER_REPOSITORY" --docker "$DOCKER_BINARY" \
+  --image "$CACHED_IMAGE_DIGEST" --exclusions "$EXCLUSION_LEDGER" \
+  --study-id "$NEW_STUDY_ID" --session-id "$CORRELATED_SESSION_ID" \
+  --prior-pilot-directory "$COMPLETED_PILOT_DIRECTORY" \
+  --output-directory "$NEW_STUDY_DIRECTORY"
+```
+
+The new `n11-physical-challenge-condition-candidate-v1` reuses the unchanged exact
+shared-window separation, radius and gap arithmetic under a separate source and
+method identity. Only matching new single-condition control recipes may train it;
+old fits, engineering acquisitions and mixtures cannot enter that allocation.
+All eighteen leave-one-block-out certificates must pass. Zero variation does not
+require a MAD divisor. Calibration is frozen before any query acquisition; failed
+calibration leaves all twelve queries unstarted. Scoring rebuilds calibration and
+checks the original training file bytes. Its API takes no query condition label.
+
+Mixtures receive numerical predictions or abstentions without a single-condition
+accuracy target. Changing pairs have structural rejection and no distances, not
+computed abstentions. Valid measurement unavailability stays separate. Unexpected
+source/session/context/reuse rejection stops the remaining study after retaining
+its decision prefix. The outcome summary uses all planned query rows and reports
+control correctness only after scoring; mixture correctness is undefined.
+
+Execution through `study` requires a new exact review receipt bound to original
+`study.json` bytes and its thirty-case scope. Use the existing durable supervisor
+with the declared 5,400-second whole-job cap. Acquisition remains bounded to 120
+seconds per process and the unchanged 42-second container/20-second condition/
+40-second child/5-second action limits. Every source or acquisition failure stops
+the remaining run list, with no retries, replacement or resume. Individual
+numerical abstentions and structural changing rejections remain recorded outcomes.
+The declared single correlated host session establishes zero independent groups.
+
+Read-only fitting and scoring can be reproduced with `processor --study ...
+--producer ...`; query reproduction additionally requires `--query`, `--block`
+and `--session`. This replays source files and cannot launch collection. Component,
+candidate and summary authority flags remain false; a reviewed fixture experiment
+does not establish general fault diagnosis or broad N11 acceptance.

@@ -46,6 +46,21 @@ def inventory():
     )
 
 
+def verify_checkout_revisions(pilot):
+    """The collector canonically binds Git metadata as well as source file bytes."""
+    for repository in ("core", "producer"):
+        revision = subprocess.run(  # noqa: S603
+            ["git", "rev-parse", "HEAD"],  # noqa: S607 - same local Git used by preparation
+            cwd=pilot[repository],
+            check=True,
+            capture_output=True,
+            text=True,
+            timeout=15,
+        ).stdout.strip()
+        if revision != pilot[repository + "_revision"]:
+            raise ValueError(f"changed {repository} checkout revision")
+
+
 def write_new(path, value):
     with Path(path).open("x") as stream:
         json.dump(value, stream, indent=2)
@@ -181,7 +196,13 @@ def inspect_pilot(file, authorization):
         or auth.get("scope") != "four_case_engineering_only"
     ):
         raise ValueError("exact pilot review receipt required")
-    root = file.parent
+    return inspect_environment(p, file.parent)
+
+
+def inspect_environment(p, root):
+    """Shared frozen-file/runtime checks; callers first validate their own scope and approval."""
+    root = Path(root)
+    verify_checkout_revisions(p)
     producer = Path(p["producer"])
     for name, expected in p["core_sources"].items():
         if (
@@ -219,6 +240,8 @@ def inspect_pilot(file, authorization):
             or v["image"] != p["image"]
             or v["source_sha256"] != p["producer_sources"]
             or v["native_software_hash"] != p["native_software_hash"]
+            or v["producer_revision"] != p["producer_revision"]
+            or v["core_revision"] != p["core_revision"]
         ):
             raise ValueError("case source/recipe differs from pilot")
     docker = p["docker"]

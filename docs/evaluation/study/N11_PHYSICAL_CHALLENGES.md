@@ -268,8 +268,25 @@ The recipe inspector now reports runtime **unverified** by metadata inspection;
 the recipe content identities and authority/acceptance gates are unchanged. Older
 archived declaration reports retain their original software-state wording.
 
-Next are full source/media inspection and projection qualification, followed by
-a concretely reviewed bounded native engineering pilot. A
-prospective challenge study is a separate collection decision. Numerical counts
-and private session-specific allocations belong in the working plan, not in this
-reusable recipe contract.
+For each new producer source, require full source/media/projection inspection and
+a concretely reviewed bounded native engineering pilot. A prospective challenge
+study is a separate collection decision. Private session-specific allocations and
+review receipts belong in the working plan, not in this reusable recipe contract.
+
+The separate `physical_challenge_candidate` and `physical_challenge_study` modules
+provide matched-source calibration and prospective declarations. Training accepts
+only the three matching `control_` recipes. The existing condition-specific exact
+shared-window separation/radius/gap arithmetic is reused under a new method hash;
+the original candidate and descriptive projection contracts remain unchanged.
+No old fit or pilot observation is admitted as prospective training. Six complete
+control blocks and all eighteen fold certificates are required before any query.
+
+Query numerical scoring takes no single-condition truth argument. A stable mixture
+can receive a candidate prediction or abstention; no universal abstention or
+single-condition correctness target is prescribed. Changing pairs remain structural
+rejections with no numerical comparison. Unavailable measurements and invalid
+query context are distinct from computed abstention. The experimental processor
+requires original-file replay, retains every planned denominator, freezes fitting
+before query collection and checks training bytes before later scores. Its candidate
+and component reports do not grant acquisition, N2 or empirical authority. See the
+reusable [experiment procedure](../../../experiments/n11/physical_challenges/README.md).

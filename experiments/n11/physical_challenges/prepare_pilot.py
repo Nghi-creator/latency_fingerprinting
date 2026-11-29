@@ -15,6 +15,7 @@ from experiments.n11.physical_challenges.pilot import (
     pilot_ids,
     prior_exclusion_chain,
     sha,
+    verify_checkout_revisions,
     write_new,
 )
 from experiments.n11.physical_challenges.qualify import read_regular, verify_sources
@@ -129,6 +130,8 @@ def prepare(producer, image, exclusions, output, docker, *, pilot_id, prior_dire
     if any(
         v["source_sha256"] != p["source_sha256"]
         or v["native_software_hash"] != p["native_software_hash"]
+        or v["producer_revision"] != p["producer_revision"]
+        or v["core_revision"] != core_revision
         for v in plans
     ):
         raise ValueError("source changed between case preparations")
@@ -242,6 +245,7 @@ def prepare(producer, image, exclusions, output, docker, *, pilot_id, prior_dire
     ):
         raise ValueError("source/dependency change during preparation")
     pilot["content_hash"] = payload_hash(pilot)
+    verify_checkout_revisions(pilot)
     write_new(root / "pilot.json", pilot)
     write_new(
         root / "preflight.json",

@@ -11,8 +11,8 @@ from latency_fingerprinting.evaluation.protocols.physical_challenge_measurements
 from tests.evaluation.projections.test_event_span_projection import event_source
 
 
-def source(recipe="mixed_delay_pressure"):
-    a = json.loads(event_source()["acquisition_json"])
+def source(recipe="mixed_delay_pressure", identifier="event-fixture", arm=0):
+    a = json.loads(event_source(identifier, arm)["acquisition_json"])
     a.update(
         method="n11-physical-challenge-acquisition-v1",
         role="engineering_challenge_raw_phases_no_pair_or_diagnostic_label",

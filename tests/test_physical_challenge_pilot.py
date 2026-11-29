@@ -1,6 +1,7 @@
 """Bounded pilot mechanics and owned-workload evidence, without native collection."""
 
 import json
+import subprocess
 from copy import deepcopy
 
 import pytest
@@ -225,3 +226,73 @@ def test_successor_carries_every_closed_slot_and_does_not_reuse_authorization(tm
     (prior / "pilot-result.json").write_text(json.dumps(terminal))
     with pytest.raises(ValueError):
         prior_exclusion_chain(prior, carried)
+
+
+def test_revision_change_with_identical_files_stops_before_attempt(tmp_path):
+    from experiments.n11.physical_challenges.pilot import sha
+    from latency_fingerprinting.analytical.policy_release import payload_hash
+
+    def git(*args):
+        return subprocess.run(  # noqa: S603 - fixed local Git fixture arguments
+            ["git", "-C", str(tmp_path), *args],  # noqa: S607
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+
+    git("init", "-q")
+    commit = (
+        "-c",
+        "user.name=Fixture",
+        "-c",
+        "user.email=fixture@example.invalid",
+        "commit",
+        "-q",
+        "--allow-empty",
+        "-m",
+    )
+    git(*commit, "first")
+    original = git("rev-parse", "HEAD")
+    p = pilot()
+    p.update(
+        method="n11-physical-challenge-engineering-pilot-v2",
+        pilot_id="mxp1",
+        maximum_acquisitions=4,
+        retry_allowed=False,
+        stop_on_failure=True,
+        independent_support_groups=0,
+        core=str(tmp_path),
+        producer=str(tmp_path),
+        core_revision=original,
+        producer_revision=original,
+    )
+    p["content_hash"] = payload_hash({k: v for k, v in p.items() if k != "content_hash"})
+    file = tmp_path / "pilot.json"
+    file.write_text(json.dumps(p))
+    auth = tmp_path / "review.json"
+    auth.write_text(
+        json.dumps(
+            dict(
+                state="approved",
+                scope="four_case_engineering_only",
+                maximum_acquisitions=4,
+                retry_allowed=False,
+                pilot_sha256=sha(file.read_bytes()),
+            )
+        )
+    )
+    tree = git("rev-parse", "HEAD^{tree}")
+    git(*commit, "same files, different revision")
+    assert git("rev-parse", "HEAD^{tree}") == tree
+    with pytest.raises(ValueError, match="changed core checkout revision"):
+        inspect_pilot(file, auth)
+    assert not (tmp_path / "pilot.attempt.json").exists()
+    p["core_revision"] = git("rev-parse", "HEAD")
+    p["content_hash"] = payload_hash({k: v for k, v in p.items() if k != "content_hash"})
+    file.write_text(json.dumps(p))
+    approved = json.loads(auth.read_text())
+    approved["pilot_sha256"] = sha(file.read_bytes())
+    auth.write_text(json.dumps(approved))
+    with pytest.raises(ValueError, match="changed producer checkout revision"):
+        inspect_pilot(file, auth)
+    assert not (tmp_path / "pilot.attempt.json").exists()
