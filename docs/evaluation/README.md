@@ -1,8 +1,13 @@
 # Offline evaluation and N11 research
 
+The [completed frozen-fit transfer result](../../experiments/n11/physical-transfer-pxt1/README.md)
+retains all eighteen later-session outcomes (13 correct, 5 abstentions, 0 incorrect)
+and the limits of three same-host/boot sleep/wake resumptions.
+
 The [mixed/changing fixture result](../../experiments/n11/mixed-changing-mxs3/README.md)
 completes the 30-capture same-session experiment, including its mixture abstention
-and six structural transition rejections. Cross-session validation remains open.
+and six structural transition rejections. Its frozen-fit later-session result is
+reported above; independently validated transfer performance remains open.
 
 Start with the [interim fixture results](../../experiments/n11/receiver-ack-baseline-v1/README.md)
 for the completed 36-acquisition study: 15 correct, 3 abstentions and 0 incorrect

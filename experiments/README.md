@@ -6,6 +6,7 @@ raw/private captures and session notes remain ignored.
 
 | Directory | Scope |
 | --- | --- |
+| [`n11/physical-transfer-pxt1/`](n11/physical-transfer-pxt1/README.md) | Completed frozen-fit transfer across three same-host/boot sleep/wake sessions: 18 verified queries, 13 correct / 5 abstain / 0 incorrect |
 | [`n11/mixed-changing-mxs3/`](n11/mixed-changing-mxs3/README.md) | Completed same-session mixed/changing fixture experiment: 30 verified captures, 3 correct controls, mixtures with 2 CPU-pressure predictions / 1 abstention, and 6 structural changing-pair rejections |
 | [`n11/receiver-ack-baseline-v1/`](n11/receiver-ack-baseline-v1/README.md) | Interim same-session fixture results: 15 correct / 3 abstain / 0 incorrect, with all 18 query outcomes and public consistency verification |
 | [`p0/controlled-run-001/`](p0/controlled-run-001/) | Original P0 feasibility record and unvalidated seed fingerprint |

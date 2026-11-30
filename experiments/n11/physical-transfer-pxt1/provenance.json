@@ -1,0 +1,26 @@
+{
+  "completed_date": "2026-11-30",
+  "core_revision": "9a172399967bab5945b252d65cf019939fc5dd91",
+  "producer_revision": "36e2a3d1362477ffb80445a8dc07715d64444b46",
+  "frozen_fit_sha256": "sha256:a54565e4fc1730daa2c21fb9b6464fc60c931b7e76558ee3990feea6430209ba",
+  "baseline_frozen_fit_sha256": "sha256:a54565e4fc1730daa2c21fb9b6464fc60c931b7e76558ee3990feea6430209ba",
+  "source_manifest_sha256": "sha256:2c4db388617c5e56e36b8d9e543e3848b038cd0e42f88c5a23e8a649a7307ee5",
+  "native_software_sha256": "sha256:27b926a39fc7c1e119c61522b91b8ca0db5e43e735ce7cb787e0496caf51824d",
+  "image_sha256": "sha256:57b41b066c420e81170a052d6b7ba5eeacbe591ce42a5f21147c788ca255c724",
+  "transfer_method_release": "n11-physical-challenge-cross-session-candidate-v1",
+  "transfer_method_hash": "sha256:82603eac090da34ad5da8839c7df39f022b2c4c1ce096ea93562cf313c8c9ef7",
+  "baseline_public_bundle": "experiments/n11/mixed-changing-mxs3",
+  "baseline_public_provenance_sha256": "sha256:311497891974450fd1471b35d41ec421f15892deabef68a583a695066cfca635",
+  "original_transfer_sha256": "sha256:4c293b8906ec76f7022590c8468f5cb0553482a7ffa2bf9b799fde4e019992a7",
+  "original_transfer_result_sha256": "sha256:7637738594a4432b0d69e460c13ee951eb8f382bea305d04292e84ba07379c32",
+  "private_archive_sha256": "sha256:e6df51d7881802e65dd56238e32891bf15639d651280c76f7fbedd4f12d4dbb6",
+  "host_context": "same machine and boot, three same-day sleep/wake resumptions; final session network gateway changed",
+  "redactions": [
+    "absolute filesystem/archive paths",
+    "hostnames and usernames",
+    "boot/process/peer identifiers and network addresses",
+    "absolute session wall times; relative host-record offsets retained",
+    "raw telemetry and full numeric model/prediction bytes"
+  ],
+  "assurance": "sanitized views and local custody checks; not independent runtime or session authentication"
+}

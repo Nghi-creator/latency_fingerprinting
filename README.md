@@ -54,12 +54,18 @@ through required `--output` paths. Diagnostics go to stderr. Use
 
 ## Interim research results
 
+The [frozen-fit later-session experiment](experiments/n11/physical-transfer-pxt1/README.md)
+completed all 18 queries: **13 correct, 5 abstentions, 0 incorrect**. It reused the
+unchanged mxs3 fit across three same-day sleep/wake resumptions on one host/boot.
+The scoped transfer experiment is complete; independently validated support and
+broad N11 diagnosis acceptance remain open.
+
 The [mixed/changing N11 fixture experiment](experiments/n11/mixed-changing-mxs3/README.md)
 completed all 30 captures: calibration passed, the three held-out controls were
 correct, mixtures yielded two CPU-pressure predictions and one abstention, and
 six changing pairs structurally rejected before numerical comparison. The bundle
 retains all twelve query outcomes, earlier failures and public consistency checks.
-This is one correlated session; cross-session validation remains open. Mixture
+This is one correlated session; later-session transfer is reported separately above. Mixture
 decisions and structural rejections do not establish general fault diagnosis.
 
 The [completed N11 fixture study](experiments/n11/receiver-ack-baseline-v1/README.md)

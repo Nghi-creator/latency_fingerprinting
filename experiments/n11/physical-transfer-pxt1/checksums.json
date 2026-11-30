@@ -1,0 +1,12 @@
+{
+  "schema_version": "sha256-file-manifest-v1",
+  "files": {
+    "README.md": "sha256:42472d85854c01dcd3627ed2776f9a905035fba12dcd565cef64d558ec5ce80a",
+    "history.json": "sha256:03f65bf7af52d9479f91e08a727470bddf75bd840bdb58a791c956a363dac87e",
+    "outcomes.json": "sha256:4c05bc7b5c7d78cf08fe20f060f3793f1a0ae16e9eaeddac81b9ed28b3cdf7af",
+    "protocol.json": "sha256:df7f8109d86ecfda1475c3a66c24c6ad089763539ea533f8c7bb880c510437ba",
+    "provenance.json": "sha256:76488db4072b95b509f6f254990fec151779330d428f23255ec1e8b1ea05d778",
+    "verification.json": "sha256:06c1dff6fa8ca94c9a61bf235a834cba700c1c15ab574a4a14bc37c1c8412f64",
+    "verify_results.py": "sha256:7399c6cffa08de7183187708f30905cf9cf899e5331a60a2fafb8060cf9f1e38"
+  }
+}
