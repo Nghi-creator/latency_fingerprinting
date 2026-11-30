@@ -1,0 +1,518 @@
+{
+  "schema_version": "n11-mxs3-public-verification-v1",
+  "verified_acquisitions": 30,
+  "training_verified": 18,
+  "evaluation_verified": 12,
+  "failed_acquisitions": 0,
+  "unstarted": 0,
+  "fit_bytes_identical": true,
+  "prediction_bytes_identical": 12,
+  "originals_unchanged": true,
+  "receiver_reports": 3315,
+  "all_terminal_receiver_sequences_exact": true,
+  "all_30_scenes_workers_closed": true,
+  "all_camera_exit_codes_zero": true,
+  "active_peers": 0,
+  "running_containers_at_final_check": [],
+  "frozen_fit_sha256": "sha256:a54565e4fc1730daa2c21fb9b6464fc60c931b7e76558ee3990feea6430209ba",
+  "source_manifest_sha256": "sha256:2c4db388617c5e56e36b8d9e543e3848b038cd0e42f88c5a23e8a649a7307ee5",
+  "elapsed_seconds": 879.34,
+  "excluded_after_closure": 1078,
+  "empirical_acceptance": false,
+  "full_raw_replay_publicly_available": false,
+  "original_replay_verification_sha256": "sha256:a2250b055cab6362b74562b2d5cca747c3ae8b516d0fa785ed0b1f173993f492",
+  "cases": [
+    {
+      "acquisition_id": "n11-raw-mxs3-cal-001",
+      "role": "training",
+      "receiver_reports": 109,
+      "original_sha256": {
+        "acquisition.json": "sha256:e4b9cfbdce64123292445069b77fcaf04f3149c7fb7c36c9005f384c915ed511",
+        "plan.json": "sha256:8737b43d6cc5269291eb13855c86c370f9fe998d9243e9c7265c41a70b05824a",
+        "raw-export.json": "sha256:3e0373e024a32d9bc14c9e88e95ef04d8dc81e66674f88533554b10acf32fd0b",
+        "exclusions.json": "sha256:9e5aeb499b06a00547e1eca59c1abcd8b398bac8373182a048f1a69e1b9d1ac2"
+      },
+      "terminal_sequence": 108,
+      "scene_closed": true,
+      "workers_closed": true,
+      "active_peers": 0,
+      "camera_exit_code": 0
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-cal-002",
+      "role": "training",
+      "receiver_reports": 110,
+      "original_sha256": {
+        "acquisition.json": "sha256:1b064f8aaf9413da0bfe3945e70b293c51dfd44827f7439990b2e65aced0aa76",
+        "plan.json": "sha256:4bf686630b5e4c15f4ffc9aa69fa84db780dcb6f208fda7249f585ae7d5b6cfa",
+        "raw-export.json": "sha256:6b2342bba50253a5f8a5df9a7365e2cabcaa6e4a2eaf50511cc8d598c3f49be7",
+        "exclusions.json": "sha256:9e5aeb499b06a00547e1eca59c1abcd8b398bac8373182a048f1a69e1b9d1ac2"
+      },
+      "terminal_sequence": 109,
+      "scene_closed": true,
+      "workers_closed": true,
+      "active_peers": 0,
+      "camera_exit_code": 0
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-cal-003",
+      "role": "training",
+      "receiver_reports": 110,
+      "original_sha256": {
+        "acquisition.json": "sha256:d0c51e7cdb788dd418d35f15eb48a160b97732f8a5c6e73c191dbecd5c1d509a",
+        "plan.json": "sha256:2ea84a4367749127f9163d517155414c10f706abab0c8954e7724418ef3d7ec5",
+        "raw-export.json": "sha256:19129d737ac6e9cbbc4522b9416f3b488f09b27f212cbdc7d0d0c89f52c1ac68",
+        "exclusions.json": "sha256:9e5aeb499b06a00547e1eca59c1abcd8b398bac8373182a048f1a69e1b9d1ac2"
+      },
+      "terminal_sequence": 109,
+      "scene_closed": true,
+      "workers_closed": true,
+      "active_peers": 0,
+      "camera_exit_code": 0
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-cal-004",
+      "role": "training",
+      "receiver_reports": 109,
+      "original_sha256": {
+        "acquisition.json": "sha256:5f2fdeb6427455d66587505fdc9488ee1e8291cfb1c07f52e814f5c60463d9c5",
+        "plan.json": "sha256:cc339af12d794153c51dc37b4b069c984ef595f5e57411d9b8846b848e9b67d6",
+        "raw-export.json": "sha256:6efe2a8dabbc190427b2c9da240bae2cab58dae4507e83974e1e198a09d23b9a",
+        "exclusions.json": "sha256:9e5aeb499b06a00547e1eca59c1abcd8b398bac8373182a048f1a69e1b9d1ac2"
+      },
+      "terminal_sequence": 108,
+      "scene_closed": true,
+      "workers_closed": true,
+      "active_peers": 0,
+      "camera_exit_code": 0
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-cal-005",
+      "role": "training",
+      "receiver_reports": 110,
+      "original_sha256": {
+        "acquisition.json": "sha256:ab2fb2ba8d83d5ec6752213450b64849475bde2d24a0aba1692df013d6acf812",
+        "plan.json": "sha256:b74481de853040b0f00cd8be204039d87d8dba3f5fbc2078ace78cdb7eeb6258",
+        "raw-export.json": "sha256:41be0ec4d73a9fbfb4380532490b38c78391971aedf4a4527773d8d83dce27e3",
+        "exclusions.json": "sha256:9e5aeb499b06a00547e1eca59c1abcd8b398bac8373182a048f1a69e1b9d1ac2"
+      },
+      "terminal_sequence": 109,
+      "scene_closed": true,
+      "workers_closed": true,
+      "active_peers": 0,
+      "camera_exit_code": 0
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-cal-006",
+      "role": "training",
+      "receiver_reports": 109,
+      "original_sha256": {
+        "acquisition.json": "sha256:a84077a043e6899232cb137117b7a19994d3b0df2e0bbb7c61c9218110c1a16c",
+        "plan.json": "sha256:41b5da4f58b912e34d82d38535cec404d7917e08058b4f07ad3bc25c9db63244",
+        "raw-export.json": "sha256:7ac92e5018a40abb10ca589389199e723d1e6134492bebe9946e1ce929972054",
+        "exclusions.json": "sha256:9e5aeb499b06a00547e1eca59c1abcd8b398bac8373182a048f1a69e1b9d1ac2"
+      },
+      "terminal_sequence": 108,
+      "scene_closed": true,
+      "workers_closed": true,
+      "active_peers": 0,
+      "camera_exit_code": 0
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-cal-007",
+      "role": "training",
+      "receiver_reports": 109,
+      "original_sha256": {
+        "acquisition.json": "sha256:65bed2b0b6e6fd85647a96ea6443d960f695536489e8875bc385c374b3f25425",
+        "plan.json": "sha256:48e95f3716d5225a308d63b3c27891ee516f25758855cd21c0bdf1c7ab0b1311",
+        "raw-export.json": "sha256:07000695291322d763d8261b2546feff343a995f019c2b88f14ba098dfb1d917",
+        "exclusions.json": "sha256:9e5aeb499b06a00547e1eca59c1abcd8b398bac8373182a048f1a69e1b9d1ac2"
+      },
+      "terminal_sequence": 108,
+      "scene_closed": true,
+      "workers_closed": true,
+      "active_peers": 0,
+      "camera_exit_code": 0
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-cal-008",
+      "role": "training",
+      "receiver_reports": 109,
+      "original_sha256": {
+        "acquisition.json": "sha256:87daf49fb52c532a5a02646b1dd3a7ece93ed44c60b76cfa39f0d50957856e09",
+        "plan.json": "sha256:963cefed7610cf36d766d66cc22d06a4f152edf439109a82c7fd5c930f33a263",
+        "raw-export.json": "sha256:307624bdd4586ada77b918eb6f87861998a50e961aebce286033897e603043c4",
+        "exclusions.json": "sha256:9e5aeb499b06a00547e1eca59c1abcd8b398bac8373182a048f1a69e1b9d1ac2"
+      },
+      "terminal_sequence": 108,
+      "scene_closed": true,
+      "workers_closed": true,
+      "active_peers": 0,
+      "camera_exit_code": 0
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-cal-009",
+      "role": "training",
+      "receiver_reports": 110,
+      "original_sha256": {
+        "acquisition.json": "sha256:bf50c3726f34f462c0e599acf4c2addf42e3fcbfdd01f19d5ffc1e61994eaf61",
+        "plan.json": "sha256:9f6930922a0566454a1ff37f7093990a1e16408737f04d81fe07e30daeb2100f",
+        "raw-export.json": "sha256:2a70142447a70059fbf5cf011f07d6e2e35a78d58c45186ad1c9a3ecca4bfc0d",
+        "exclusions.json": "sha256:9e5aeb499b06a00547e1eca59c1abcd8b398bac8373182a048f1a69e1b9d1ac2"
+      },
+      "terminal_sequence": 109,
+      "scene_closed": true,
+      "workers_closed": true,
+      "active_peers": 0,
+      "camera_exit_code": 0
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-cal-010",
+      "role": "training",
+      "receiver_reports": 110,
+      "original_sha256": {
+        "acquisition.json": "sha256:e5f7bd0dd7d2dbe8c1c3ee6c49d299d368e7164f803551e5872181f4b9064a55",
+        "plan.json": "sha256:fe0b5c03bc14ed75c739366d9229b1ceff64666766650e0d4734c7797d9d2fa0",
+        "raw-export.json": "sha256:e3ef93e5371269299ea7d8e5d157bafcd75c0f5a9e581f6e144bc1297ed3056c",
+        "exclusions.json": "sha256:9e5aeb499b06a00547e1eca59c1abcd8b398bac8373182a048f1a69e1b9d1ac2"
+      },
+      "terminal_sequence": 109,
+      "scene_closed": true,
+      "workers_closed": true,
+      "active_peers": 0,
+      "camera_exit_code": 0
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-cal-011",
+      "role": "training",
+      "receiver_reports": 110,
+      "original_sha256": {
+        "acquisition.json": "sha256:54a8b7af63d3e3a096dd49572189e6bec2800218d59c02936eb8aa4d92cc2fb6",
+        "plan.json": "sha256:b0b3d30f83d21fa074ac786a8dddc8a36a60dae42c782c3fa439f73598ce2111",
+        "raw-export.json": "sha256:ab33cf35434efe37ae3073174948f971b7b30b26783c22ea3b99a534982c5bc7",
+        "exclusions.json": "sha256:9e5aeb499b06a00547e1eca59c1abcd8b398bac8373182a048f1a69e1b9d1ac2"
+      },
+      "terminal_sequence": 109,
+      "scene_closed": true,
+      "workers_closed": true,
+      "active_peers": 0,
+      "camera_exit_code": 0
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-cal-012",
+      "role": "training",
+      "receiver_reports": 109,
+      "original_sha256": {
+        "acquisition.json": "sha256:26a93c23d032b3e8ae3cf4352c1c19e4e256f9c41d58397b96690416b4abdd07",
+        "plan.json": "sha256:16cd51b11b4cb155abc3903bbae1dddff7e5a91a21d3fc2ca7d1aed760948a9b",
+        "raw-export.json": "sha256:e8ea3326283b8214e23f6dac9a2019273997823dc7a574fce3deaeedeb9cef2b",
+        "exclusions.json": "sha256:9e5aeb499b06a00547e1eca59c1abcd8b398bac8373182a048f1a69e1b9d1ac2"
+      },
+      "terminal_sequence": 108,
+      "scene_closed": true,
+      "workers_closed": true,
+      "active_peers": 0,
+      "camera_exit_code": 0
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-cal-013",
+      "role": "training",
+      "receiver_reports": 110,
+      "original_sha256": {
+        "acquisition.json": "sha256:26641877793e1ae0a79cb9f397c40cd682e70004da6e08d3803db101b1924fa3",
+        "plan.json": "sha256:3a7ad2366d82b9f000db28671382a728486e3511e68cc142946ca73bf0d1d4f1",
+        "raw-export.json": "sha256:fa9562221d7af22a1aa126af9d57db0005b5c232350b3e6f33a2c2b861ecb050",
+        "exclusions.json": "sha256:9e5aeb499b06a00547e1eca59c1abcd8b398bac8373182a048f1a69e1b9d1ac2"
+      },
+      "terminal_sequence": 109,
+      "scene_closed": true,
+      "workers_closed": true,
+      "active_peers": 0,
+      "camera_exit_code": 0
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-cal-014",
+      "role": "training",
+      "receiver_reports": 110,
+      "original_sha256": {
+        "acquisition.json": "sha256:3a8dfee22c50f89129725dc869b84bdbc682a558fa5c4457d8ffcdb25455fb8f",
+        "plan.json": "sha256:d203d829aa73b72202152481779f6beb2310f59e8ad7baae764202a2d1863335",
+        "raw-export.json": "sha256:b09d27faffec18556439b8dfbd54fe7ba5d4dd9c7b3892de7015df8f9333ceaf",
+        "exclusions.json": "sha256:9e5aeb499b06a00547e1eca59c1abcd8b398bac8373182a048f1a69e1b9d1ac2"
+      },
+      "terminal_sequence": 109,
+      "scene_closed": true,
+      "workers_closed": true,
+      "active_peers": 0,
+      "camera_exit_code": 0
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-cal-015",
+      "role": "training",
+      "receiver_reports": 108,
+      "original_sha256": {
+        "acquisition.json": "sha256:c9018f02669f2a747944e4c370592af4737c4786a156fd20e66b353c833aee57",
+        "plan.json": "sha256:79f9a0ca43e41aa190c8a628f407d471158c7c5824cc28fa2e13233599f00c9c",
+        "raw-export.json": "sha256:0ce1ca41fa181f2643d6f87b29988a5bbd8b1247418d81c982c1532a755abb02",
+        "exclusions.json": "sha256:9e5aeb499b06a00547e1eca59c1abcd8b398bac8373182a048f1a69e1b9d1ac2"
+      },
+      "terminal_sequence": 107,
+      "scene_closed": true,
+      "workers_closed": true,
+      "active_peers": 0,
+      "camera_exit_code": 0
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-cal-016",
+      "role": "training",
+      "receiver_reports": 110,
+      "original_sha256": {
+        "acquisition.json": "sha256:f7f9336ed4779e2c49925adb94007302daa3455ff4753197088937747291369a",
+        "plan.json": "sha256:49f3f183b2e60369b38e01c307eb8bcf515dbf1f29187a5d4a4bcbf540e04637",
+        "raw-export.json": "sha256:5e350642f40e6e053b359c0d29496e9c3c00b94438151850814b0b2a03b189c1",
+        "exclusions.json": "sha256:9e5aeb499b06a00547e1eca59c1abcd8b398bac8373182a048f1a69e1b9d1ac2"
+      },
+      "terminal_sequence": 109,
+      "scene_closed": true,
+      "workers_closed": true,
+      "active_peers": 0,
+      "camera_exit_code": 0
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-cal-017",
+      "role": "training",
+      "receiver_reports": 109,
+      "original_sha256": {
+        "acquisition.json": "sha256:3307cde71e17c2960fc3cc8f9b532c3a6e853ba9111265c94aa8d8346c62f986",
+        "plan.json": "sha256:0563ff27016fea0bd94ab78114d367ecde14261aef4a54f8a6bd55b850275e58",
+        "raw-export.json": "sha256:5ce5872736820679f1a12768442e2c0154851b3e92079278871a066d96b9572e",
+        "exclusions.json": "sha256:9e5aeb499b06a00547e1eca59c1abcd8b398bac8373182a048f1a69e1b9d1ac2"
+      },
+      "terminal_sequence": 108,
+      "scene_closed": true,
+      "workers_closed": true,
+      "active_peers": 0,
+      "camera_exit_code": 0
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-cal-018",
+      "role": "training",
+      "receiver_reports": 110,
+      "original_sha256": {
+        "acquisition.json": "sha256:af06f662590e8e12f112ef2b350fc7c52a0448c7ec9cd00f896d29b22832a8e5",
+        "plan.json": "sha256:a491e5495fe735744f188ebc8a86114968ae0ab93c2025f4809da97370b26d95",
+        "raw-export.json": "sha256:9daba259ce3f6b37c2da7ed671c9afe1f713a889826cde33a66bcfff6d3457fb",
+        "exclusions.json": "sha256:9e5aeb499b06a00547e1eca59c1abcd8b398bac8373182a048f1a69e1b9d1ac2"
+      },
+      "terminal_sequence": 109,
+      "scene_closed": true,
+      "workers_closed": true,
+      "active_peers": 0,
+      "camera_exit_code": 0
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-qry-001",
+      "role": "query",
+      "receiver_reports": 109,
+      "original_sha256": {
+        "acquisition.json": "sha256:da35afdf9b9ea2ea91dcec80edba5f3ff8685214f0ffb85004b604d1f75f54b0",
+        "plan.json": "sha256:3c308eb32e9cfa985d24fd7592e22b213c29d475a2a24545822b79a6570f9b8a",
+        "raw-export.json": "sha256:08b9640715d94d289665e05a1f970bb1c2ad5126ea6432bc3198969ec357ee00",
+        "exclusions.json": "sha256:9e5aeb499b06a00547e1eca59c1abcd8b398bac8373182a048f1a69e1b9d1ac2"
+      },
+      "terminal_sequence": 108,
+      "scene_closed": true,
+      "workers_closed": true,
+      "active_peers": 0,
+      "camera_exit_code": 0,
+      "prediction_sha256": "sha256:5aa486e783fe3d8e9ab7c07a067430d6ab90a9258bfbc1ce92794ca58df93073"
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-qry-002",
+      "role": "query",
+      "receiver_reports": 110,
+      "original_sha256": {
+        "acquisition.json": "sha256:bbb04ece59a45a96fb6a90b423864d1c0a13a5191582b287f8f671011f34287e",
+        "plan.json": "sha256:702c53a5d6743bc962ee5f5841aa603149cb30187dba4d93baad8c5c50bc468b",
+        "raw-export.json": "sha256:f86ef07f5a631b15ee685d83fd7469b42492544df132a0387f446ee9cc188bd6",
+        "exclusions.json": "sha256:9e5aeb499b06a00547e1eca59c1abcd8b398bac8373182a048f1a69e1b9d1ac2"
+      },
+      "terminal_sequence": 109,
+      "scene_closed": true,
+      "workers_closed": true,
+      "active_peers": 0,
+      "camera_exit_code": 0,
+      "prediction_sha256": "sha256:a9e4683fadcc1573694d48f6db7472c9854c84fb64343ced4fa8c80b5e20dcb7"
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-qry-003",
+      "role": "query",
+      "receiver_reports": 117,
+      "original_sha256": {
+        "acquisition.json": "sha256:211620c4cd7f00e1ecc3b7ab350e70bf296b94449fb6d2f5f5a8ae15e3f0f911",
+        "plan.json": "sha256:fbe7feb9f2bfd6dea98cc6b70871bdda7c3fbba2d6728643c8debd0fcbaf9942",
+        "raw-export.json": "sha256:e7ecfba1437c7529ad797e2d23b1139c67aa316f4207cf41948fb5b238a72603",
+        "exclusions.json": "sha256:9e5aeb499b06a00547e1eca59c1abcd8b398bac8373182a048f1a69e1b9d1ac2"
+      },
+      "terminal_sequence": 116,
+      "scene_closed": true,
+      "workers_closed": true,
+      "active_peers": 0,
+      "camera_exit_code": 0,
+      "prediction_sha256": "sha256:28e8ced80b2cb187c63d770ee2b906cacd60ffb98890851879378d0cb4a9c59a"
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-qry-004",
+      "role": "query",
+      "receiver_reports": 114,
+      "original_sha256": {
+        "acquisition.json": "sha256:d064114ea0ac3e554c3249bf4805aaae7cf4cdb6bf403678c2da785600b2a9d2",
+        "plan.json": "sha256:3174815372d71362bb9904d1bc5cfd665533888dfe761b5dcd0e040a4f88673e",
+        "raw-export.json": "sha256:9145ef9568ec2b5cf031e4ad4dbff821cbd23d6c81e2de9128e6a9b035b0b1bb",
+        "exclusions.json": "sha256:9e5aeb499b06a00547e1eca59c1abcd8b398bac8373182a048f1a69e1b9d1ac2"
+      },
+      "terminal_sequence": 113,
+      "scene_closed": true,
+      "workers_closed": true,
+      "active_peers": 0,
+      "camera_exit_code": 0,
+      "prediction_sha256": "sha256:a5e6d09d2e048fe7e58ffc6fc990dbed51960f34d4054ac297ef872b0edab5d7"
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-qry-005",
+      "role": "query",
+      "receiver_reports": 109,
+      "original_sha256": {
+        "acquisition.json": "sha256:32c394461c22071dff850b2a36c84abe3eb99f6b39a8bc85bfd7959522de9e80",
+        "plan.json": "sha256:697691b1a182ba5603cb7c0bde0b1efc738ead9ddc12862c7c09b580f718f031",
+        "raw-export.json": "sha256:714d5b3bd89ade1987145a76ee4363e49d6e5d6b968ff3d27de2b40a610a7255",
+        "exclusions.json": "sha256:9e5aeb499b06a00547e1eca59c1abcd8b398bac8373182a048f1a69e1b9d1ac2"
+      },
+      "terminal_sequence": 108,
+      "scene_closed": true,
+      "workers_closed": true,
+      "active_peers": 0,
+      "camera_exit_code": 0,
+      "prediction_sha256": "sha256:231ab7e8fbcc7ab32c643e2ed8a1f12e8bbadb64fd541b967f9cb82365e11266"
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-qry-006",
+      "role": "query",
+      "receiver_reports": 109,
+      "original_sha256": {
+        "acquisition.json": "sha256:5ced4f77b99638a129842fbb5029c139db977ad248c579258a8581dc5586b12e",
+        "plan.json": "sha256:d19dc36de9812b5475e39ffa6505206fcc2d891fd5b56c9a2ddb0d244080c85a",
+        "raw-export.json": "sha256:6a9dd60229de48eca7bfb5501cdeacf7b1582fb35ea84998a098236e009f6dcb",
+        "exclusions.json": "sha256:9e5aeb499b06a00547e1eca59c1abcd8b398bac8373182a048f1a69e1b9d1ac2"
+      },
+      "terminal_sequence": 108,
+      "scene_closed": true,
+      "workers_closed": true,
+      "active_peers": 0,
+      "camera_exit_code": 0,
+      "prediction_sha256": "sha256:fd8782e7c4fe5e69fb28afccbec82e2fd1b0d5250e7d5c7b18ccd8c51de1ff30"
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-qry-007",
+      "role": "query",
+      "receiver_reports": 114,
+      "original_sha256": {
+        "acquisition.json": "sha256:5d87b29d53b4b17680df209abeb9abf28b28b21c3c4876a4998d2e06a7077db4",
+        "plan.json": "sha256:8bc8b09a6668a28c21fb0e5e83b3f962c3e4101190c5d33758d2669184ffdd4f",
+        "raw-export.json": "sha256:0f93006743f3c8fe5c8af6683e4fa0fd91951334d6b2a53ea776c29f2a8f06a6",
+        "exclusions.json": "sha256:9e5aeb499b06a00547e1eca59c1abcd8b398bac8373182a048f1a69e1b9d1ac2"
+      },
+      "terminal_sequence": 113,
+      "scene_closed": true,
+      "workers_closed": true,
+      "active_peers": 0,
+      "camera_exit_code": 0,
+      "prediction_sha256": "sha256:a43ab6f4f2b2149646bd81f2a9d08d61408db2ad5572d8022a051f98f32d1f43"
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-qry-008",
+      "role": "query",
+      "receiver_reports": 114,
+      "original_sha256": {
+        "acquisition.json": "sha256:c55dad53a6043a567cee2abd1a348993bd72c8a5b6ebeb2e9ffc46225cfefe1f",
+        "plan.json": "sha256:d9e863da6c9b0352645944a9d52faa3d7f8d71ed34fa90fbdf902f25ae37fbef",
+        "raw-export.json": "sha256:1fdb262cc34695b2ae6d99e95cac7a0683ac5c44d1a7c1fd53b3ddedc20fb293",
+        "exclusions.json": "sha256:9e5aeb499b06a00547e1eca59c1abcd8b398bac8373182a048f1a69e1b9d1ac2"
+      },
+      "terminal_sequence": 113,
+      "scene_closed": true,
+      "workers_closed": true,
+      "active_peers": 0,
+      "camera_exit_code": 0,
+      "prediction_sha256": "sha256:98f7155d992427d908570a849e41a80e6f24249a7cb4aba70648ce75e9adc72d"
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-qry-009",
+      "role": "query",
+      "receiver_reports": 114,
+      "original_sha256": {
+        "acquisition.json": "sha256:9c4e990de9d2d9c2cb6ffcd5d1062db8391c858b4e3fec9953cb1273c7250ddd",
+        "plan.json": "sha256:6008a2868f70894c8bd0e19176f0a8d929f62f8ea0b0416e296b17deaf6b5ca8",
+        "raw-export.json": "sha256:eb189a64a928de6940a201a01f4d09d020e80b62216db467f5da5f07bee06979",
+        "exclusions.json": "sha256:9e5aeb499b06a00547e1eca59c1abcd8b398bac8373182a048f1a69e1b9d1ac2"
+      },
+      "terminal_sequence": 113,
+      "scene_closed": true,
+      "workers_closed": true,
+      "active_peers": 0,
+      "camera_exit_code": 0,
+      "prediction_sha256": "sha256:0f0b61546f7aad250b5ae8caaf712a1217c9db8d1af7388093678d81a06323e1"
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-qry-010",
+      "role": "query",
+      "receiver_reports": 114,
+      "original_sha256": {
+        "acquisition.json": "sha256:f17ae17f86471cd98a69063dc4bbef4185706cdfda01cf4417156a5338ea6e49",
+        "plan.json": "sha256:1bcf2e49bb60dc15ccb9cb6767f18fd22579d3fd5d3a948a9b5faef62ccdcf8d",
+        "raw-export.json": "sha256:77d41fcc79458cb5afeb6c0ca1aae2e3ec1b3aa50181764b30cbb021be4fb529",
+        "exclusions.json": "sha256:9e5aeb499b06a00547e1eca59c1abcd8b398bac8373182a048f1a69e1b9d1ac2"
+      },
+      "terminal_sequence": 113,
+      "scene_closed": true,
+      "workers_closed": true,
+      "active_peers": 0,
+      "camera_exit_code": 0,
+      "prediction_sha256": "sha256:05bc11d3ae9ed8fd9b455f5addd037b2135e6581738301121cd10d441b4a168b"
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-qry-011",
+      "role": "query",
+      "receiver_reports": 110,
+      "original_sha256": {
+        "acquisition.json": "sha256:83fcf1c8172ecf7824f55365197ece8aee3ac2e7a1f670f493af03025373c34f",
+        "plan.json": "sha256:a3d395251a5c06ba21303be1d9aa881c661f6f50f192dd8d3876c71411afe6be",
+        "raw-export.json": "sha256:4e00f415b81bc2e06d485a0f529c8f752087df152d6e841e6230e0ada1563ef8",
+        "exclusions.json": "sha256:9e5aeb499b06a00547e1eca59c1abcd8b398bac8373182a048f1a69e1b9d1ac2"
+      },
+      "terminal_sequence": 109,
+      "scene_closed": true,
+      "workers_closed": true,
+      "active_peers": 0,
+      "camera_exit_code": 0,
+      "prediction_sha256": "sha256:b53248d1e0e53dbd65d4e0a7c9f9ed9aa9d0d964632c3d79e4315d9ed31e63f9"
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-qry-012",
+      "role": "query",
+      "receiver_reports": 110,
+      "original_sha256": {
+        "acquisition.json": "sha256:8e3dd9d1dbf25bcc99f1ee7cc08bd54e712aa3acd1abc04562d51b888d31a295",
+        "plan.json": "sha256:7a77e24e11e9fbc3fb4569ab517712e090b74eb445e1f296ac083dff88f6e85d",
+        "raw-export.json": "sha256:5555ba14a0ad245575dca11e428f7f14d39f1d8f41089f4e21ab3aeb555bb8b2",
+        "exclusions.json": "sha256:9e5aeb499b06a00547e1eca59c1abcd8b398bac8373182a048f1a69e1b9d1ac2"
+      },
+      "terminal_sequence": 109,
+      "scene_closed": true,
+      "workers_closed": true,
+      "active_peers": 0,
+      "camera_exit_code": 0,
+      "prediction_sha256": "sha256:a35af6e3a28efa1e3fa405b64250245189a3f345312e42042584f692f5a2e6fc"
+    }
+  ]
+}

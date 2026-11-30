@@ -38,6 +38,9 @@ The [evaluation guide index](evaluation/README.md) organizes study design,
 measurement, candidate methods, bounds and operator procedures. The
 [interim fixture results](../experiments/n11/receiver-ack-baseline-v1/README.md)
 separate the completed single-session result from broader open N11 requirements.
+The [mixed/changing fixture results](../experiments/n11/mixed-changing-mxs3/README.md)
+record the completed 30-capture same-session experiment, including the mixture
+abstention and structural transition rejections. Cross-session validation remains open.
 
 [N11 operator tools](evaluation/operations/N11_OPERATOR_TOOLS.md) describes reusable export
 verification, evidence archives and frozen producer session orchestration.

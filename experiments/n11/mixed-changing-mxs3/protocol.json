@@ -1,0 +1,220 @@
+{
+  "schema_version": "n11-mxs3-public-protocol-v1",
+  "study_id": "mxs3",
+  "method_release": "n11-physical-challenge-condition-candidate-v1",
+  "method_content_hash": "sha256:3951627eadba8223ca1076fcccab178f15b59259085ae174a0747f4263d6cd2d",
+  "source_manifest_sha256": "sha256:2c4db388617c5e56e36b8d9e543e3848b038cd0e42f88c5a23e8a649a7307ee5",
+  "image_sha256": "sha256:57b41b066c420e81170a052d6b7ba5eeacbe591ce42a5f21147c788ca255c724",
+  "original_protocol_sha256": "sha256:2d990e52c4bd97b4a32fc6372fc6fd1fde3980e63c1bb8af16048ed3595bbf72",
+  "session_components": 1,
+  "independent_support_groups": 0,
+  "maximum_acquisitions": 30,
+  "training_acquisitions": 18,
+  "query_acquisitions": 12,
+  "excluded_prior_ids": 1048,
+  "retries": false,
+  "resume": false,
+  "old_fit_reuse": false,
+  "threshold_tuning_on_queries": false,
+  "execution_rule": "stop_suffix_no_queries_if_calibration_unavailable_no_replacement",
+  "cases": [
+    {
+      "acquisition_id": "n11-raw-mxs3-cal-001",
+      "role": "training",
+      "block_id": "cal-01",
+      "recipe": "control_no_injected_fault",
+      "condition": "no_injected_fault"
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-cal-002",
+      "role": "training",
+      "block_id": "cal-01",
+      "recipe": "control_owned_identity_delay",
+      "condition": "owned_identity_delay"
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-cal-003",
+      "role": "training",
+      "block_id": "cal-01",
+      "recipe": "control_owned_cpu_pressure",
+      "condition": "owned_cpu_pressure"
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-cal-004",
+      "role": "training",
+      "block_id": "cal-02",
+      "recipe": "control_no_injected_fault",
+      "condition": "no_injected_fault"
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-cal-005",
+      "role": "training",
+      "block_id": "cal-02",
+      "recipe": "control_owned_cpu_pressure",
+      "condition": "owned_cpu_pressure"
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-cal-006",
+      "role": "training",
+      "block_id": "cal-02",
+      "recipe": "control_owned_identity_delay",
+      "condition": "owned_identity_delay"
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-cal-007",
+      "role": "training",
+      "block_id": "cal-03",
+      "recipe": "control_owned_identity_delay",
+      "condition": "owned_identity_delay"
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-cal-008",
+      "role": "training",
+      "block_id": "cal-03",
+      "recipe": "control_no_injected_fault",
+      "condition": "no_injected_fault"
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-cal-009",
+      "role": "training",
+      "block_id": "cal-03",
+      "recipe": "control_owned_cpu_pressure",
+      "condition": "owned_cpu_pressure"
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-cal-010",
+      "role": "training",
+      "block_id": "cal-04",
+      "recipe": "control_owned_identity_delay",
+      "condition": "owned_identity_delay"
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-cal-011",
+      "role": "training",
+      "block_id": "cal-04",
+      "recipe": "control_owned_cpu_pressure",
+      "condition": "owned_cpu_pressure"
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-cal-012",
+      "role": "training",
+      "block_id": "cal-04",
+      "recipe": "control_no_injected_fault",
+      "condition": "no_injected_fault"
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-cal-013",
+      "role": "training",
+      "block_id": "cal-05",
+      "recipe": "control_owned_cpu_pressure",
+      "condition": "owned_cpu_pressure"
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-cal-014",
+      "role": "training",
+      "block_id": "cal-05",
+      "recipe": "control_no_injected_fault",
+      "condition": "no_injected_fault"
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-cal-015",
+      "role": "training",
+      "block_id": "cal-05",
+      "recipe": "control_owned_identity_delay",
+      "condition": "owned_identity_delay"
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-cal-016",
+      "role": "training",
+      "block_id": "cal-06",
+      "recipe": "control_owned_cpu_pressure",
+      "condition": "owned_cpu_pressure"
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-cal-017",
+      "role": "training",
+      "block_id": "cal-06",
+      "recipe": "control_owned_identity_delay",
+      "condition": "owned_identity_delay"
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-cal-018",
+      "role": "training",
+      "block_id": "cal-06",
+      "recipe": "control_no_injected_fault",
+      "condition": "no_injected_fault"
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-qry-001",
+      "role": "query",
+      "block_id": "query-01",
+      "recipe": "control_no_injected_fault"
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-qry-002",
+      "role": "query",
+      "block_id": "query-01",
+      "recipe": "mixed_delay_pressure"
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-qry-003",
+      "role": "query",
+      "block_id": "query-01",
+      "recipe": "delay_to_pressure"
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-qry-004",
+      "role": "query",
+      "block_id": "query-01",
+      "recipe": "pressure_to_delay"
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-qry-005",
+      "role": "query",
+      "block_id": "query-02",
+      "recipe": "mixed_delay_pressure"
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-qry-006",
+      "role": "query",
+      "block_id": "query-02",
+      "recipe": "control_owned_identity_delay"
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-qry-007",
+      "role": "query",
+      "block_id": "query-02",
+      "recipe": "pressure_to_delay"
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-qry-008",
+      "role": "query",
+      "block_id": "query-02",
+      "recipe": "delay_to_pressure"
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-qry-009",
+      "role": "query",
+      "block_id": "query-03",
+      "recipe": "pressure_to_delay"
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-qry-010",
+      "role": "query",
+      "block_id": "query-03",
+      "recipe": "delay_to_pressure"
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-qry-011",
+      "role": "query",
+      "block_id": "query-03",
+      "recipe": "mixed_delay_pressure"
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-qry-012",
+      "role": "query",
+      "block_id": "query-03",
+      "recipe": "control_owned_cpu_pressure"
+    }
+  ]
+}

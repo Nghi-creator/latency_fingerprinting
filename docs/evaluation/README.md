@@ -1,5 +1,9 @@
 # Offline evaluation and N11 research
 
+The [mixed/changing fixture result](../../experiments/n11/mixed-changing-mxs3/README.md)
+completes the 30-capture same-session experiment, including its mixture abstention
+and six structural transition rejections. Cross-session validation remains open.
+
 Start with the [interim fixture results](../../experiments/n11/receiver-ack-baseline-v1/README.md)
 for the completed 36-acquisition study: 15 correct, 3 abstentions and 0 incorrect
 held-out predictions. It is one correlated host session; broader N11 acceptance
@@ -26,3 +30,6 @@ label/group and N9 clock prerequisites.
 [Physical challenge recipes](study/N11_PHYSICAL_CHALLENGES.md) specify simultaneous
 owned mixtures and between-phase changes, including source, witness and scoring
 boundaries; native execution is not implemented by this metadata interface.
+The separate [physical-challenge operator tools](../../experiments/n11/physical_challenges/README.md)
+implement source replay, bounded pilot preparation and prospective study execution.
+Metadata recipes alone do not authorize collection.

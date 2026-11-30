@@ -54,6 +54,14 @@ through required `--output` paths. Diagnostics go to stderr. Use
 
 ## Interim research results
 
+The [mixed/changing N11 fixture experiment](experiments/n11/mixed-changing-mxs3/README.md)
+completed all 30 captures: calibration passed, the three held-out controls were
+correct, mixtures yielded two CPU-pressure predictions and one abstention, and
+six changing pairs structurally rejected before numerical comparison. The bundle
+retains all twelve query outcomes, earlier failures and public consistency checks.
+This is one correlated session; cross-session validation remains open. Mixture
+decisions and structural rejections do not establish general fault diagnosis.
+
 The [completed N11 fixture study](experiments/n11/receiver-ack-baseline-v1/README.md)
 records 36 acquisitions and 18 held-out decisions: **15 correct, 3 abstentions,
 0 incorrect**. It is a single correlated host session, with raw evidence retained

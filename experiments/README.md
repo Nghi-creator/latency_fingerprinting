@@ -6,6 +6,7 @@ raw/private captures and session notes remain ignored.
 
 | Directory | Scope |
 | --- | --- |
+| [`n11/mixed-changing-mxs3/`](n11/mixed-changing-mxs3/README.md) | Completed same-session mixed/changing fixture experiment: 30 verified captures, 3 correct controls, mixtures with 2 CPU-pressure predictions / 1 abstention, and 6 structural changing-pair rejections |
 | [`n11/receiver-ack-baseline-v1/`](n11/receiver-ack-baseline-v1/README.md) | Interim same-session fixture results: 15 correct / 3 abstain / 0 incorrect, with all 18 query outcomes and public consistency verification |
 | [`p0/controlled-run-001/`](p0/controlled-run-001/) | Original P0 feasibility record and unvalidated seed fingerprint |
 | [`p0/controlled-run-002/`](p0/controlled-run-002/) | Independent P0 repeat query against the run 001 seed |
@@ -21,6 +22,13 @@ contracts or production behavior.
 utilities. They remain outside `p0/`; callers supply the run directory explicitly.
 
 N11 operator utilities are also tracked here:
+
+- [`n11/physical_challenges/`](n11/physical_challenges/README.md) groups the current
+  mixed/changing source replay, pilot preparation, prospective study execution
+  and lineage checks. Recorded outcomes live in the separate result bundles above.
+- `plan_shared_window_precision.py` and `plan_encoded_event_precision.py` prepare
+  engineering precision allocations; they do not collect data or establish native
+  qualification. Earlier frozen allocations remain private historical evidence.
 
 - [`verify_native_exports.py`](verify_native_exports.py) replays a condition case's
   source hashes, native/phase receipt links, producer condition inspector, SDK/CLI

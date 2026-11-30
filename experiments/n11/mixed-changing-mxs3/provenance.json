@@ -1,0 +1,30 @@
+{
+  "schema_version": "n11-mxs3-public-provenance-v1",
+  "completed_date": "2026-11-30",
+  "core_revision": "edfffe099bcbc7fd8c422934f9df42b5c25b9b21",
+  "producer_revision": "7882e86380bd89d58685f96fcd38f0047828a919",
+  "source_manifest_sha256": "sha256:2c4db388617c5e56e36b8d9e543e3848b038cd0e42f88c5a23e8a649a7307ee5",
+  "native_software_sha256": "sha256:27b926a39fc7c1e119c61522b91b8ca0db5e43e735ce7cb787e0496caf51824d",
+  "image_sha256": "sha256:57b41b066c420e81170a052d6b7ba5eeacbe591ce42a5f21147c788ca255c724",
+  "method_release": "n11-physical-challenge-condition-candidate-v1",
+  "method_content_hash": "sha256:3951627eadba8223ca1076fcccab178f15b59259085ae174a0747f4263d6cd2d",
+  "frozen_fit_sha256": "sha256:a54565e4fc1730daa2c21fb9b6464fc60c931b7e76558ee3990feea6430209ba",
+  "original_study_sha256": "sha256:2b0244f19462e7d17a344d73b298ab444e44346060586c89012a499b25369d73",
+  "original_protocol_sha256": "sha256:2d990e52c4bd97b4a32fc6372fc6fd1fde3980e63c1bb8af16048ed3595bbf72",
+  "original_study_result_sha256": "sha256:d47e29f0a04e070ed24f63e940f890e742622dd29bd38a8a4224dac25a1f1eed",
+  "private_archive_sha256": "25e8dd2979abb55670c1e32d37a896e209e500f6ef621a7f28ada86843296d06",
+  "revision_refresh": {
+    "scope": "commit_metadata_only_before_first_attempt",
+    "source_dependency_bytes_identical": true,
+    "protocol_allocation_identical": true,
+    "original_proposal_sha256": "sha256:d49ce2e5bf1f5de154e282482013aaf2617e1fe35466dab592283601cc222cd5"
+  },
+  "redactions": [
+    "absolute filesystem and archive paths",
+    "host usernames and network topology",
+    "runtime process and peer identities",
+    "raw telemetry and private session logs",
+    "full calibration arithmetic and original prediction files"
+  ],
+  "assurance": "sanitized derived ledger; original hashes identify private artifacts; checksums do not authenticate authorship or independently verify native execution"
+}

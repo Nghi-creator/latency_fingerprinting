@@ -1,0 +1,112 @@
+{
+  "schema_version": "n11-mxs3-public-history-v1",
+  "pooling_allowed": false,
+  "scope": "All seven physical-challenge engineering pilots and both attempted formal predecessors; not the full N11 historical registry.",
+  "original_unattempted_review_subjects_not_counted_as_cohorts": [
+    "mxs1 before commit metadata refresh",
+    "mxs3 before commit metadata refresh"
+  ],
+  "cohorts": [
+    {
+      "cohort_id": "mxp1",
+      "scope": "engineering",
+      "state": "failed_closed",
+      "planned_acquisitions": 4,
+      "verified_acquisitions": 0,
+      "failed_or_uncertain_acquisitions": 1,
+      "unstarted_acquisitions": 3,
+      "original_terminal_sha256": "sha256:4f0bd8f806757b1ef2d16fd9ec70067714cac91c56f46b5c90ef8909a49399d0",
+      "note": "Separate bounded engineering source qualification; excluded from all formal training and evaluation. Failed prefixes and unstarted suffixes retained privately."
+    },
+    {
+      "cohort_id": "mxp2",
+      "scope": "engineering",
+      "state": "failed_closed",
+      "planned_acquisitions": 4,
+      "verified_acquisitions": 0,
+      "failed_or_uncertain_acquisitions": 1,
+      "unstarted_acquisitions": 3,
+      "original_terminal_sha256": "sha256:c3504e2029e0436481cfbb83708022cdb781947e46445e8216e8df89d319812c",
+      "note": "Separate bounded engineering source qualification; excluded from all formal training and evaluation. Failed prefixes and unstarted suffixes retained privately."
+    },
+    {
+      "cohort_id": "mxp3",
+      "scope": "engineering",
+      "state": "failed_closed",
+      "planned_acquisitions": 4,
+      "verified_acquisitions": 0,
+      "failed_or_uncertain_acquisitions": 1,
+      "unstarted_acquisitions": 3,
+      "original_terminal_sha256": "sha256:f1024146cd6636544aec2d43fa78b0b57f201b586cfb7957a5d8be29cb66d1fb",
+      "note": "Separate bounded engineering source qualification; excluded from all formal training and evaluation. Failed prefixes and unstarted suffixes retained privately."
+    },
+    {
+      "cohort_id": "mxp4",
+      "scope": "engineering",
+      "state": "failed_closed",
+      "planned_acquisitions": 4,
+      "verified_acquisitions": 1,
+      "failed_or_uncertain_acquisitions": 1,
+      "unstarted_acquisitions": 2,
+      "original_terminal_sha256": "sha256:6b0f2d08678e086951494d1c52bdfc3b5dce1c774396cf2b037383b2dd47f83f",
+      "note": "Separate bounded engineering source qualification; excluded from all formal training and evaluation. Failed prefixes and unstarted suffixes retained privately."
+    },
+    {
+      "cohort_id": "mxp5",
+      "scope": "engineering",
+      "state": "failed_closed",
+      "planned_acquisitions": 4,
+      "verified_acquisitions": 1,
+      "failed_or_uncertain_acquisitions": 1,
+      "unstarted_acquisitions": 2,
+      "original_terminal_sha256": "sha256:1d65935940935588875a0ec243053fec4a6eec6eb676594d7d8dc5b660704c0d",
+      "note": "Separate bounded engineering source qualification; excluded from all formal training and evaluation. Failed prefixes and unstarted suffixes retained privately."
+    },
+    {
+      "cohort_id": "mxp6",
+      "scope": "engineering",
+      "state": "completed",
+      "planned_acquisitions": 4,
+      "verified_acquisitions": 4,
+      "failed_or_uncertain_acquisitions": 0,
+      "unstarted_acquisitions": 0,
+      "original_terminal_sha256": "sha256:368fa3c920b356cc10a6584f153d7be21ac0ec59b639286c63c5bd38bbc5bb59",
+      "note": "Separate bounded engineering source qualification; excluded from all formal training and evaluation. Failed prefixes and unstarted suffixes retained privately."
+    },
+    {
+      "cohort_id": "mxp7",
+      "scope": "engineering",
+      "state": "completed",
+      "planned_acquisitions": 4,
+      "verified_acquisitions": 4,
+      "failed_or_uncertain_acquisitions": 0,
+      "unstarted_acquisitions": 0,
+      "original_terminal_sha256": "sha256:0b073b87e7435aa92c0d9f093fc3304026cf48c0c2456bfa8d9eca77544d5ee2",
+      "note": "Four-case native receiver-drain qualification under the mxs3 producer; excluded from training/evaluation."
+    },
+    {
+      "cohort_id": "mxs1",
+      "scope": "formal",
+      "state": "failed_closed",
+      "planned_acquisitions": 30,
+      "verified_acquisitions": 0,
+      "failed_or_uncertain_acquisitions": 1,
+      "unstarted_acquisitions": 29,
+      "original_terminal_sha256": "sha256:bbe8dc0934ff195c0aa450d6aa1246bcf6823b09b3f1e6364e495bcfe66e3ecd",
+      "note": "Stopped on first healthy reference deadline during ICE startup; VPN routing was a plausible contributor, not a proven initiating cause."
+    },
+    {
+      "cohort_id": "mxs2",
+      "scope": "formal",
+      "state": "failed_closed",
+      "planned_acquisitions": 30,
+      "verified_acquisitions": 23,
+      "failed_or_uncertain_acquisitions": 1,
+      "unstarted_acquisitions": 6,
+      "original_terminal_sha256": "sha256:b0e206cf196d2797414b08527637357d2ba56fa53c2f7b6ebc5de64f44165f78",
+      "calibration_captures_verified": 18,
+      "held_out_queries_verified": 5,
+      "note": "Calibration passed. Query six failed strict delivery: 110 browser/relay reports versus 109 native receipts. Six later queries unstarted. Old source fit not reused."
+    }
+  ]
+}
