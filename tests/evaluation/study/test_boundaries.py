@@ -15,7 +15,10 @@ from tests.evaluation.support.cases import base, canonical, slot
 def test_all_forty_old_schema_bytes_remain_pinned():
     old = {
         p.name: hashlib.sha256(p.read_bytes()).hexdigest()
-        for p in Path("schemas").rglob("*.schema.json")
+        for p in (
+            *Path("schemas").rglob("*.schema.json"),
+            *Path("legacy/schemas").rglob("*.schema.json"),
+        )
         if p.parent.name != "evaluation"
     }
     assert len(old) == 40

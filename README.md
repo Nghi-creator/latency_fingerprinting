@@ -21,31 +21,17 @@ python -m pip install -e '.[dev]'
 
 ## Quick start
 
-Validate and match the included synthetic observation:
+Validate a current observation pair and derive its analytical response:
 
 ```sh
-latency-fingerprint validate fixtures/p0/query_cases/similar_network/observation.json
-latency-fingerprint match \
-  fixtures/p0/query_cases/similar_network/observation.json \
-  --fingerprints fixtures/p0/reference_cases
+latency-fingerprint validate fixtures/observation-v2/synthetic-pair.json
+latency-fingerprint build-response-v2 \
+  --observation fixtures/observation-v2/synthetic-pair.json \
+  --policy docs/analysis/N3_FEATURE_POLICY_SPEC.json
 ```
 
-Construct an observation from a degraded/relief pair and a recorded intervention:
-
-```sh
-latency-fingerprint build-response \
-  --degraded fixtures/p0/query_cases/similar_network/degraded.json \
-  --relief fixtures/p0/query_cases/similar_network/relief.json \
-  --probe fixtures/p0/query_cases/similar_network/probe.json
-```
-
-Import a Pixelated research bundle with an explicit context:
-
-```sh
-latency-fingerprint ingest-pixelated path/to/bundle.tar \
-  --phase degraded --comparison-case-id example-001 \
-  --context path/to/context.json
-```
+See the [v2 command guide](docs/analysis/N3_COMMANDS.md) for reference creation
+and matching, and the [legacy guide](legacy/README.md) for P0 commands and inputs.
 
 Output is command-specific: the validation and matching examples above emit
 JSON to stdout; calibration, profile and passive-gate commands write artifacts
@@ -79,8 +65,8 @@ all query outcomes, limitations, relevant earlier failures and a public verifier
 Start with the [documentation index](docs/README.md) and
 [architecture](docs/ARCHITECTURE.md).
 
-- [P0 research contract](docs/p0/RESEARCH_CONTRACT.md) and
-  [data model/matcher](docs/p0/DATA_MODEL_AND_MATCHER.md) describe the original path.
+- [Legacy P0 guide](legacy/README.md) indexes the maintained compatibility path,
+  original contracts, fixtures and recorded experiments.
 - [Metric registry](docs/measurement/CANONICAL_REGISTRY.md) and
   [observation-v2 adoption](docs/measurement/OBSERVATION_V2_ADOPTION.md) describe
   versioned raw measurement semantics.
@@ -102,9 +88,8 @@ Start with the [documentation index](docs/README.md) and
   and replays degradation, recovery, stale evidence and bounded probe proposals.
 - [Fixture inventory and maintenance](fixtures/README.md) explains the regression
   families, release pins and why complete retained outcomes are stored.
-- [Recorded experiments](experiments/README.md) separates the original P0 runs
-  from later evidence. The [P0 processing guide](experiments/p0/CONTROLLED_RUN_PROCESSING.md)
-  covers its frozen workflow; synthetic regression inputs remain under `fixtures/`.
+- [Recorded experiments](experiments/README.md) retains current evidence;
+  original P0 runs and their processing guide are indexed under `legacy/`.
 - [Offline study evaluation](docs/evaluation/study/N11_OFFLINE_EVALUATION.md) links
   verified sources and retains planned failures, with
   [exact-anchor windows](docs/evaluation/measurement/N11_RAW_WINDOWS.md) for same-source replay.
@@ -117,10 +102,9 @@ proxies are not direct stage latency measurements. The core does not run live
 probes or autonomous recovery, and the supplied experiments do not establish
 cause discrimination, recovery benefit or cross-context generalization.
 
-The original implementation lives under `src/latency_fingerprinting/p0/`, with
-its own models, matching stages, ingestion adapter and synthetic builders.
-Use `latency_fingerprinting.p0.*` for P0 implementation imports. Shared and current
-contracts remain under `models/`; its public P0 model imports still work.
+The original implementation and artifacts live under [legacy/](legacy/README.md).
+Public P0 imports and commands remain compatible; current/shared contracts stay
+in the main package.
 
 ## Development checks
 

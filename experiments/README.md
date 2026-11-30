@@ -9,14 +9,13 @@ raw/private captures and session notes remain ignored.
 | [`n11/physical-transfer-pxt1/`](n11/physical-transfer-pxt1/README.md) | Completed frozen-fit transfer across three same-host/boot sleep/wake sessions: 18 verified queries, 13 correct / 5 abstain / 0 incorrect |
 | [`n11/mixed-changing-mxs3/`](n11/mixed-changing-mxs3/README.md) | Completed same-session mixed/changing fixture experiment: 30 verified captures, 3 correct controls, mixtures with 2 CPU-pressure predictions / 1 abstention, and 6 structural changing-pair rejections |
 | [`n11/receiver-ack-baseline-v1/`](n11/receiver-ack-baseline-v1/README.md) | Interim same-session fixture results: 15 correct / 3 abstain / 0 incorrect, with all 18 query outcomes and public consistency verification |
-| [`p0/controlled-run-001/`](p0/controlled-run-001/) | Original P0 feasibility record and unvalidated seed fingerprint |
-| [`p0/controlled-run-002/`](p0/controlled-run-002/) | Independent P0 repeat query against the run 001 seed |
 | [`n5-runtime-20261013/`](n5-runtime-20261013/) | N5 runtime campaign and overhead evidence |
 | [`n5-browser-execution-20261014/`](n5-browser-execution-20261014/) | N5 browser execution evidence |
 
-The [P0 processing guide](p0/CONTROLLED_RUN_PROCESSING.md) describes the frozen
-observation-v1 workflow and its evidence limits. It does not qualify current
-contracts or production behavior.
+Original P0 runs and their frozen processing procedure are retained under
+[`legacy/experiments/p0/`](../legacy/experiments/p0/), indexed in the
+[legacy guide](../legacy/README.md). They do not qualify current contracts or
+production behavior.
 
 [`bounded_cpu_pressure.py`](bounded_cpu_pressure.py) and
 [`record_bundle_checksums.py`](record_bundle_checksums.py) are shared capture

@@ -269,6 +269,7 @@ def test_all_old_schema_bytes_are_pinned_and_three_exports_are_additive():
         DEFAULT_SCHEMA_DIRECTORY,
         SCHEMA_MODELS,
         render_schema,
+        schema_file_path,
     )
 
     additions = {
@@ -279,7 +280,7 @@ def test_all_old_schema_bytes_are_pinned_and_three_exports_are_additive():
     assert len(SCHEMA_MODELS) == 42
     old = {
         p.name: hashlib.sha256(p.read_bytes()).hexdigest()
-        for p in DEFAULT_SCHEMA_DIRECTORY.rglob("*.schema.json")
+        for p in (schema_file_path(DEFAULT_SCHEMA_DIRECTORY, name) for name in SCHEMA_MODELS)
         if p.parent.name != "evaluation"
         and p.name
         not in additions
@@ -299,4 +300,4 @@ def test_all_old_schema_bytes_are_pinned_and_three_exports_are_additive():
         == "10d8f99def1f421460ce1b8cae47d56478e924d183ab33c8c624988b1ff12041"
     )
     for name, model in SCHEMA_MODELS.items():
-        assert (DEFAULT_SCHEMA_DIRECTORY / name).read_text() == render_schema(model)
+        assert schema_file_path(DEFAULT_SCHEMA_DIRECTORY, name).read_text() == render_schema(model)

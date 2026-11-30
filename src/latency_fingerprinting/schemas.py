@@ -108,6 +108,18 @@ def rendered_schemas() -> dict[str, str]:
     return {filename: render_schema(model) for filename, model in SCHEMA_MODELS.items()}
 
 
+def schema_file_path(output_directory: Path, filename: str) -> Path:
+    """Resolve the split checkout inventory; portable exports retain all logical keys."""
+    legacy = PROJECT_ROOT / "legacy" / "schemas"
+    if (
+        output_directory.resolve() == DEFAULT_SCHEMA_DIRECTORY.resolve()
+        and legacy.is_dir()
+        and filename.startswith("p0/")
+    ):
+        return legacy / filename
+    return output_directory / filename
+
+
 def _atomic_write_text(path: Path, text: str) -> None:
     """Durably write text to a sibling temporary file before atomic replacement."""
 
@@ -135,10 +147,10 @@ def export_schemas(output_directory: Path = DEFAULT_SCHEMA_DIRECTORY) -> tuple[P
 
     output_directory.mkdir(parents=True, exist_ok=True)
     schemas = rendered_schemas()
-    paths = tuple(output_directory / filename for filename in sorted(schemas))
-    for path in paths:
+    paths = tuple(schema_file_path(output_directory, filename) for filename in sorted(schemas))
+    for filename, path in zip(sorted(schemas), paths, strict=True):
         path.parent.mkdir(parents=True, exist_ok=True)
-        _atomic_write_text(path, schemas[path.relative_to(output_directory).as_posix()])
+        _atomic_write_text(path, schemas[filename])
     return paths
 
 
@@ -147,7 +159,7 @@ def schema_drift(output_directory: Path = DEFAULT_SCHEMA_DIRECTORY) -> dict[Path
 
     drift: dict[Path, str] = {}
     for filename, expected in rendered_schemas().items():
-        path = output_directory / filename
+        path = schema_file_path(output_directory, filename)
         if not path.is_file() or path.read_text(encoding="utf-8") != expected:
             drift[path] = expected
     return drift

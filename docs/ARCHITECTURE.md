@@ -43,13 +43,14 @@ feature policy. Neither path silently changes the other's metric meanings.
   Python validators also enforce cross-field and numerical consistency.
 - `analytical/` derives v2 responses, validates stored fingerprints, checks
   compatibility and computes conservative similarity decisions.
-- `p0/` contains the original comparability, normalization, fingerprint repository,
-  pipeline and matcher. Its `models/`, `matching/`, `adapters/` and `synthetic/`
-  subpackages keep P0 implementation separate from current stages.
+- `legacy/src/latency_fingerprinting/p0/` contains the original comparability,
+  normalization, repository, pipeline and matcher. The main package's `p0/` holds
+  only a source-checkout import bridge; wheels ship the implementation under its
+  existing namespace. See the [legacy guide](../legacy/README.md).
 
-P0 regression inputs live under `fixtures/p0/`, and its three generated schemas
-live under `schemas/p0/`. The original recorded runs and their processing guide
-live under `experiments/p0/`. Current fixture families and schemas retain their own
+P0 regression inputs live under `legacy/fixtures/p0/`, and its three generated schemas
+live under `legacy/schemas/p0/`. The original recorded runs and their processing guide
+live under `legacy/experiments/p0/`. Current fixture families and schemas retain their own
 versioned contracts outside those directories. See the
 [fixture inventory](../fixtures/README.md) and [schema inventory](../schemas/README.md).
 

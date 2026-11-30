@@ -153,8 +153,10 @@ from latency_fingerprinting.evaluation.protocols.physical_challenge_raw import (
 )
 
 custody = inspect_challenge_raw_export(
-    original_acquisition_bytes, original_plan_bytes,
-    original_raw_export_bytes, original_exclusion_receipt_bytes,
+    original_acquisition_bytes,
+    original_plan_bytes,
+    original_raw_export_bytes,
+    original_exclusion_receipt_bytes,
 )
 assert custody["n2_pair_admitted"] is False
 ```

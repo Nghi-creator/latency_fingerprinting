@@ -79,6 +79,7 @@ def snapshot_environment(core, producer, root, image, docker, plans):
     sources = {}
     for file in (
         sorted((core / "src").rglob("*.py"))
+        + sorted((core / "legacy/src").rglob("*.py"))
         + sorted(Path(__file__).parent.glob("*.py"))
         + [core / "experiments/run_study_job.py"]
     ):

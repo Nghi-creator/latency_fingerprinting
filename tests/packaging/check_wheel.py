@@ -54,6 +54,11 @@ def main() -> None:
                     "import pathlib, sys, latency_fingerprinting; "
                     "location=pathlib.Path(latency_fingerprinting.__file__); "
                     "assert location.is_relative_to(sys.prefix); "
+                    "import latency_fingerprinting.p0.pipeline as p0_pipeline; "
+                    "from latency_fingerprinting import models; "
+                    "from latency_fingerprinting.p0.models import ObservationRecord; "
+                    "assert models.ObservationRecord is ObservationRecord; "
+                    "assert pathlib.Path(p0_pipeline.__file__).is_relative_to(sys.prefix); "
                     "import latency_fingerprinting.adapters.pixelated_archive; "
                     "import latency_fingerprinting.evaluation.bounds.contrast_bounds as bounds; "
                     "import latency_fingerprinting.evaluation.protocols.capacity_calibration "
@@ -513,9 +518,10 @@ def main() -> None:
             ],
             directory=directory,
         )
+        from latency_fingerprinting.schemas import SCHEMA_MODELS, schema_file_path
+
         expected = {
-            p.relative_to(ROOT / "schemas").as_posix(): p.read_bytes()
-            for p in (ROOT / "schemas").rglob("*.schema.json")
+            name: schema_file_path(ROOT / "schemas", name).read_bytes() for name in SCHEMA_MODELS
         }
         actual = {
             p.relative_to(exported).as_posix(): p.read_bytes()

@@ -9,7 +9,7 @@ source inspection through protected commands. It does not execute live probes.
 | Topic | Start here |
 | --- | --- |
 | Architecture | [System boundaries and data flow](ARCHITECTURE.md) |
-| P0 analysis | [Research contract](p0/RESEARCH_CONTRACT.md), [model and matcher](p0/DATA_MODEL_AND_MATCHER.md), [Pixelated import](p0/PIXELATED_ADAPTER_AND_EXPERIMENT.md) |
+| Legacy P0 compatibility | [Implementation, original contracts, fixtures and experiments](../legacy/README.md) |
 | Metric semantics | [Inventory](measurement/METRIC_SEMANTICS_V2.md), [canonical registry](measurement/CANONICAL_REGISTRY.md), [registry models](measurement/REGISTRY_MODELS.md) |
 | Raw measurement | [Sample extraction](measurement/SAMPLE_EXTRACTION.md), [gauges](measurement/GAUGE_AGGREGATION.md), [counters](measurement/COUNTER_AGGREGATION.md), [inspection](measurement/MEASUREMENT_INSPECTION.md) |
 | Observation v2 | [Field contract](measurement/OBSERVATION_V2_CONTRACT.md), [models](measurement/OBSERVATION_V2_MODELS.md), [bundle adoption](measurement/OBSERVATION_V2_ADOPTION.md) |

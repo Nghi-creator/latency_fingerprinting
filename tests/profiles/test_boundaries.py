@@ -180,11 +180,12 @@ def test_new_schemas_do_not_modify_any_existing_bytes():
         DEFAULT_SCHEMA_DIRECTORY,
         SCHEMA_MODELS,
         render_schema,
+        schema_file_path,
     )
 
     assert len(SCHEMA_MODELS) == 42
     for name, model in SCHEMA_MODELS.items():
-        assert (DEFAULT_SCHEMA_DIRECTORY / name).read_text() == render_schema(model)
+        assert schema_file_path(DEFAULT_SCHEMA_DIRECTORY, name).read_text() == render_schema(model)
     assert set(
         json.loads(
             (DEFAULT_SCHEMA_DIRECTORY / "profiles/profile-snapshot-v1.schema.json").read_text()

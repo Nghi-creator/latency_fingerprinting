@@ -60,12 +60,12 @@ def test_source_alias_contradiction_is_intrinsic_even_with_valid_hash():
 
 
 def test_schema_additions_are_deterministic_and_old_schema_bytes_are_unchanged():
-    from latency_fingerprinting.schemas import SCHEMA_MODELS
+    from latency_fingerprinting.schemas import SCHEMA_MODELS, schema_file_path
 
     for name, model in SCHEMA_MODELS.items():
         if name.startswith("calibration/"):
             continue
-        assert Path("schemas", name).read_text() == render_schema(model)
+        assert schema_file_path(Path("schemas"), name).read_text() == render_schema(model)
     for cls in (CalibrationDataset, CalibrationReport):
         assert render_schema(cls) == render_schema(cls)
         schema = json.loads(render_schema(cls))

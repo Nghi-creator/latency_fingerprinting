@@ -61,7 +61,7 @@ python -m tests.profile_matching.check_reproduction
 python -m tests.passive_gating.check_reproduction
 python -m pytest tests/profile_matching
 python -m pytest tests/passive_gating
-python experiments/p0/controlled-run-001/record_seed_fingerprint.py --check
+python legacy/experiments/p0/controlled-run-001/record_seed_fingerprint.py --check
 ```
 
 These commands check release pins and independent expectations without blessing

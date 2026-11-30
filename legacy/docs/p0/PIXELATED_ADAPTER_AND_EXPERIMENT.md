@@ -4,7 +4,7 @@ This document defines how one real Pixelated record reaches the detached matcher
 
 ## Bundle adapter
 
-`src/latency_fingerprinting/p0/adapters/pixelated_bundle.py` consumes an existing bundle or extracted directory:
+`legacy/src/latency_fingerprinting/p0/adapters/pixelated_bundle.py` consumes an existing bundle or extracted directory:
 
 ```text
 run-metadata.json
@@ -72,10 +72,10 @@ must not claim those metrics. `pipelineDelayProxyMs` stays missing until a
 validated proxy exists.
 
 P0 counter-derived features retain the frozen median interval-delta semantics.
-The [N1 metric inventory](../measurement/METRIC_SEMANTICS_V2.md) separately versions
-rates and audit totals, and [N2 adoption](../measurement/OBSERVATION_V2_ADOPTION.md)
+The [N1 metric inventory](../../../docs/measurement/METRIC_SEMANTICS_V2.md) separately versions
+rates and audit totals, and [N2 adoption](../../../docs/measurement/OBSERVATION_V2_ADOPTION.md)
 derives them from raw interval evidence. The archived
-[analytical contract](../analysis/N3_ANALYTICAL_CONTRACT.md) defines their analytical eligibility
+[analytical contract](../../../docs/analysis/N3_ANALYTICAL_CONTRACT.md) defines their analytical eligibility
 and matching path; P0 aggregates retain their existing meaning.
 
 ## Control boundary
@@ -115,7 +115,7 @@ If no stable response appears, keep the integration artifact and return `unknown
 ## Artifacts
 
 ```text
-experiments/p0/controlled-run-001/
+legacy/experiments/p0/controlled-run-001/
 ├── README.md
 ├── context.json
 ├── manifest.json
