@@ -222,7 +222,16 @@ def inspect_environment(p, root):
     ids = strict_json_loads(excluded.decode())["excluded_case_ids"]
     if len(ids) != p["excluded_prior_ids"] or len(set(ids)) != len(ids) or len(ids) < 964:
         raise ValueError("reviewed carried-forward exclusion ledger required")
-    if prior_exclusion_chain(p["prior_chain"]["prior_directory"], excluded) != p["prior_chain"]:
+    chain = p["prior_chain"]
+    if chain.get("kind") == "closed_physical_challenge_study_v1":
+        from experiments.n11.physical_challenges.study_lineage import prior_study_exclusion_chain
+
+        current_chain = prior_study_exclusion_chain(chain["prior_directory"], excluded)
+    elif "kind" in chain:
+        raise ValueError("unknown predecessor chain")
+    else:
+        current_chain = prior_exclusion_chain(chain["prior_directory"], excluded)
+    if current_chain != chain:
         raise ValueError("predecessor closure/ledger chain changed")
     for c in p["cases"]:
         if c["acquisition_id"] in ids:

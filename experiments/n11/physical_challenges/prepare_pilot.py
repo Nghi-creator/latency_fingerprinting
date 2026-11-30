@@ -19,6 +19,7 @@ from experiments.n11.physical_challenges.pilot import (
     write_new,
 )
 from experiments.n11.physical_challenges.qualify import read_regular, verify_sources
+from experiments.n11.physical_challenges.study_lineage import prior_study_exclusion_chain
 from latency_fingerprinting.analytical.policy_release import payload_hash
 from latency_fingerprinting.evaluation.projections.physical_challenge_projection import (
     physical_challenge_projection_spec,
@@ -26,7 +27,17 @@ from latency_fingerprinting.evaluation.projections.physical_challenge_projection
 from latency_fingerprinting.json_io import strict_json_loads
 
 
-def prepare(producer, image, exclusions, output, docker, *, pilot_id, prior_directory):
+def prepare(
+    producer,
+    image,
+    exclusions,
+    output,
+    docker,
+    *,
+    pilot_id,
+    prior_directory=None,
+    prior_study_directory=None,
+):
     core = Path(__file__).resolve().parents[3]
     producer = Path(producer).resolve()
     root = Path(output).resolve()
@@ -44,7 +55,13 @@ def prepare(producer, image, exclusions, output, docker, *, pilot_id, prior_dire
         or set(ids) & set(x["excluded_case_ids"])
     ):
         raise ValueError("carried exclusion ledger and fresh slots required")
-    prior_chain = prior_exclusion_chain(prior_directory, excluded)
+    if (prior_directory is None) == (prior_study_directory is None):
+        raise ValueError("one closed predecessor required")
+    prior_chain = (
+        prior_study_exclusion_chain(prior_study_directory, excluded)
+        if prior_study_directory is not None
+        else prior_exclusion_chain(prior_directory, excluded)
+    )
 
     def cmd(args, cwd=core):
         return subprocess.run(  # noqa: S603
@@ -275,7 +292,9 @@ def main():
     parser.add_argument("--output-directory", type=Path, required=True)
     parser.add_argument("--docker", type=Path, required=True)
     parser.add_argument("--pilot-id", required=True)
-    parser.add_argument("--prior-pilot-directory", type=Path, required=True)
+    prior = parser.add_mutually_exclusive_group(required=True)
+    prior.add_argument("--prior-pilot-directory", type=Path)
+    prior.add_argument("--prior-study-directory", type=Path)
     args = parser.parse_args()
     p = prepare(
         args.producer,
@@ -285,6 +304,7 @@ def main():
         args.docker,
         pilot_id=args.pilot_id,
         prior_directory=args.prior_pilot_directory,
+        prior_study_directory=args.prior_study_directory,
     )
     print(
         json.dumps(

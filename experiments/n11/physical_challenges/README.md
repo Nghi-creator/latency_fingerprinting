@@ -52,6 +52,10 @@ and the exact cached Linux/arm64 image. Every predecessor slot is excluded,
 including its unstarted suffix; its authorization does not approve the successor.
 Preparation starts no container and creates no acquisition attempt.
 
+For a new engineering pilot after a closed study, use `--prior-study-directory`
+instead of `--prior-pilot-directory` and supply that study's complete next ledger.
+Its failed and unstarted slots remain excluded; the pilot does not reopen it.
+
 ```sh
 .venv/bin/python -m experiments.n11.physical_challenges.prepare_pilot \
   --producer "$PRODUCER_REPOSITORY" --docker "$DOCKER_BINARY" \
@@ -112,6 +116,14 @@ controls, three mixtures and three of each condition change.
   --prior-pilot-directory "$COMPLETED_PILOT_DIRECTORY" \
   --output-directory "$NEW_STUDY_DIRECTORY"
 ```
+
+For a successor to a closed prospective study, also supply
+`--prior-study-directory "$CLOSED_STUDY_DIRECTORY"` and that study's exact next
+exclusion ledger. The completed engineering pilot still supplies producer/image
+evidence; the closed study supplies the latest lineage. Preparation verifies its
+original approval, attempt, protocol, terminal case sequence and all thirty carried
+IDs, including unstarted slots. A running, incomplete or altered predecessor is
+rejected. This creates fresh plans; it cannot resume or replace old evidence.
 
 The new `n11-physical-challenge-condition-candidate-v1` reuses the unchanged exact
 shared-window separation, radius and gap arithmetic under a separate source and
