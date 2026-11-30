@@ -68,3 +68,7 @@ source rejection, abstention and synthetic ambiguity checks.
 checks a transfer protocol and frozen-calibration identity. Its `score` mode
 requires a hashed session record, next query ID, case directory, ordered prior
 prediction files, and an exclusive output path.
+This utility retains the earlier fixed-condition source contract. The separate
+[physical-challenge transfer tools](n11/physical_challenges/README.md#frozen-fit-transfer-to-later-host-sessions)
+prepare and replay the current physical-control source; their bounded session
+runner requires exact collection approval and reviewed actual host-boundary evidence.

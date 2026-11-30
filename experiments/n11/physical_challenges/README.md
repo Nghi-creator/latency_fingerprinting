@@ -155,3 +155,55 @@ Read-only fitting and scoring can be reproduced with `processor --study ...
 and `--session`. This replays source files and cannot launch collection. Component,
 candidate and summary authority flags remain false; a reviewed fixture experiment
 does not establish general fault diagnosis or broad N11 acceptance.
+
+## Frozen-fit transfer to later host sessions
+
+`transfer prepare` creates a separate eighteen-query proposal from a completed
+physical-challenge study. It replays only the original eighteen training captures
+and exactly matches the frozen calibration. All original numerical source files
+and the complete producer source must still match. New additive transfer code
+does not recalibrate, retune or ingest baseline held-out outcomes. A changed
+producer requires a separately qualified baseline instead of rebinding an old fit.
+
+```sh
+.venv/bin/python -m experiments.n11.physical_challenges.transfer prepare \
+  --study "$COMPLETED_STUDY_JSON" --producer "$PRODUCER_REPOSITORY" \
+  --docker "$DOCKER_BINARY" --identifier "$FRESH_TRANSFER_ID" \
+  --output-directory "$NEW_PROPOSAL_DIRECTORY"
+```
+
+The fixed allocation is three genuinely later documented host sessions, two
+complete three-control blocks each, covering all six condition orders. All prior
+closed IDs are excluded. Queries use the separate
+`n11-physical-challenge-cross-session-candidate-v1`; its exact interval arithmetic,
+radius and gap come from the unchanged frozen physical-control fit. Source/runtime,
+training/prior-query reuse, session, record and ordered-prefix checks precede
+numerical comparison. Rejected inputs and unavailable measurements are distinct
+from numerical abstentions. A valid abstention is retained, never retried.
+
+`transfer inspect --proposal PATH --expected-sha256 HASH` replays the baseline and
+checks frozen/current files without acquiring. `transfer score` additionally takes
+`--session-record`, `--session-hash`, `--case`, ordered `--prior-prediction` files
+and an exclusive `--output`. Query truth is not a scoring input. Original allocated
+plan bytes and full source/media custody must pass before scoring.
+
+Collection uses `transfer_run` for **one session only**, through the existing
+durable supervisor with a 1,200-second whole-session cap. It requires exact
+eighteen-query consent bound to `transfer.json`, a complete session record and a
+separate `reviewed_actual_host_boundary` receipt binding that record, proposal and
+hashed observation files. Preparation and a template do not authorize acquisition.
+The observation/review establishes recorded consistency, not independently
+authenticated session identity. A new chat or container is not a host boundary.
+Do not put invented times or descriptions into an executable session record.
+
+Each session collects at most six cases with the unchanged 120-second process,
+42-second container, 20-second condition, 40-second child and 5-second action caps.
+Session attempts are exclusive. Completion waits for a real later boundary before
+another session; the runner never sleeps/reboots the host or loops across sessions.
+Any source/acquisition failure closes the entire remaining eighteen-slot suffix,
+including later sessions, without replacement, retry or resume. Interrupted
+attempts remain uncertain and cannot seed the next session. Original predictions,
+progress and closed exclusions remain durable. Compare descriptive correct,
+abstain and incorrect counts by later session; no performance threshold is fitted
+from those queries. Three recorded sessions on one host still claim zero established
+independent support groups and no broad diagnostic acceptance.

@@ -290,3 +290,19 @@ requires original-file replay, retains every planned denominator, freezes fittin
 before query collection and checks training bytes before later scores. Its candidate
 and component reports do not grant acquisition, N2 or empirical authority. See the
 reusable [experiment procedure](../../../experiments/n11/physical_challenges/README.md).
+
+## Frozen-fit transfer
+
+The separate `n11-physical-challenge-cross-session-candidate-v1` applies an unchanged
+physical-control calibration to documented later host sessions. It rebuilds the
+original training captures and exactly matches the frozen fit; all existing
+numerical, source/runtime, missingness and custody gates remain. Earlier
+fixed-condition transfer fits are not compatible with this source automatically.
+
+The reusable transfer proposal reserves eighteen fresh control queries in three
+later sessions, two complete blocks each. No new training or threshold tuning uses
+those queries. Actual boundary observations and reviewed session records precede
+collection; a chat or container restart is insufficient. The runner collects only
+one bounded session at a time and stops the entire remaining suffix on source or
+acquisition failure, without retries. Descriptive later-session outcomes on one
+host establish no independent support groups or general fault-diagnosis accuracy.
