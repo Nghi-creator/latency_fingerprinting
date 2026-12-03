@@ -1,5 +1,6 @@
 """Additive experiment inspection with private atomic output and fixed failures."""
 
+import json
 from pathlib import Path
 
 from .json_io import canonical_json
@@ -22,3 +23,22 @@ def register_experiment_commands(subparsers):
     parser.add_argument("--bundle", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.set_defaults(handler=_inspect)
+    witness = subparsers.add_parser(
+        "inspect-contention-witness",
+        help="inspect the separate prospective matched-control witness",
+    )
+    witness.add_argument("--directory", type=Path, required=True)
+    witness.add_argument("--output", type=Path, required=True)
+    witness.set_defaults(handler=_inspect_witness)
+
+
+def _inspect_witness(args):
+    from .scenarios.contention_witness import inspect_contention_witness
+
+    try:
+        report = inspect_contention_witness(args.directory)
+        write_trace_output(
+            args.output, (json.dumps(report, sort_keys=True, indent=2) + "\n").encode("utf-8")
+        )
+    except (OSError, ValueError, KeyError, TypeError):
+        raise ValueError("inspect-contention-witness: invalid_input_or_output") from None
