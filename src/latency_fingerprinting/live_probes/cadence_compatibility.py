@@ -9,6 +9,7 @@ from ..observability.trace import StageTraceRecord
 from .integrated_game_measurements import browser_window, digest, frame_trace, require
 
 METHOD = "n11-cadence-stage-compatibility-v1"
+CONTRAST_METHOD = "n11-stage-observer-contrast-1.0.0"
 PHASES = ("baseline", "during", "restored")
 MODES = {
     "engineering-game-unchanged-cost-v2": "unchanged",
@@ -30,14 +31,10 @@ def one(events, kind):
     return rows[0]
 
 
-def decode_traces(events):
+def decode_traces(events, *, method=METHOD, kind="n11_cadence_stage_chunk"):
     result = {}
     for peer in ("first", "second"):
-        chunks = [
-            e
-            for e in events
-            if e.get("kind") == "n11_cadence_stage_chunk" and e.get("peer") == peer
-        ]
+        chunks = [e for e in events if e.get("kind") == kind and e.get("peer") == peer]
         require(0 < len(chunks) <= 175, "trace_chunks_missing")
         first = chunks[0]
         require(type(first["count"]) is int and first["count"] == len(chunks), "trace_chunk_count")
@@ -47,7 +44,7 @@ def decode_traces(events):
                 and c["index"] == i
                 and c["count"] == len(chunks)
                 and c["sha256"] == first["sha256"]
-                and c["method"] == METHOD
+                and c["method"] == method
                 and c["live_authority"] is False
                 for i, c in enumerate(chunks)
             ),
@@ -65,17 +62,13 @@ def decode_traces(events):
         )
         result[peer] = decode_trace_json(raw)
     require(
-        not any(
-            e.get("peer") not in result
-            for e in events
-            if e.get("kind") == "n11_cadence_stage_chunk"
-        ),
+        not any(e.get("peer") not in result for e in events if e.get("kind") == kind),
         "trace_peer",
     )
     return result
 
 
-def native_span(rows, origin, lower, upper):
+def native_span(rows, origin, lower, upper, *, allow_zero=False):
     """Use native encoded reads, never host loop timestamps as frame endpoints."""
     seen, selected = {}, []
     previous = None
@@ -106,17 +99,23 @@ def native_span(rows, origin, lower, upper):
     )
     first, last = selected[0], selected[-1]
     minimum, maximum = last[0] - first[1], last[1] - first[0]
-    require(minimum >= 1_500_000_000 and last[2] > first[2], "native_span_short_or_stalled")
-    return dict(
+    require(
+        minimum >= 1_500_000_000 and (last[2] >= first[2] if allow_zero else last[2] > first[2]),
+        "native_span_short_or_stalled",
+    )
+    result = dict(
         start_ns=first[1],
         end_ns=last[0],
         frames=last[2] - first[2],
         fps_lower=(last[2] - first[2]) * 1e9 / maximum,
         fps_upper=(last[2] - first[2]) * 1e9 / minimum,
     )
+    if allow_zero:
+        result.update(duration_min_ns=minimum, duration_max_ns=maximum)
+    return result
 
 
-def stage_pairs(trace, origins, lower, upper):
+def stage_intervals(trace, origins, lower, upper):
     require(len(origins) == len(trace.streams), "stream_origin_count")
     durations = []
     for stream, origin in zip(trace.streams, origins, strict=True):
@@ -139,11 +138,16 @@ def stage_pairs(trace, origins, lower, upper):
             require(b >= a, "stage_clock_reversed")
             if lower <= a <= b <= upper:
                 durations.append(b - a)
+    return durations
+
+
+def stage_pairs(trace, origins, lower, upper):
+    durations = stage_intervals(trace, origins, lower, upper)
     require(len(durations) >= 30, "stage_pairs_missing")
     return dict(exact_same_frame_pairs=len(durations), median_stage_delay_ns=median_low(durations))
 
 
-def inspect_cadence_compatibility(run):
+def _inspect_binding(run, *, diagnostic=False):
     require(isinstance(run, dict) and run.get("status") == "passed", "incomplete_acquisition")
     condition = MODES.get(run.get("mode"))
     require(
@@ -154,7 +158,10 @@ def inspect_cadence_compatibility(run):
         and run.get("role") == "contained_game_action_cost_not_qualification",
         "compatibility_scope",
     )
-    metadata = run["cadence_compatibility"]
+    method = CONTRAST_METHOD if diagnostic else METHOD
+    metadata = run["stage_observer_contrast" if diagnostic else "cadence_compatibility"]
+    arm = metadata.get("arm") if diagnostic else "on"
+    require(arm in ("off", "on") and (not diagnostic or condition == "unchanged"), "observer_arm")
     digest(run["context"]["image"], prefixed=True)
     digest(run["context"]["software_hash"])
     require(
@@ -165,7 +172,7 @@ def inspect_cadence_compatibility(run):
         "host_cleanup",
     )
     require(
-        metadata["method"] == METHOD
+        metadata["method"] == method
         and type(metadata["fault_activations"]) is int
         and metadata["fault_activations"] == 0,
         "compatibility_metadata",
@@ -181,7 +188,7 @@ def inspect_cadence_compatibility(run):
         one(events, k)
         for k in (
             "complete",
-            "n11_cadence_binding_context",
+            "n11_stage_observer_context" if diagnostic else "n11_cadence_binding_context",
             "action_cost_schedule",
             "action_cost_boundary",
         )
@@ -196,7 +203,7 @@ def inspect_cadence_compatibility(run):
         "owned_source_cleanup",
     )
     require(
-        context["method"] == METHOD
+        context["method"] == method
         and context["live_authority"] is False
         and type(context["fault_activations"]) is int
         and context["fault_activations"] == 0,
@@ -247,11 +254,15 @@ def inspect_cadence_compatibility(run):
             and result["reserved_ns"] == schedule["reserved_ns"] == 7_000_000_000,
             "action_restoration_budget",
         )
-    receipts = decode_traces(events)
+    receipts = decode_traces(
+        events,
+        method=method,
+        kind="n11_stage_observer_chunk" if diagnostic else "n11_cadence_stage_chunk",
+    )
     traces = {}
     for peer, receipt in receipts.items():
         require(
-            receipt["method"] == METHOD
+            receipt["method"] == method
             and receipt["closed"] is True
             and receipt["live_authority"] is False
             and type(receipt["fault_activations"]) is int
@@ -259,6 +270,21 @@ def inspect_cadence_compatibility(run):
             and receipt["time_namespace"] == ns,
             "trace_binding",
         )
+        if diagnostic:
+            require(
+                receipt["arm"] == arm
+                and receipt["producer_revision"] == metadata["producer_revision"]
+                and type(receipt["installed_stage_probes"]) is int
+                and receipt["installed_stage_probes"] == (5 if arm == "on" else 0)
+                and receipt["preparation"] == ["NULL", "READY"],
+                "actual_observer_binding",
+            )
+        if arm == "off":
+            require(
+                receipt["trace"] is None and receipt["stream_origins_ns"] == [],
+                "off_has_stage_trace",
+            )
+            continue
         trace = StageTraceRecord.model_validate(receipt["trace"])
         require(
             trace.producer_version == metadata["producer_revision"]
@@ -313,6 +339,7 @@ def inspect_cadence_compatibility(run):
                 integer(receipt["worker_origin_ns"]),
                 lower,
                 upper,
+                allow_zero=diagnostic,
             )
             first_body = workers[0]["native_observation"]["body"]
             last_body = workers[-1]["native_observation"]["body"]
@@ -324,9 +351,22 @@ def inspect_cadence_compatibility(run):
                     "native_cross_phase_reset",
                 )
             prior_endpoints[peer] = last_body
-            stage = stage_pairs(
-                traces[peer], receipt["stream_origins_ns"], span["start_ns"], span["end_ns"]
-            )
+            if arm == "off":
+                stage = dict(state="unavailable", reason="observer_disabled")
+            elif diagnostic:
+                intervals = stage_intervals(
+                    traces[peer], receipt["stream_origins_ns"], span["start_ns"], span["end_ns"]
+                )
+                require(bool(intervals) or span["frames"] == 0, "missing_on_window_stage_evidence")
+                stage = dict(
+                    exact_same_frame_pairs=len(intervals),
+                    median_stage_delay_ns=median_low(intervals) if intervals else None,
+                    support="at_least_30_pairs" if len(intervals) >= 30 else "insufficient_pairs",
+                )
+            else:
+                stage = stage_pairs(
+                    traces[peer], receipt["stream_origins_ns"], span["start_ns"], span["end_ns"]
+                )
             view = browser_window(browser["quality"][index], target)
             peers[peer] = dict(
                 native=span,
@@ -342,8 +382,8 @@ def inspect_cadence_compatibility(run):
     met = all(v["met"] for p in phases for v in p["peers"].values()) and all(
         c["met"] for c in continuity
     )
-    return dict(
-        method=METHOD,
+    result = dict(
+        method=method,
         state="met" if met else "not_met",
         condition=condition,
         phases=phases,
@@ -352,3 +392,10 @@ def inspect_cadence_compatibility(run):
         scientific_acceptance=False,
         claim="short healthy binding compatibility only; no fault or diagnostic qualification",
     )
+    if diagnostic:
+        result["bindings"] = {peer: r["generation"] for peer, r in receipts.items()}
+    return result
+
+
+def inspect_cadence_compatibility(run):
+    return _inspect_binding(run)

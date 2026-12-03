@@ -36,6 +36,18 @@ def register_experiment_commands(subparsers):
     compatibility.add_argument("--report", type=Path, required=True)
     compatibility.add_argument("--output", type=Path, required=True)
     compatibility.set_defaults(handler=_inspect_compatibility)
+    observer_case = subparsers.add_parser(
+        "inspect-stage-observer-case", help="inspect one diagnostic observer case"
+    )
+    observer_case.add_argument("--report", type=Path, required=True)
+    observer_case.add_argument("--output", type=Path, required=True)
+    observer_case.set_defaults(handler=_inspect_observer, observer_study=False)
+    observer_study = subparsers.add_parser(
+        "inspect-stage-observer-study", help="inspect the fixed four-case observer contrast"
+    )
+    observer_study.add_argument("--directory", type=Path, required=True)
+    observer_study.add_argument("--output", type=Path, required=True)
+    observer_study.set_defaults(handler=_inspect_observer, observer_study=True)
 
 
 def _inspect_witness(args):
@@ -66,3 +78,39 @@ def _inspect_compatibility(args):
         )
     except (OSError, ValueError, KeyError, TypeError, IndexError, OverflowError):
         raise ValueError("inspect-cadence-compatibility: invalid_input_or_output") from None
+
+
+def _inspect_observer(args):
+    from .live_probes.stage_observer_contrast import inspect_observer_case, inspect_observer_study
+    from .observability.json import decode_trace_json
+    from .scenarios.campaign import _snapshot
+
+    try:
+        if args.observer_study:
+            protected = [
+                args.directory / name
+                for name in (
+                    "plan.json",
+                    "review.json",
+                    "index.json",
+                    *[
+                        f"slot-{i}{suffix}.json"
+                        for i in range(1, 5)
+                        for suffix in ("", "-failed", "-inspection")
+                    ],
+                )
+            ]
+            if args.output.resolve() in {p.resolve() for p in protected}:
+                raise ValueError("protected observer input")
+            result = inspect_observer_study(args.directory)
+        else:
+            if args.output.resolve() == args.report.resolve():
+                raise ValueError("separate observer output required")
+            result = inspect_observer_case(
+                decode_trace_json(_snapshot(args.report, 16 * 1024 * 1024))
+            )
+        write_trace_output(
+            args.output, (json.dumps(result, sort_keys=True, indent=2) + "\n").encode()
+        )
+    except (OSError, ValueError, KeyError, TypeError, IndexError, OverflowError):
+        raise ValueError("inspect-stage-observer: invalid_input_or_output") from None
