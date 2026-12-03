@@ -30,6 +30,12 @@ def register_experiment_commands(subparsers):
     witness.add_argument("--directory", type=Path, required=True)
     witness.add_argument("--output", type=Path, required=True)
     witness.set_defaults(handler=_inspect_witness)
+    compatibility = subparsers.add_parser(
+        "inspect-cadence-compatibility", help="inspect fixture-only cadence/stage compatibility"
+    )
+    compatibility.add_argument("--report", type=Path, required=True)
+    compatibility.add_argument("--output", type=Path, required=True)
+    compatibility.set_defaults(handler=_inspect_compatibility)
 
 
 def _inspect_witness(args):
@@ -42,3 +48,21 @@ def _inspect_witness(args):
         )
     except (OSError, ValueError, KeyError, TypeError):
         raise ValueError("inspect-contention-witness: invalid_input_or_output") from None
+
+
+def _inspect_compatibility(args):
+    from .live_probes.cadence_compatibility import inspect_cadence_compatibility
+    from .observability.json import decode_trace_json
+    from .scenarios.campaign import _snapshot
+
+    try:
+        if args.report.resolve() == args.output.resolve():
+            raise ValueError("separate output required")
+        result = inspect_cadence_compatibility(
+            decode_trace_json(_snapshot(args.report, 16 * 1024 * 1024))
+        )
+        write_trace_output(
+            args.output, (json.dumps(result, sort_keys=True, indent=2) + "\n").encode()
+        )
+    except (OSError, ValueError, KeyError, TypeError, IndexError, OverflowError):
+        raise ValueError("inspect-cadence-compatibility: invalid_input_or_output") from None
