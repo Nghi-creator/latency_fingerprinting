@@ -11,6 +11,7 @@ from .integrated_game_measurements import browser_window, digest, frame_trace, r
 METHOD = "n11-cadence-stage-compatibility-v1"
 CONTRAST_METHOD = "n11-stage-observer-contrast-1.0.0"
 FAULT_METHOD = "n11-owned-fault-cadence-binding-v1"
+SHORT_METHOD = "n11-owned-short-effect-witness-1.0.0"
 PHASES = ("baseline", "during", "restored")
 MODES = {
     "engineering-game-unchanged-cost-v2": "unchanged",
@@ -148,8 +149,8 @@ def stage_pairs(trace, origins, lower, upper):
     return dict(exact_same_frame_pairs=len(durations), median_stage_delay_ns=median_low(durations))
 
 
-def _inspect_binding(run, *, diagnostic=False, fault=False):
-    require(not (diagnostic and fault), "exclusive_inspection_scope")
+def _inspect_binding(run, *, diagnostic=False, fault=False, short_effect=False):
+    require(sum((diagnostic, fault, short_effect)) <= 1, "exclusive_inspection_scope")
     require(isinstance(run, dict) and run.get("status") == "passed", "incomplete_acquisition")
     condition = MODES.get(run.get("mode"))
     require(
@@ -160,14 +161,32 @@ def _inspect_binding(run, *, diagnostic=False, fault=False):
         and run.get("role") == "contained_game_action_cost_not_qualification",
         "compatibility_scope",
     )
-    method = FAULT_METHOD if fault else CONTRAST_METHOD if diagnostic else METHOD
+    method = (
+        SHORT_METHOD
+        if short_effect
+        else FAULT_METHOD
+        if fault
+        else CONTRAST_METHOD
+        if diagnostic
+        else METHOD
+    )
     metadata = run[
-        "fault_cadence"
+        "short_effect"
+        if short_effect
+        else "fault_cadence"
         if fault
         else "stage_observer_contrast"
         if diagnostic
         else "cadence_compatibility"
     ]
+    if short_effect:
+        require(
+            condition == "unchanged"
+            and metadata["effect_condition"] in ("control", "host_contention", "stage_pacing"),
+            "short_effect_scope",
+        )
+    mechanism = metadata["effect_condition"] if short_effect else metadata.get("fault_condition")
+    activations = int(mechanism != "control") if short_effect else (1 if fault else 0)
     if fault:
         require(
             metadata["fault_condition"] in ("host_contention", "stage_pacing"), "fault_condition"
@@ -186,7 +205,7 @@ def _inspect_binding(run, *, diagnostic=False, fault=False):
     require(
         metadata["method"] == method
         and type(metadata["fault_activations"]) is int
-        and metadata["fault_activations"] == (1 if fault else 0),
+        and metadata["fault_activations"] == activations,
         "compatibility_metadata",
     )
     events = run["events"]
@@ -200,7 +219,9 @@ def _inspect_binding(run, *, diagnostic=False, fault=False):
         one(events, k)
         for k in (
             "complete",
-            "n11_fault_cadence_context"
+            "n11_short_effect_context"
+            if short_effect
+            else "n11_fault_cadence_context"
             if fault
             else "n11_stage_observer_context"
             if diagnostic
@@ -222,7 +243,7 @@ def _inspect_binding(run, *, diagnostic=False, fault=False):
         context["method"] == method
         and context["live_authority"] is False
         and type(context["fault_activations"]) is int
-        and context["fault_activations"] == (1 if fault else 0),
+        and context["fault_activations"] == activations,
         "binding_context",
     )
     origin = integer(context["native_origin_ns"])
@@ -273,7 +294,9 @@ def _inspect_binding(run, *, diagnostic=False, fault=False):
     receipts = decode_traces(
         events,
         method=method,
-        kind="n11_fault_cadence_stage_chunk"
+        kind="n11_short_effect_stage_chunk"
+        if short_effect
+        else "n11_fault_cadence_stage_chunk"
         if fault
         else "n11_stage_observer_chunk"
         if diagnostic
@@ -288,19 +311,17 @@ def _inspect_binding(run, *, diagnostic=False, fault=False):
             and type(receipt["fault_activations"]) is int
             and receipt["fault_activations"]
             == (
-                int(metadata["fault_condition"] == "stage_pacing" and peer == "first")
-                if fault
-                else 0
+                int(mechanism == "stage_pacing" and peer == "first") if fault or short_effect else 0
             )
             and receipt["time_namespace"] == ns,
             "trace_binding",
         )
-        if fault:
+        if fault or short_effect:
             require(
-                receipt["fault_condition"] == metadata["fault_condition"]
+                receipt["fault_condition"] == mechanism
                 and receipt["producer_revision"] == metadata["producer_revision"]
                 and receipt["worker_fault_applied"]
-                is (metadata["fault_condition"] == "stage_pacing" and peer == "first"),
+                is (mechanism == "stage_pacing" and peer == "first"),
                 "actual_fault_worker_binding",
             )
         if diagnostic:
@@ -372,7 +393,7 @@ def _inspect_binding(run, *, diagnostic=False, fault=False):
                 integer(receipt["worker_origin_ns"]),
                 lower,
                 upper,
-                allow_zero=diagnostic or fault,
+                allow_zero=diagnostic or fault or short_effect,
             )
             first_body = workers[0]["native_observation"]["body"]
             last_body = workers[-1]["native_observation"]["body"]
@@ -386,7 +407,7 @@ def _inspect_binding(run, *, diagnostic=False, fault=False):
             prior_endpoints[peer] = last_body
             if arm == "off":
                 stage = dict(state="unavailable", reason="observer_disabled")
-            elif diagnostic or fault:
+            elif diagnostic or fault or short_effect:
                 intervals = stage_intervals(
                     traces[peer], receipt["stream_origins_ns"], span["start_ns"], span["end_ns"]
                 )
@@ -425,7 +446,7 @@ def _inspect_binding(run, *, diagnostic=False, fault=False):
         scientific_acceptance=False,
         claim="short healthy binding compatibility only; no fault or diagnostic qualification",
     )
-    if diagnostic or fault:
+    if diagnostic or fault or short_effect:
         result["bindings"] = {peer: r["generation"] for peer, r in receipts.items()}
     return result
 

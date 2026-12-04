@@ -42,6 +42,14 @@ def register_experiment_commands(subparsers):
     fault_case.add_argument("--report", type=Path, required=True)
     fault_case.add_argument("--output", type=Path, required=True)
     fault_case.set_defaults(handler=_inspect_fault_cadence)
+    for command, study in (
+        ("inspect-short-effect-case", False),
+        ("inspect-short-effect-study", True),
+    ):
+        short = subparsers.add_parser(command, help="inspect prospective short engineering effects")
+        short.add_argument("--directory" if study else "--report", type=Path, required=True)
+        short.add_argument("--output", type=Path, required=True)
+        short.set_defaults(handler=_inspect_short_effect, short_study=study)
     observer_case = subparsers.add_parser(
         "inspect-stage-observer-case", help="inspect one diagnostic observer case"
     )
@@ -136,3 +144,37 @@ def _inspect_fault_cadence(args):
         )
     except (OSError, ValueError, KeyError, TypeError, IndexError, OverflowError):
         raise ValueError("inspect-fault-cadence: invalid_input_or_output") from None
+
+
+def _inspect_short_effect(args):
+    from .live_probes.short_effect import inspect_short_case, inspect_short_study
+    from .observability.json import decode_trace_json
+    from .scenarios.campaign import _snapshot
+
+    try:
+        if args.short_study:
+            protected = [
+                args.directory / n
+                for n in (
+                    "plan.json",
+                    "review.json",
+                    "index.json",
+                    *[
+                        f"slot-{i}{suffix}.json"
+                        for i in range(1, 5)
+                        for suffix in ("", "-failed", "-inspection")
+                    ],
+                )
+            ]
+            if args.output.resolve() in {p.resolve() for p in protected}:
+                raise ValueError("protected short input")
+            result = inspect_short_study(args.directory)
+        else:
+            if args.output.resolve() == args.report.resolve():
+                raise ValueError("separate short output required")
+            result = inspect_short_case(decode_trace_json(_snapshot(args.report, 16 * 1024 * 1024)))
+        write_trace_output(
+            args.output, (json.dumps(result, sort_keys=True, indent=2) + "\n").encode()
+        )
+    except (OSError, ValueError, KeyError, TypeError, IndexError, OverflowError):
+        raise ValueError("inspect-short-effect: invalid_input_or_output") from None
