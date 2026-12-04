@@ -10,6 +10,7 @@ from .integrated_game_measurements import browser_window, digest, frame_trace, r
 
 METHOD = "n11-cadence-stage-compatibility-v1"
 CONTRAST_METHOD = "n11-stage-observer-contrast-1.0.0"
+FAULT_METHOD = "n11-owned-fault-cadence-binding-v1"
 PHASES = ("baseline", "during", "restored")
 MODES = {
     "engineering-game-unchanged-cost-v2": "unchanged",
@@ -147,7 +148,8 @@ def stage_pairs(trace, origins, lower, upper):
     return dict(exact_same_frame_pairs=len(durations), median_stage_delay_ns=median_low(durations))
 
 
-def _inspect_binding(run, *, diagnostic=False):
+def _inspect_binding(run, *, diagnostic=False, fault=False):
+    require(not (diagnostic and fault), "exclusive_inspection_scope")
     require(isinstance(run, dict) and run.get("status") == "passed", "incomplete_acquisition")
     condition = MODES.get(run.get("mode"))
     require(
@@ -158,8 +160,18 @@ def _inspect_binding(run, *, diagnostic=False):
         and run.get("role") == "contained_game_action_cost_not_qualification",
         "compatibility_scope",
     )
-    method = CONTRAST_METHOD if diagnostic else METHOD
-    metadata = run["stage_observer_contrast" if diagnostic else "cadence_compatibility"]
+    method = FAULT_METHOD if fault else CONTRAST_METHOD if diagnostic else METHOD
+    metadata = run[
+        "fault_cadence"
+        if fault
+        else "stage_observer_contrast"
+        if diagnostic
+        else "cadence_compatibility"
+    ]
+    if fault:
+        require(
+            metadata["fault_condition"] in ("host_contention", "stage_pacing"), "fault_condition"
+        )
     arm = metadata.get("arm") if diagnostic else "on"
     require(arm in ("off", "on") and (not diagnostic or condition == "unchanged"), "observer_arm")
     digest(run["context"]["image"], prefixed=True)
@@ -174,7 +186,7 @@ def _inspect_binding(run, *, diagnostic=False):
     require(
         metadata["method"] == method
         and type(metadata["fault_activations"]) is int
-        and metadata["fault_activations"] == 0,
+        and metadata["fault_activations"] == (1 if fault else 0),
         "compatibility_metadata",
     )
     events = run["events"]
@@ -188,7 +200,11 @@ def _inspect_binding(run, *, diagnostic=False):
         one(events, k)
         for k in (
             "complete",
-            "n11_stage_observer_context" if diagnostic else "n11_cadence_binding_context",
+            "n11_fault_cadence_context"
+            if fault
+            else "n11_stage_observer_context"
+            if diagnostic
+            else "n11_cadence_binding_context",
             "action_cost_schedule",
             "action_cost_boundary",
         )
@@ -206,7 +222,7 @@ def _inspect_binding(run, *, diagnostic=False):
         context["method"] == method
         and context["live_authority"] is False
         and type(context["fault_activations"]) is int
-        and context["fault_activations"] == 0,
+        and context["fault_activations"] == (1 if fault else 0),
         "binding_context",
     )
     origin = integer(context["native_origin_ns"])
@@ -257,7 +273,11 @@ def _inspect_binding(run, *, diagnostic=False):
     receipts = decode_traces(
         events,
         method=method,
-        kind="n11_stage_observer_chunk" if diagnostic else "n11_cadence_stage_chunk",
+        kind="n11_fault_cadence_stage_chunk"
+        if fault
+        else "n11_stage_observer_chunk"
+        if diagnostic
+        else "n11_cadence_stage_chunk",
     )
     traces = {}
     for peer, receipt in receipts.items():
@@ -266,10 +286,23 @@ def _inspect_binding(run, *, diagnostic=False):
             and receipt["closed"] is True
             and receipt["live_authority"] is False
             and type(receipt["fault_activations"]) is int
-            and receipt["fault_activations"] == 0
+            and receipt["fault_activations"]
+            == (
+                int(metadata["fault_condition"] == "stage_pacing" and peer == "first")
+                if fault
+                else 0
+            )
             and receipt["time_namespace"] == ns,
             "trace_binding",
         )
+        if fault:
+            require(
+                receipt["fault_condition"] == metadata["fault_condition"]
+                and receipt["producer_revision"] == metadata["producer_revision"]
+                and receipt["worker_fault_applied"]
+                is (metadata["fault_condition"] == "stage_pacing" and peer == "first"),
+                "actual_fault_worker_binding",
+            )
         if diagnostic:
             require(
                 receipt["arm"] == arm
@@ -339,7 +372,7 @@ def _inspect_binding(run, *, diagnostic=False):
                 integer(receipt["worker_origin_ns"]),
                 lower,
                 upper,
-                allow_zero=diagnostic,
+                allow_zero=diagnostic or fault,
             )
             first_body = workers[0]["native_observation"]["body"]
             last_body = workers[-1]["native_observation"]["body"]
@@ -353,7 +386,7 @@ def _inspect_binding(run, *, diagnostic=False):
             prior_endpoints[peer] = last_body
             if arm == "off":
                 stage = dict(state="unavailable", reason="observer_disabled")
-            elif diagnostic:
+            elif diagnostic or fault:
                 intervals = stage_intervals(
                     traces[peer], receipt["stream_origins_ns"], span["start_ns"], span["end_ns"]
                 )
@@ -392,7 +425,7 @@ def _inspect_binding(run, *, diagnostic=False):
         scientific_acceptance=False,
         claim="short healthy binding compatibility only; no fault or diagnostic qualification",
     )
-    if diagnostic:
+    if diagnostic or fault:
         result["bindings"] = {peer: r["generation"] for peer, r in receipts.items()}
     return result
 

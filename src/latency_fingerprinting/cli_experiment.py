@@ -36,6 +36,12 @@ def register_experiment_commands(subparsers):
     compatibility.add_argument("--report", type=Path, required=True)
     compatibility.add_argument("--output", type=Path, required=True)
     compatibility.set_defaults(handler=_inspect_compatibility)
+    fault_case = subparsers.add_parser(
+        "inspect-fault-cadence", help="inspect owned fault/action coexistence only"
+    )
+    fault_case.add_argument("--report", type=Path, required=True)
+    fault_case.add_argument("--output", type=Path, required=True)
+    fault_case.set_defaults(handler=_inspect_fault_cadence)
     observer_case = subparsers.add_parser(
         "inspect-stage-observer-case", help="inspect one diagnostic observer case"
     )
@@ -114,3 +120,19 @@ def _inspect_observer(args):
         )
     except (OSError, ValueError, KeyError, TypeError, IndexError, OverflowError):
         raise ValueError("inspect-stage-observer: invalid_input_or_output") from None
+
+
+def _inspect_fault_cadence(args):
+    from .live_probes.fault_cadence import inspect_fault_cadence
+    from .observability.json import decode_trace_json
+    from .scenarios.campaign import _snapshot
+
+    try:
+        if args.report.resolve() == args.output.resolve():
+            raise ValueError("separate fault output required")
+        result = inspect_fault_cadence(decode_trace_json(_snapshot(args.report, 16 * 1024 * 1024)))
+        write_trace_output(
+            args.output, (json.dumps(result, sort_keys=True, indent=2) + "\n").encode()
+        )
+    except (OSError, ValueError, KeyError, TypeError, IndexError, OverflowError):
+        raise ValueError("inspect-fault-cadence: invalid_input_or_output") from None
