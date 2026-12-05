@@ -8,7 +8,9 @@ from pathlib import Path
 from ..observability.json import decode_trace_json
 from ..scenarios.campaign import _snapshot
 from .cadence_compatibility import (
+    ACCOUNTED_SHORT_METHOD,
     PHASES,
+    SHORT_METHODS,
     _inspect_binding,
     decode_traces,
     integer,
@@ -17,11 +19,13 @@ from .cadence_compatibility import (
 from .cadence_compatibility import (
     SHORT_METHOD as METHOD,
 )
+from .cpu_clock_audit import audit_cpu_clock
 from .integrated_game_measurements import require
 from .stage_observer_contrast import _rates, interval
 
 ORDER = ("control", "host_contention", "stage_pacing", "control")
 MODE = "engineering-game-unchanged-cost-v2"
+CPU_CONTRACT = "process-cpu-clock-per-monotonic-elapsed-v1"
 
 
 def ratios(baseline, during, restored):
@@ -43,11 +47,13 @@ def inspect_short_case(run):
         "short_fixed_seed",
     )
     metadata = run["short_effect"]
+    method = metadata["method"]
+    accounted = method == ACCOUNTED_SHORT_METHOD
     condition = metadata["effect_condition"]
     sidecar = one(run["events"], "n11_short_effect_result")
     context = one(run["events"], "n11_short_effect_context")
     require(
-        sidecar["method"] == METHOD
+        sidecar["method"] == method
         and sidecar["effect_condition"] == condition
         and sidecar["native_origin_ns"] == context["native_origin_ns"]
         and sidecar["time_namespace"] == context["time_namespace"]
@@ -56,7 +62,12 @@ def inspect_short_case(run):
         and sidecar["layout"] == "short-effect-packed-read-v1",
         "short_sidecar_context",
     )
-    receipts = decode_traces(run["events"], method=METHOD, kind="n11_short_effect_stage_chunk")
+    if accounted:
+        require(
+            metadata.get("cpu_contract") == sidecar.get("cpu_contract") == CPU_CONTRACT,
+            "short_cpu_accounting_contract",
+        )
+    receipts = decode_traces(run["events"], method=method, kind="n11_short_effect_stage_chunk")
     for receipt in receipts.values():
         require(
             receipt["fault_restoration"] == "verified"
@@ -146,7 +157,7 @@ def inspect_short_case(run):
             require(condition == "host_contention" and p[1] == 1, "short_pressure_role")
             cpu = integer(p[2])
             require(previous_cpu is None or cpu >= previous_cpu, "short_pressure_reset")
-            if previous is not None and previous[4][0] == "active":
+            if not accounted and previous is not None and previous[4][0] == "active":
                 require(cpu - previous[4][2] <= end - previous[0], "short_impossible_cpu_clock")
             previous_cpu = cpu
         else:
@@ -154,6 +165,11 @@ def inspect_short_case(run):
         if condition != "host_contention":
             require(p[0] == "absent", "short_unexpected_pressure")
         previous = row
+    clock_audit = (
+        audit_cpu_clock([[r[0], r[1], r[4][2]] for r in rows if r[4][0] == "active"])
+        if accounted and condition == "host_contention"
+        else None
+    )
     schedule = one(run["events"], "action_cost_schedule")
     origin = integer(context["native_origin_ns"])
 
@@ -238,7 +254,7 @@ def inspect_short_case(run):
         recovery_value["lower_percent"] = recovery_value.pop("lower_percentage_points")
         recovery_value["upper_percent"] = recovery_value.pop("upper_percentage_points")
     return dict(
-        method=METHOD,
+        method=method,
         state="available",
         effect_condition=condition,
         bindings=common["bindings"],
@@ -252,7 +268,24 @@ def inspect_short_case(run):
         recovery_ratio=recovery_value,
         cpu_percent=None
         if dose is None
-        else dict(lower=float(dose[0]), upper=float(dose[1]), scale="one_core"),
+        else dict(
+            lower=float(dose[0]),
+            upper=float(dose[1]),
+            scale="process_CPU_clock_per_monotonic_elapsed" if accounted else "one_core",
+            **(
+                dict(
+                    exact_lower=dict(
+                        numerator=str(dose[0].numerator), denominator=str(dose[0].denominator)
+                    ),
+                    exact_upper=dict(
+                        numerator=str(dose[1].numerator), denominator=str(dose[1].denominator)
+                    ),
+                    bounds="read_brackets_only_not_clock_accuracy_or_statistical_confidence",
+                )
+                if accounted
+                else {}
+            ),
+        ),
         control_stable=bool(
             adequate and recovered and decline is not None and decline[1] < Fraction(5, 100)
         )
@@ -261,7 +294,26 @@ def inspect_short_case(run):
         impairment_qualified=False,
         scientific_acceptance=False,
         live_authority=False,
-        claim="short engineered effect requires both prospective controls; not N5/N6 qualification",
+        claim=(
+            (
+                "short accounted-CPU/owned-pacing effect; "
+                "no calibrated physical CPU utilization; not N5/N6 qualification"
+            )
+            if accounted
+            else (
+                "short engineered effect requires both prospective controls; "
+                "not N5/N6 qualification"
+            )
+        ),
+        **(
+            dict(
+                cpu_contract=CPU_CONTRACT,
+                cpu_clock_audit=clock_audit,
+                physical_utilization_qualified=False,
+            )
+            if accounted
+            else {}
+        ),
     )
 
 
@@ -275,6 +327,9 @@ def unpack(value):
 
 
 def compare_effects(cases):
+    methods = {c.get("method", METHOD) for c in cases}
+    require(len(methods) == 1 and methods <= set(SHORT_METHODS), "short_mixed_methods")
+    method = next(iter(methods))
     require([c["effect_condition"] for c in cases] == list(ORDER), "short_effect_order")
     controls = [cases[0], cases[3]]
     valid = all(c["control_stable"] is True for c in controls)
@@ -314,8 +369,13 @@ def compare_effects(cases):
             )
         )
     return dict(
-        method=METHOD,
+        method=method,
         controls_stable=valid,
+        **(
+            dict(cpu_contract=CPU_CONTRACT, physical_utilization_qualified=False)
+            if method == ACCOUNTED_SHORT_METHOD
+            else {}
+        ),
         effects=effects,
         scientific_acceptance=False,
         live_authority=False,
@@ -325,7 +385,7 @@ def compare_effects(cases):
 def validate_plan(p):
     require(
         p["schema_version"] == "n11-short-effect-plan-v1"
-        and p["method"] == METHOD
+        and p["method"] in SHORT_METHODS
         and re.fullmatch(r"study-[1-9][0-9]{0,8}", p["study_id"]) is not None,
         "short_plan",
     )
@@ -336,7 +396,7 @@ def validate_plan(p):
         and [s["effect_condition"] for s in slots] == list(ORDER)
         and all(s["mode"] == MODE for s in slots)
         and len({s["source_id"] for s in slots}) == 4
-        and 33 <= len(excluded) <= 512
+        and (37 if p["method"] == ACCOUNTED_SHORT_METHOD else 33) <= len(excluded) <= 512
         and all(
             re.fullmatch(r"[a-f0-9]{32}", s) is not None
             for s in [*excluded, *[s["source_id"] for s in slots]]
@@ -364,7 +424,7 @@ def inspect_short_study(directory):
     review = decode_trace_json(raw_review)
     index = read("index.json", 65536)
     require(
-        review["method"] == METHOD
+        review["method"] == plan["method"]
         and review["maximum_acquisitions"] == 4
         and review["plan_sha256"] == hashlib.sha256(raw_plan).hexdigest()
         and index["schema_version"] == "n11-short-effect-index-v1"
@@ -397,7 +457,8 @@ def inspect_short_study(directory):
         run = decode_trace_json(raw)
         case = inspect_short_case(run)
         require(
-            case["effect_condition"] == slot["effect_condition"]
+            case["method"] == plan["method"]
+            and case["effect_condition"] == slot["effect_condition"]
             and run["context"]["image"] == plan["image"]
             and run["context"]["software_hash"] == review["software_sha256"]
             and run["short_effect"]["producer_revision"] == plan["producer_revision"],
@@ -422,7 +483,7 @@ def inspect_short_study(directory):
         and review.get("state") == "reviewed_for_execution"
     )
     return dict(
-        method=METHOD,
+        method=plan["method"],
         state="completed" if complete else "incomplete",
         study_id=plan["study_id"],
         slots=index["slots"],

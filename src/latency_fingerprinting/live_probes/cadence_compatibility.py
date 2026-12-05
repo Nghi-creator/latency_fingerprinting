@@ -12,6 +12,8 @@ METHOD = "n11-cadence-stage-compatibility-v1"
 CONTRAST_METHOD = "n11-stage-observer-contrast-1.0.0"
 FAULT_METHOD = "n11-owned-fault-cadence-binding-v1"
 SHORT_METHOD = "n11-owned-short-effect-witness-1.0.0"
+ACCOUNTED_SHORT_METHOD = "n11-owned-short-effect-witness-2.0.0"
+SHORT_METHODS = (SHORT_METHOD, ACCOUNTED_SHORT_METHOD)
 PHASES = ("baseline", "during", "restored")
 MODES = {
     "engineering-game-unchanged-cost-v2": "unchanged",
@@ -162,7 +164,7 @@ def _inspect_binding(run, *, diagnostic=False, fault=False, short_effect=False):
         "compatibility_scope",
     )
     method = (
-        SHORT_METHOD
+        run["short_effect"]["method"]
         if short_effect
         else FAULT_METHOD
         if fault
@@ -181,7 +183,8 @@ def _inspect_binding(run, *, diagnostic=False, fault=False, short_effect=False):
     ]
     if short_effect:
         require(
-            condition == "unchanged"
+            method in SHORT_METHODS
+            and condition == "unchanged"
             and metadata["effect_condition"] in ("control", "host_contention", "stage_pacing"),
             "short_effect_scope",
         )

@@ -24,13 +24,15 @@ from latency_fingerprinting.live_probes.stage_observer_contrast import interval
 from .test_cadence_compatibility import complete
 
 
-def fixture(condition="control", fps=None, tag=""):
+def fixture(condition="control", fps=None, tag="", method=METHOD):
     run = complete("unchanged")
     traces = decode_traces(run["events"])
     metadata = run.pop("cadence_compatibility")
     metadata.update(
-        method=METHOD, effect_condition=condition, fault_activations=int(condition != "control")
+        method=method, effect_condition=condition, fault_activations=int(condition != "control")
     )
+    if method.endswith("-2.0.0"):
+        metadata["cpu_contract"] = "process-cpu-clock-per-monotonic-elapsed-v1"
     run["short_effect"] = metadata
     next(e for e in run["events"] if e["kind"] == "camera_ready")["fixture_randomness"] = dict(
         method="fixed_perl_srand_v1", seed=1
@@ -38,7 +40,7 @@ def fixture(condition="control", fps=None, tag=""):
     context = next(e for e in run["events"] if e["kind"] == "n11_cadence_binding_context")
     context.update(
         kind="n11_short_effect_context",
-        method=METHOD,
+        method=method,
         fault_activations=int(condition != "control"),
     )
     schedule = next(e for e in run["events"] if e["kind"] == "action_cost_schedule")
@@ -47,7 +49,7 @@ def fixture(condition="control", fps=None, tag=""):
     for peer, receipt in traces.items():
         receipt["generation"]["pipeline"] += tag
         receipt.update(
-            method=METHOD,
+            method=method,
             fault_condition=condition,
             producer_revision="a" * 40,
             worker_fault_applied=condition == "stage_pacing" and peer == "first",
@@ -86,7 +88,7 @@ def fixture(condition="control", fps=None, tag=""):
         run["events"].extend(
             dict(
                 kind="n11_short_effect_stage_chunk",
-                method=METHOD,
+                method=method,
                 peer=peer,
                 index=i,
                 count=len(parts),
@@ -144,7 +146,7 @@ def fixture(condition="control", fps=None, tag=""):
         )
     sidecar = dict(
         kind="n11_short_effect_result",
-        method=METHOD,
+        method=method,
         effect_condition=condition,
         native_origin_ns=context["native_origin_ns"],
         time_namespace=context["time_namespace"],
@@ -160,6 +162,8 @@ def fixture(condition="control", fps=None, tag=""):
         live_authority=False,
         scientific_acceptance=False,
     )
+    if method.endswith("-2.0.0"):
+        sidecar["cpu_contract"] = "process-cpu-clock-per-monotonic-elapsed-v1"
     run["events"].append(sidecar)
     return run, sidecar
 
@@ -271,24 +275,26 @@ def test_incomplete_or_foreign_mechanism_evidence_is_not_filled(change):
         inspect_short_case(run)
 
 
-def study(tmp_path):
+def study(tmp_path, method=METHOD):
     slots = [
         dict(effect_condition=c, mode="engineering-game-unchanged-cost-v2", source_id=str(i) * 32)
         for i, c in enumerate(ORDER, 1)
     ]
     plan = dict(
         schema_version="n11-short-effect-plan-v1",
-        method=METHOD,
+        method=method,
         study_id="study-1",
         image="sha256:" + "a" * 64,
         producer_revision="a" * 40,
-        excluded_source_ids=[f"{i:032x}" for i in range(100, 133)],
+        excluded_source_ids=[
+            f"{i:032x}" for i in range(100, 137 if method.endswith("-2.0.0") else 133)
+        ],
         slots=slots,
     )
     raw_plan = (json.dumps(plan) + "\n").encode()
     (tmp_path / "plan.json").write_bytes(raw_plan)
     review = dict(
-        method=METHOD,
+        method=method,
         maximum_acquisitions=4,
         plan_sha256=hashlib.sha256(raw_plan).hexdigest(),
         state="reviewed_for_execution",
@@ -306,7 +312,7 @@ def study(tmp_path):
         slots=[],
     )
     for i, slot in enumerate(slots, 1):
-        run, _ = fixture(slot["effect_condition"], tag=str(i))
+        run, _ = fixture(slot["effect_condition"], tag=str(i), method=method)
         run["context"]["image"] = plan["image"]
         run["context"]["software_hash"] = review["software_sha256"]
         case = inspect_short_case(run)

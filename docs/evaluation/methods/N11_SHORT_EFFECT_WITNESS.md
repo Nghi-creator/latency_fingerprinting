@@ -63,3 +63,36 @@ is the named owned engineering effect under this source/context. A valid negativ
 CPU result calls for deferring that claim on this source,not automatically changing
 load,allocation,game complexity or thresholds. Any next method or collection needs
 its own reviewed question and scope.
+
+## Accounted CPU method v2
+
+`n11-owned-short-effect-witness-2.0.0` is the prospective producer contract.
+V1 remains readable with its original strict CPU-clock predicate. Inspection
+selects the method from the bound source envelopes; mixed methods in a case,
+comparison or study are rejected. An old report must not be relabeled as v2.
+
+V2 requires `cpu_contract=process-cpu-clock-per-monotonic-elapsed-v1` in the root
+short-effect metadata and sidecar. The CPU screen remains>=50%, now explicitly
+100 times owned process accounted CPU advancement divided by monotonic elapsed.
+Exact rational endpoint bounds cover read timing only. The process clock includes
+all its threads; this ratio is neither quota-normalized nor a calibrated physical
+one-core utilization bound. `physical_utilization_qualified` is always false.
+
+The full active-clock audit retains every adjacent CPU advancement exceeding its
+monotonic enclosing bracket. Discrepancies are reported without clamping, filling,
+smoothing or fitting a tolerance; they do not invalidate the named accounting
+ratio. Missing CPU, resets, bad ownership/role, stale state and reversed/overlapping
+reads still invalidate evidence. A measured zero remains a valid negative. See
+[CPU clock audit](N11_CPU_CLOCK_AUDIT.md) for diagnostic output semantics.
+
+All media, control, recovery, pacing, source, no-action and cleanup requirements
+above remain. CPU output `cpu_percent.scale` explicitly names process CPU clock
+per monotonic elapsed and retains exact rational endpoint ratios; its read brackets
+are not clock-accuracy or confidence bounds. The full active-clock audit is separate
+from the degraded-window ratio used for the50% screen. A positive engineering CPU
+result requires matched media decline/recovery as well as this accounting screen.
+It does not supply canonicalN5 physical dose or scientific qualification.
+
+V2 plans exclude at least37 previous IDs, including the entire preceding four-slot
+plan's unstarted suffix. The fixed four-case cap/no-retry/stop rules remain. A new
+method implementation or validate-only result grants no collection authority.
