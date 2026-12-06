@@ -195,3 +195,14 @@ def test_frozen_actual_producer_composer_archive():
     from tests.evaluation.support.producer_boundary import check_producer_bundle
 
     check_producer_bundle(FIXTURES / "producer-window.tar")
+
+
+def test_slicing_preserves_private_acquisition_restriction(tmp_path):
+    from latency_fingerprinting.adapters.pixelated_bundle_common import PixelatedBundleError
+    from tests.pixelated.support import copy_v2_bundle
+    from tests.pixelated.test_measurement_samples import edit_json
+
+    directory = copy_v2_bundle(tmp_path)
+    edit_json(directory, "bundle-manifest.json", lambda d: d.update(privateHealthyAcquisition={}))
+    with pytest.raises(PixelatedBundleError, match="invalid_pixelated_windows"):
+        adopt(directory)

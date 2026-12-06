@@ -306,3 +306,12 @@ def test_source_local_expectations_remain_the_preimplementation_bytes():
     assert hashlib.sha256(
         Path("fixtures/source-local-v1/expectations.json").read_bytes()
     ).hexdigest() == ("99003b460cb1dc51e9dfcf077a001c016a35088ba3dfaa6f8f51e167ce1c1cdd")
+
+
+def test_private_marker_precludes_adoption_even_with_a_source_local_declaration(tmp_path):
+    from latency_fingerprinting.adapters.pixelated_bundle_common import PixelatedBundleError
+
+    directory = source(tmp_path)
+    edit_json(directory, "bundle-manifest.json", lambda d: d.update(privateHealthyAcquisition={}))
+    with pytest.raises(PixelatedBundleError, match="invalid_pixelated_source_local"):
+        adopt(directory)

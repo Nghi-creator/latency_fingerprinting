@@ -70,6 +70,8 @@ def _adopt_samples(
     source_local=False,
 ):
     """Shared N1 aggregation; callers must supply validated raw sample snapshots."""
+    if raw.private_acquisition:
+        raise PixelatedBundleError("private acquisition is inspection-only")
     metadata = raw.adoption
     if metadata is None:
         raise PixelatedBundleError("adoption metadata is required from the validated raw envelope")

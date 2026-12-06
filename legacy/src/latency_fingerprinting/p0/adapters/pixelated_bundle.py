@@ -90,6 +90,12 @@ def ingest_pixelated_bundle(
     manifest = (
         _json_object(files, "bundle-manifest.json") if "bundle-manifest.json" in files else None
     )
+    if (
+        manifest is not None
+        and "privateHealthyAcquisition" in manifest
+        and provenance != ProvenanceKind.SYNTHETIC
+    ):
+        raise PixelatedBundleError("private acquisition is inspection-only for real provenance")
     bundle_schema_version = "2" if manifest is not None else "1"
     declared_bundle_version = context.versions.get("pixelatedBundleSchema")
     if declared_bundle_version not in {"1", "2"}:

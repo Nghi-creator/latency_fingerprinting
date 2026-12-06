@@ -67,6 +67,7 @@ class PixelatedMeasurementSamples:
     available_source_rows: Mapping[MetricSource, tuple[int, ...]] = field(
         default_factory=lambda: MappingProxyType({})
     )
+    private_acquisition: bool = False
 
 
 def _source_file(source: MetricSource) -> str:
@@ -291,6 +292,7 @@ def load_pixelated_measurement_samples(
             missing_reason="source has no supplied rows" if not source_rows[source] else None,
         )
     return PixelatedMeasurementSamples(
+        private_acquisition=manifest is not None and "privateHealthyAcquisition" in manifest,
         source_local_phase_json=json.dumps(
             manifest["sourceLocalPhase"], sort_keys=True, allow_nan=False
         ).encode()
