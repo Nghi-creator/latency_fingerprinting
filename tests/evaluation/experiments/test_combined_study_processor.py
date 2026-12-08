@@ -13,7 +13,7 @@ from tests.evaluation.protocols.test_combined_study_protocol import draft, resea
 
 
 def processor():
-    file = Path(__file__).resolve().parents[1] / "experiments/combined_resource_study.py"
+    file = Path(__file__).resolve().parents[3] / "experiments/combined_resource_study.py"
     spec = importlib.util.spec_from_file_location("combined_study_processor", file)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)

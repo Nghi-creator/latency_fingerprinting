@@ -17,7 +17,7 @@ from latency_fingerprinting.models import (
     ObservationWindow,
 )
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = PROJECT_ROOT / "legacy" / "fixtures" / "p0"
 QUERY_CASES = FIXTURES / "query_cases"
 REFERENCES = FIXTURES / "reference_cases"

@@ -13,7 +13,7 @@ from latency_fingerprinting.evaluation.candidates.counter_specific_candidate imp
     fit_counter_specific_candidate,
 )
 from tests.evaluation.candidates.test_counter_specific_candidate import training
-from tests.test_n11_experiment_tools import tool
+from tests.evaluation.experiments.test_n11_experiment_tools import tool
 
 diagnostic = tool("diagnose_counter_specific_fit")
 

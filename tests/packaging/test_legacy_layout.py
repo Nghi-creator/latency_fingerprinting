@@ -7,7 +7,7 @@ from latency_fingerprinting.p0 import pipeline
 from latency_fingerprinting.p0.synthetic import DEFAULT_FIXTURE_DIRECTORY
 from latency_fingerprinting.schemas import SCHEMA_MODELS, export_schemas, schema_drift
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_p0_implementation_lives_in_legacy_with_public_identity_unchanged():

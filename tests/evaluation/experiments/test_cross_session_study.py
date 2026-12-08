@@ -15,7 +15,7 @@ from tests.evaluation.projections.test_event_span_projection import event_source
 
 
 def test_operator_scores_next_slot_and_rejects_reused_ledger_order(setup, tmp_path):  # noqa: F811
-    file = Path(__file__).resolve().parents[1] / "experiments/cross_session_study.py"
+    file = Path(__file__).resolve().parents[3] / "experiments/cross_session_study.py"
     spec = importlib.util.spec_from_file_location("cross_session_operator", file)
     operator = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(operator)

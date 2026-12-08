@@ -12,7 +12,7 @@ from tests.evaluation.responses.test_fixture_conditions import slot
 
 
 def processor():
-    path = Path(__file__).resolve().parents[1] / "experiments/within_session_study.py"
+    path = Path(__file__).resolve().parents[3] / "experiments/within_session_study.py"
     spec = importlib.util.spec_from_file_location("within_session_processor", path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)

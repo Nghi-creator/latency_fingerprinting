@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-BUNDLE = Path(__file__).resolve().parents[1] / "experiments/n11/receiver-ack-baseline-v1"
+BUNDLE = Path(__file__).resolve().parents[3] / "experiments/n11/receiver-ack-baseline-v1"
 SPEC = importlib.util.spec_from_file_location(
     "interim_results_verifier", BUNDLE / "verify_results.py"
 )

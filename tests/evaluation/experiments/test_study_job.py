@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-SCRIPT = Path(__file__).resolve().parents[1] / "experiments/run_study_job.py"
+SCRIPT = Path(__file__).resolve().parents[3] / "experiments/run_study_job.py"
 
 
 def module():
