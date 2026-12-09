@@ -25,7 +25,6 @@ dev = [
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/latency_fingerprinting"]
-exclude = ["src/latency_fingerprinting/p0/__init__.py"]
 
 [tool.hatch.build.targets.wheel.force-include]
 "legacy/src/latency_fingerprinting/p0" = "latency_fingerprinting/p0"
