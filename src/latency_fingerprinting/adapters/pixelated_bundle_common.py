@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 from collections.abc import Mapping
 from datetime import datetime, timedelta
+from decimal import Decimal
 from typing import Any
 
 
@@ -53,10 +54,28 @@ def utc_datetime(value: str, *, source: str) -> datetime:
     return parsed
 
 
+def interval_clocks_agree(
+    wall_interval: timedelta,
+    elapsed_start_ms: str,
+    elapsed_end_ms: str,
+    *,
+    relative_tolerance: str = "0",
+) -> bool:
+    """Compare exact CSV milliseconds with integer wall-clock microseconds."""
+    wall_us = (
+        (wall_interval.days * 86400 + wall_interval.seconds) * 1_000_000
+        + wall_interval.microseconds
+    )
+    elapsed_us = (Decimal(elapsed_end_ms) - Decimal(elapsed_start_ms)) * 1000
+    relative_us = max(abs(wall_us), abs(elapsed_us)) * Decimal(relative_tolerance)
+    return abs(wall_us - elapsed_us) <= max(Decimal(1000), relative_us)
+
+
 __all__ = [
     "PixelatedBundleError",
     "finite_json_number",
     "finite_number",
+    "interval_clocks_agree",
     "required_string",
     "utc_datetime",
 ]

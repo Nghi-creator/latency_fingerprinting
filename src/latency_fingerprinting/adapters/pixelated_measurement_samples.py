@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -13,7 +12,12 @@ from types import MappingProxyType
 from ..measurement.metric_registry import CANONICAL_METRIC_REGISTRY
 from ..models import ContextKey, MeasurementSample, MetricDefinition, MetricSource, WindowPhase
 from .pixelated_adoption_metadata import PixelatedAdoptionMetadata, _available, adoption_metadata
-from .pixelated_bundle_common import PixelatedBundleError, finite_number, utc_datetime
+from .pixelated_bundle_common import (
+    PixelatedBundleError,
+    finite_number,
+    interval_clocks_agree,
+    utc_datetime,
+)
 from .pixelated_bundle_contract import (
     EVENT_COLUMNS,
     READABLE_FILES,
@@ -91,10 +95,11 @@ def _timestamps(
                 raise PixelatedBundleError(f"{label} elapsed_ms must be strictly increasing")
             if timestamp <= times[-1][1]:
                 raise PixelatedBundleError(f"{label} captured_at must be strictly increasing")
-            elapsed_seconds = (elapsed - times[0][0]) / 1000
-            wall_seconds = (timestamp - times[0][1]).total_seconds()
-            if not math.isfinite(elapsed_seconds) or not math.isclose(
-                elapsed_seconds, wall_seconds, rel_tol=1e-6, abs_tol=0.001
+            if not interval_clocks_agree(
+                timestamp - times[0][1],
+                rows[0]["elapsed_ms"],
+                row["elapsed_ms"],
+                relative_tolerance="0.000001",
             ):
                 raise PixelatedBundleError(f"{label} wall-clock and elapsed times disagree")
         times.append((elapsed, timestamp))
