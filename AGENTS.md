@@ -2,6 +2,7 @@
 
 Commit subjects use `type: summary`, for example `fix: correct counter sampling`,
 `feat: add a scenario adapter`, or `docs: update runtime acceptance`.
+Start the summary with a lowercase word after the prefix; capitalize proper nouns and acronyms as needed.
 
 # Documentation scope
 
