@@ -1,0 +1,287 @@
+{
+  "queries": [
+    {
+      "acquisition_id": "n11-raw-pxt1-qry-001",
+      "session_id": "pxt1-session-01",
+      "block_id": "pxt1-block-01",
+      "declared_fixture_condition": "no_injected_fault",
+      "status": "verified",
+      "state": "abstain",
+      "reason_codes": [
+        "outside_condition_radius"
+      ],
+      "predicted_condition": null,
+      "outcome": "abstain",
+      "numerical_comparison_performed": true,
+      "original_prediction_sha256": "sha256:b1c04aafd0636a7c3f483ca4f7200c1c0740245f2bf7b3b22bfdc8410414d470"
+    },
+    {
+      "acquisition_id": "n11-raw-pxt1-qry-002",
+      "session_id": "pxt1-session-01",
+      "block_id": "pxt1-block-01",
+      "declared_fixture_condition": "owned_identity_delay",
+      "status": "verified",
+      "state": "abstain",
+      "reason_codes": [
+        "outside_condition_radius"
+      ],
+      "predicted_condition": null,
+      "outcome": "abstain",
+      "numerical_comparison_performed": true,
+      "original_prediction_sha256": "sha256:97845d044949d741c34db7ef4d22c7110b877ad29870c524a62d0e9ab7bb6648"
+    },
+    {
+      "acquisition_id": "n11-raw-pxt1-qry-003",
+      "session_id": "pxt1-session-01",
+      "block_id": "pxt1-block-01",
+      "declared_fixture_condition": "owned_cpu_pressure",
+      "status": "verified",
+      "state": "candidate_condition_prediction",
+      "reason_codes": [],
+      "predicted_condition": "owned_cpu_pressure",
+      "outcome": "correct",
+      "numerical_comparison_performed": true,
+      "original_prediction_sha256": "sha256:2859867d5acb1c8f5e9f40e9377bc0a28199b864822be3eff60cb58287635701"
+    },
+    {
+      "acquisition_id": "n11-raw-pxt1-qry-004",
+      "session_id": "pxt1-session-01",
+      "block_id": "pxt1-block-02",
+      "declared_fixture_condition": "no_injected_fault",
+      "status": "verified",
+      "state": "candidate_condition_prediction",
+      "reason_codes": [],
+      "predicted_condition": "no_injected_fault",
+      "outcome": "correct",
+      "numerical_comparison_performed": true,
+      "original_prediction_sha256": "sha256:ab9c522d96f588a7bdc09625f1a20e3467a6c3b7c04ba6c20f9958291e335d33"
+    },
+    {
+      "acquisition_id": "n11-raw-pxt1-qry-005",
+      "session_id": "pxt1-session-01",
+      "block_id": "pxt1-block-02",
+      "declared_fixture_condition": "owned_cpu_pressure",
+      "status": "verified",
+      "state": "candidate_condition_prediction",
+      "reason_codes": [],
+      "predicted_condition": "owned_cpu_pressure",
+      "outcome": "correct",
+      "numerical_comparison_performed": true,
+      "original_prediction_sha256": "sha256:3699c96add361d5f4a13ce56ec6b6d807282494dea1f6ed817e6c9c157bba24e"
+    },
+    {
+      "acquisition_id": "n11-raw-pxt1-qry-006",
+      "session_id": "pxt1-session-01",
+      "block_id": "pxt1-block-02",
+      "declared_fixture_condition": "owned_identity_delay",
+      "status": "verified",
+      "state": "candidate_condition_prediction",
+      "reason_codes": [],
+      "predicted_condition": "owned_identity_delay",
+      "outcome": "correct",
+      "numerical_comparison_performed": true,
+      "original_prediction_sha256": "sha256:d01a9b51d44c3dc313e8663ee051266054e4e201a275c07e71667df51392a0cd"
+    },
+    {
+      "acquisition_id": "n11-raw-pxt1-qry-007",
+      "session_id": "pxt1-session-02",
+      "block_id": "pxt1-block-03",
+      "declared_fixture_condition": "owned_identity_delay",
+      "status": "verified",
+      "state": "candidate_condition_prediction",
+      "reason_codes": [],
+      "predicted_condition": "owned_identity_delay",
+      "outcome": "correct",
+      "numerical_comparison_performed": true,
+      "original_prediction_sha256": "sha256:d8f5d7cb958f60e3eab801c4dbf320bbb9c9569eedb33c88d3514d56caa6581e"
+    },
+    {
+      "acquisition_id": "n11-raw-pxt1-qry-008",
+      "session_id": "pxt1-session-02",
+      "block_id": "pxt1-block-03",
+      "declared_fixture_condition": "no_injected_fault",
+      "status": "verified",
+      "state": "abstain",
+      "reason_codes": [
+        "outside_condition_radius"
+      ],
+      "predicted_condition": null,
+      "outcome": "abstain",
+      "numerical_comparison_performed": true,
+      "original_prediction_sha256": "sha256:2be2c49a7006421f558b150c199a394bf231d08364d019ad616496fd09235c39"
+    },
+    {
+      "acquisition_id": "n11-raw-pxt1-qry-009",
+      "session_id": "pxt1-session-02",
+      "block_id": "pxt1-block-03",
+      "declared_fixture_condition": "owned_cpu_pressure",
+      "status": "verified",
+      "state": "candidate_condition_prediction",
+      "reason_codes": [],
+      "predicted_condition": "owned_cpu_pressure",
+      "outcome": "correct",
+      "numerical_comparison_performed": true,
+      "original_prediction_sha256": "sha256:b133224141a8eacaa0c6636da25a603e9380df6956d4689a9e087778172e8792"
+    },
+    {
+      "acquisition_id": "n11-raw-pxt1-qry-010",
+      "session_id": "pxt1-session-02",
+      "block_id": "pxt1-block-04",
+      "declared_fixture_condition": "owned_identity_delay",
+      "status": "verified",
+      "state": "candidate_condition_prediction",
+      "reason_codes": [],
+      "predicted_condition": "owned_identity_delay",
+      "outcome": "correct",
+      "numerical_comparison_performed": true,
+      "original_prediction_sha256": "sha256:998f42db3daee1fcaf67b6e9e50c600ba5e00f573f583413a53f50923ef6118e"
+    },
+    {
+      "acquisition_id": "n11-raw-pxt1-qry-011",
+      "session_id": "pxt1-session-02",
+      "block_id": "pxt1-block-04",
+      "declared_fixture_condition": "owned_cpu_pressure",
+      "status": "verified",
+      "state": "candidate_condition_prediction",
+      "reason_codes": [],
+      "predicted_condition": "owned_cpu_pressure",
+      "outcome": "correct",
+      "numerical_comparison_performed": true,
+      "original_prediction_sha256": "sha256:9c86a6e0a74756e6ae0b50ee0590bebe7a55a9ff3d8337e919f661350fbb418c"
+    },
+    {
+      "acquisition_id": "n11-raw-pxt1-qry-012",
+      "session_id": "pxt1-session-02",
+      "block_id": "pxt1-block-04",
+      "declared_fixture_condition": "no_injected_fault",
+      "status": "verified",
+      "state": "abstain",
+      "reason_codes": [
+        "outside_condition_radius"
+      ],
+      "predicted_condition": null,
+      "outcome": "abstain",
+      "numerical_comparison_performed": true,
+      "original_prediction_sha256": "sha256:c9b1b3c9fb177ab237e75e1ddde86a2296056fd048a25503bb7e4ab068c3fbac"
+    },
+    {
+      "acquisition_id": "n11-raw-pxt1-qry-013",
+      "session_id": "pxt1-session-03",
+      "block_id": "pxt1-block-05",
+      "declared_fixture_condition": "owned_cpu_pressure",
+      "status": "verified",
+      "state": "candidate_condition_prediction",
+      "reason_codes": [],
+      "predicted_condition": "owned_cpu_pressure",
+      "outcome": "correct",
+      "numerical_comparison_performed": true,
+      "original_prediction_sha256": "sha256:0425a796b4644fe2aff773e82ea8566c2813308b11dfe602942477aa81c36867"
+    },
+    {
+      "acquisition_id": "n11-raw-pxt1-qry-014",
+      "session_id": "pxt1-session-03",
+      "block_id": "pxt1-block-05",
+      "declared_fixture_condition": "no_injected_fault",
+      "status": "verified",
+      "state": "abstain",
+      "reason_codes": [
+        "outside_condition_radius"
+      ],
+      "predicted_condition": null,
+      "outcome": "abstain",
+      "numerical_comparison_performed": true,
+      "original_prediction_sha256": "sha256:dceeff6ce01a5b1931113ad71f7991fa4f71b195c73805ab90a2493737107e62"
+    },
+    {
+      "acquisition_id": "n11-raw-pxt1-qry-015",
+      "session_id": "pxt1-session-03",
+      "block_id": "pxt1-block-05",
+      "declared_fixture_condition": "owned_identity_delay",
+      "status": "verified",
+      "state": "candidate_condition_prediction",
+      "reason_codes": [],
+      "predicted_condition": "owned_identity_delay",
+      "outcome": "correct",
+      "numerical_comparison_performed": true,
+      "original_prediction_sha256": "sha256:76a5c4ad42545f67455100272d32ba48fc7342d802b913b9e54ce7bafa50a28d"
+    },
+    {
+      "acquisition_id": "n11-raw-pxt1-qry-016",
+      "session_id": "pxt1-session-03",
+      "block_id": "pxt1-block-06",
+      "declared_fixture_condition": "owned_cpu_pressure",
+      "status": "verified",
+      "state": "candidate_condition_prediction",
+      "reason_codes": [],
+      "predicted_condition": "owned_cpu_pressure",
+      "outcome": "correct",
+      "numerical_comparison_performed": true,
+      "original_prediction_sha256": "sha256:bb55d3630349c3ff3b7232a8476f28bc6fb88e5b3fa1ea9bc4b412e72d26c302"
+    },
+    {
+      "acquisition_id": "n11-raw-pxt1-qry-017",
+      "session_id": "pxt1-session-03",
+      "block_id": "pxt1-block-06",
+      "declared_fixture_condition": "owned_identity_delay",
+      "status": "verified",
+      "state": "candidate_condition_prediction",
+      "reason_codes": [],
+      "predicted_condition": "owned_identity_delay",
+      "outcome": "correct",
+      "numerical_comparison_performed": true,
+      "original_prediction_sha256": "sha256:b3ce5f2a9b8bebcd85973060e6c56e47bc4231ee40d1cc732a32a5e49c2c5611"
+    },
+    {
+      "acquisition_id": "n11-raw-pxt1-qry-018",
+      "session_id": "pxt1-session-03",
+      "block_id": "pxt1-block-06",
+      "declared_fixture_condition": "no_injected_fault",
+      "status": "verified",
+      "state": "candidate_condition_prediction",
+      "reason_codes": [],
+      "predicted_condition": "no_injected_fault",
+      "outcome": "correct",
+      "numerical_comparison_performed": true,
+      "original_prediction_sha256": "sha256:7d30b13d713cb0b61583759b23587d211ef59742afb5525201f6c8bc92390035"
+    }
+  ],
+  "total": {
+    "correct": 13,
+    "abstain": 5,
+    "incorrect": 0
+  },
+  "by_session": {
+    "pxt1-session-01": {
+      "correct": 4,
+      "abstain": 2,
+      "incorrect": 0
+    },
+    "pxt1-session-02": {
+      "correct": 4,
+      "abstain": 2,
+      "incorrect": 0
+    },
+    "pxt1-session-03": {
+      "correct": 5,
+      "abstain": 1,
+      "incorrect": 0
+    }
+  },
+  "by_condition": {
+    "no_injected_fault": {
+      "correct": 2,
+      "abstain": 4,
+      "incorrect": 0
+    },
+    "owned_identity_delay": {
+      "correct": 5,
+      "abstain": 1,
+      "incorrect": 0
+    },
+    "owned_cpu_pressure": {
+      "correct": 6,
+      "abstain": 0,
+      "incorrect": 0
+    }
+  }
+}

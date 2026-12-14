@@ -8,7 +8,6 @@ measured acquisitions; consult each family's provenance and contract.
 
 | Family | Purpose and maintenance reference |
 | --- | --- |
-| `p0/reference_cases/`, `p0/query_cases/` | Original P0 fingerprints, responses and positive/unknown match cases; [`synthetic/`](../src/latency_fingerprinting/p0/synthetic/rendering.py) checks deterministic rendering |
 | `measurement/` | [N1 gauge/counter arithmetic](../docs/measurement/ARITHMETIC_FIXTURES.md), including gaps, resets, rejected samples and boundary conditions |
 | `observation-v2/` | [N2 adoption and standalone observation records](../docs/measurement/OBSERVATION_V2_FIXTURES.md) |
 | `analytical-v2/` | [N3 response, fingerprint and matching snapshots](../docs/analysis/N3_ANALYTICAL_FIXTURES.md) with independent numerical expectations |
@@ -18,10 +17,15 @@ measured acquisitions; consult each family's provenance and contract.
 | `calibration-v1/` | [N6 source/label/split inspection cases](../docs/calibration/N6_FIXTURES.md), retaining excluded and invalid evidence |
 | `profiles-v1/` | [N7 fitting and lifecycle outcomes](../docs/profiles/N7_FIXTURES.md) |
 | `profile-matching-v1/` | [N8 matching, evaluation and group-refit outcomes](../docs/profile_matching/N8_FIXTURES.md) |
+| `source-local-v1/` | [Independent stable-phase method vectors](../docs/evaluation/measurement/N11_SOURCE_LOCAL_METHOD.md) |
+| `evaluation-v1/` | [N11 complete offline reports, raw-window sources and producer packaging](../docs/evaluation/study/N11_FIXTURES.md) |
 | `passive-gating-v1/` | [N9 baseline/replay/results and original source bytes](../docs/passive_gating/N9_FIXTURES.md) |
 
-Only the original P0 corpus lives under `p0/`. Version suffixes on other
-families identify their own releases; they do not mark those families as P0.
+The original P0 corpus lives separately under
+[`legacy/fixtures/p0/`](../legacy/fixtures/p0/), maintained by the
+[legacy synthetic builder](../legacy/src/latency_fingerprinting/p0/synthetic/rendering.py).
+Version suffixes on the families above identify current contract releases;
+they do not mark those families as P0.
 
 [`tests/data/`](../tests/data/pixelated_bundle/README.md) separately supplies small
 upstream adapter inputs and test-support data. Those source examples serve a
@@ -69,3 +73,8 @@ members already share identical source bytes across histories.
 Run the relevant read-only reproductions and installed-wheel checks from the
 [testing guide](../docs/measurement/QUALITY_GATES.md). Fixture changes require
 reviewed expectations, not an automatic bless/update mode.
+
+The [paired-phase export fixture](paired-phase-v1/README.md) pins invented short
+30→24→30 phases from the producer's sampled export path. Core and installed-wheel
+checks verify explicit phase/settings identity and unchanged N1/N2/N3 semantics;
+these files are not native acquisitions or diagnostic label evidence.

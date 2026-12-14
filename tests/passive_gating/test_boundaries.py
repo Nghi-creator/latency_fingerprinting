@@ -22,7 +22,7 @@ from latency_fingerprinting.passive_gating import (
 from latency_fingerprinting.passive_gating.contracts import tree_budget
 from latency_fingerprinting.passive_gating.evidence import quality_reasons
 from latency_fingerprinting.passive_gating.models import ReplayWindow
-from latency_fingerprinting.schemas import SCHEMA_MODELS, render_schema
+from latency_fingerprinting.schemas import SCHEMA_MODELS, render_schema, schema_file_path
 
 from .cases import (
     HASH,
@@ -315,11 +315,12 @@ def test_additive_exports_keep_all_32_previous_schema_bytes():
         "passive-replay-v1.schema.json",
         "passive-gate-result-v1.schema.json",
     }
-    assert len(SCHEMA_MODELS) == 40
+    assert len(SCHEMA_MODELS) == 42
     old = {
         p.name: hashlib.sha256(p.read_bytes()).hexdigest()
-        for p in (ROOT / "schemas").rglob("*.schema.json")
-        if p.name
+        for p in (schema_file_path(ROOT / "schemas", name) for name in SCHEMA_MODELS)
+        if p.parent.name != "evaluation"
+        and p.name
         not in additions
         | {
             "live-probe-evidence-v1.schema.json",

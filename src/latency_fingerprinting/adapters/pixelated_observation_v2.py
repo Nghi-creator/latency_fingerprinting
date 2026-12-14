@@ -54,6 +54,24 @@ def ingest_pixelated_v2(
         comparison_case_id=comparison_case_id,
         include_adoption_metadata=True,
     )
+    return _adopt_samples(raw, snapshot, phase, comparison_case_id, provenance, confounder_codes)
+
+
+def _adopt_samples(
+    raw,
+    snapshot,
+    phase,
+    comparison_case_id,
+    provenance,
+    confounder_codes,
+    *,
+    window_id=None,
+    method_version="1.0.0",
+    source_local=False,
+):
+    """Shared N1 aggregation; callers must supply validated raw sample snapshots."""
+    if raw.private_acquisition:
+        raise PixelatedBundleError("private acquisition is inspection-only")
     metadata = raw.adoption
     if metadata is None:
         raise PixelatedBundleError("adoption metadata is required from the validated raw envelope")
@@ -64,7 +82,7 @@ def ingest_pixelated_v2(
         declaration = metadata.metric_declarations[definition.name]
         state, basis = resolve_metric_support(metadata.sources[definition.source], declaration)
         samples = series.samples
-        if state != "supported":
+        if state != "supported" or source_local and len(samples) < 2:
             key = (definition.source, definition.raw_fields)
             if key not in masked:
                 masked[key] = tuple(
@@ -80,11 +98,14 @@ def ingest_pixelated_v2(
                 )
             samples = masked[key]
         aggregate = aggregate_gauge if definition.kind is MetricKind.GAUGE else aggregate_counter
+        start, end = raw.elapsed_start_ms, raw.elapsed_end_ms
+        if source_local and len(samples) >= 2:
+            start, end = samples[0].elapsed_ms, samples[-1].elapsed_ms
         summary = aggregate(
             definition,
             samples,
-            window_start_ms=raw.elapsed_start_ms,
-            window_end_ms=raw.elapsed_end_ms,
+            window_start_ms=start,
+            window_end_ms=end,
             registry_version=raw.registry_version,
             warnings=raw.warnings,
             source_missing_reason=series.missing_reason,
@@ -107,7 +128,7 @@ def ingest_pixelated_v2(
         schema_version="observation-window-v2",
         contract_version="2.0.0",
         run_id=metadata.run_id,
-        window_id=f"pixelated-v2-{raw.checksum}-{phase.value}",
+        window_id=window_id or f"pixelated-v2-{raw.checksum}-{phase.value}",
         comparison_case_id=comparison_case_id,
         context=snapshot,
         phase=phase,
@@ -117,7 +138,7 @@ def ingest_pixelated_v2(
         ),
         capture_method=CaptureMethodReference(
             method_id="pixelated_bundle_offline",
-            method_version="1.0.0",
+            method_version=method_version,
             producer_version=metadata.producer_version,
         ),
         clock=WindowClock(

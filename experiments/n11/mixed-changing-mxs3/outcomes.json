@@ -1,0 +1,217 @@
+{
+  "schema_version": "n11-mxs3-public-outcomes-v1",
+  "queries": [
+    {
+      "acquisition_id": "n11-raw-mxs3-qry-001",
+      "block_id": "query-01",
+      "declared_recipe": "control_no_injected_fault",
+      "state": "candidate_condition_prediction",
+      "reason_codes": [],
+      "predicted_condition": "no_injected_fault",
+      "projection_state": "descriptive_phase_rates_available",
+      "numerical_comparison_performed": true,
+      "original_prediction_sha256": "sha256:5aa486e783fe3d8e9ab7c07a067430d6ab90a9258bfbc1ce92794ca58df93073",
+      "original_acquisition_sha256": "sha256:da35afdf9b9ea2ea91dcec80edba5f3ff8685214f0ffb85004b604d1f75f54b0",
+      "original_raw_export_sha256": "sha256:08b9640715d94d289665e05a1f970bb1c2ad5126ea6432bc3198969ec357ee00"
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-qry-002",
+      "block_id": "query-01",
+      "declared_recipe": "mixed_delay_pressure",
+      "state": "candidate_condition_prediction",
+      "reason_codes": [],
+      "predicted_condition": "owned_cpu_pressure",
+      "projection_state": "descriptive_phase_rates_available",
+      "numerical_comparison_performed": true,
+      "original_prediction_sha256": "sha256:a9e4683fadcc1573694d48f6db7472c9854c84fb64343ced4fa8c80b5e20dcb7",
+      "original_acquisition_sha256": "sha256:bbb04ece59a45a96fb6a90b423864d1c0a13a5191582b287f8f671011f34287e",
+      "original_raw_export_sha256": "sha256:f86ef07f5a631b15ee685d83fd7469b42492544df132a0387f446ee9cc188bd6"
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-qry-003",
+      "block_id": "query-01",
+      "declared_recipe": "delay_to_pressure",
+      "state": "rejected_changing_pair",
+      "reason_codes": [
+        "changing_pair_not_stable"
+      ],
+      "predicted_condition": null,
+      "projection_state": "rejected_changing_pair",
+      "numerical_comparison_performed": false,
+      "original_prediction_sha256": "sha256:28e8ced80b2cb187c63d770ee2b906cacd60ffb98890851879378d0cb4a9c59a",
+      "original_acquisition_sha256": "sha256:211620c4cd7f00e1ecc3b7ab350e70bf296b94449fb6d2f5f5a8ae15e3f0f911",
+      "original_raw_export_sha256": "sha256:e7ecfba1437c7529ad797e2d23b1139c67aa316f4207cf41948fb5b238a72603"
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-qry-004",
+      "block_id": "query-01",
+      "declared_recipe": "pressure_to_delay",
+      "state": "rejected_changing_pair",
+      "reason_codes": [
+        "changing_pair_not_stable"
+      ],
+      "predicted_condition": null,
+      "projection_state": "rejected_changing_pair",
+      "numerical_comparison_performed": false,
+      "original_prediction_sha256": "sha256:a5e6d09d2e048fe7e58ffc6fc990dbed51960f34d4054ac297ef872b0edab5d7",
+      "original_acquisition_sha256": "sha256:d064114ea0ac3e554c3249bf4805aaae7cf4cdb6bf403678c2da785600b2a9d2",
+      "original_raw_export_sha256": "sha256:9145ef9568ec2b5cf031e4ad4dbff821cbd23d6c81e2de9128e6a9b035b0b1bb"
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-qry-005",
+      "block_id": "query-02",
+      "declared_recipe": "mixed_delay_pressure",
+      "state": "abstain",
+      "reason_codes": [
+        "outside_condition_radius"
+      ],
+      "predicted_condition": null,
+      "projection_state": "descriptive_phase_rates_available",
+      "numerical_comparison_performed": true,
+      "original_prediction_sha256": "sha256:231ab7e8fbcc7ab32c643e2ed8a1f12e8bbadb64fd541b967f9cb82365e11266",
+      "original_acquisition_sha256": "sha256:32c394461c22071dff850b2a36c84abe3eb99f6b39a8bc85bfd7959522de9e80",
+      "original_raw_export_sha256": "sha256:714d5b3bd89ade1987145a76ee4363e49d6e5d6b968ff3d27de2b40a610a7255"
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-qry-006",
+      "block_id": "query-02",
+      "declared_recipe": "control_owned_identity_delay",
+      "state": "candidate_condition_prediction",
+      "reason_codes": [],
+      "predicted_condition": "owned_identity_delay",
+      "projection_state": "descriptive_phase_rates_available",
+      "numerical_comparison_performed": true,
+      "original_prediction_sha256": "sha256:fd8782e7c4fe5e69fb28afccbec82e2fd1b0d5250e7d5c7b18ccd8c51de1ff30",
+      "original_acquisition_sha256": "sha256:5ced4f77b99638a129842fbb5029c139db977ad248c579258a8581dc5586b12e",
+      "original_raw_export_sha256": "sha256:6a9dd60229de48eca7bfb5501cdeacf7b1582fb35ea84998a098236e009f6dcb"
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-qry-007",
+      "block_id": "query-02",
+      "declared_recipe": "pressure_to_delay",
+      "state": "rejected_changing_pair",
+      "reason_codes": [
+        "changing_pair_not_stable"
+      ],
+      "predicted_condition": null,
+      "projection_state": "rejected_changing_pair",
+      "numerical_comparison_performed": false,
+      "original_prediction_sha256": "sha256:a43ab6f4f2b2149646bd81f2a9d08d61408db2ad5572d8022a051f98f32d1f43",
+      "original_acquisition_sha256": "sha256:5d87b29d53b4b17680df209abeb9abf28b28b21c3c4876a4998d2e06a7077db4",
+      "original_raw_export_sha256": "sha256:0f93006743f3c8fe5c8af6683e4fa0fd91951334d6b2a53ea776c29f2a8f06a6"
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-qry-008",
+      "block_id": "query-02",
+      "declared_recipe": "delay_to_pressure",
+      "state": "rejected_changing_pair",
+      "reason_codes": [
+        "changing_pair_not_stable"
+      ],
+      "predicted_condition": null,
+      "projection_state": "rejected_changing_pair",
+      "numerical_comparison_performed": false,
+      "original_prediction_sha256": "sha256:98f7155d992427d908570a849e41a80e6f24249a7cb4aba70648ce75e9adc72d",
+      "original_acquisition_sha256": "sha256:c55dad53a6043a567cee2abd1a348993bd72c8a5b6ebeb2e9ffc46225cfefe1f",
+      "original_raw_export_sha256": "sha256:1fdb262cc34695b2ae6d99e95cac7a0683ac5c44d1a7c1fd53b3ddedc20fb293"
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-qry-009",
+      "block_id": "query-03",
+      "declared_recipe": "pressure_to_delay",
+      "state": "rejected_changing_pair",
+      "reason_codes": [
+        "changing_pair_not_stable"
+      ],
+      "predicted_condition": null,
+      "projection_state": "rejected_changing_pair",
+      "numerical_comparison_performed": false,
+      "original_prediction_sha256": "sha256:0f0b61546f7aad250b5ae8caaf712a1217c9db8d1af7388093678d81a06323e1",
+      "original_acquisition_sha256": "sha256:9c4e990de9d2d9c2cb6ffcd5d1062db8391c858b4e3fec9953cb1273c7250ddd",
+      "original_raw_export_sha256": "sha256:eb189a64a928de6940a201a01f4d09d020e80b62216db467f5da5f07bee06979"
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-qry-010",
+      "block_id": "query-03",
+      "declared_recipe": "delay_to_pressure",
+      "state": "rejected_changing_pair",
+      "reason_codes": [
+        "changing_pair_not_stable"
+      ],
+      "predicted_condition": null,
+      "projection_state": "rejected_changing_pair",
+      "numerical_comparison_performed": false,
+      "original_prediction_sha256": "sha256:05bc11d3ae9ed8fd9b455f5addd037b2135e6581738301121cd10d441b4a168b",
+      "original_acquisition_sha256": "sha256:f17ae17f86471cd98a69063dc4bbef4185706cdfda01cf4417156a5338ea6e49",
+      "original_raw_export_sha256": "sha256:77d41fcc79458cb5afeb6c0ca1aae2e3ec1b3aa50181764b30cbb021be4fb529"
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-qry-011",
+      "block_id": "query-03",
+      "declared_recipe": "mixed_delay_pressure",
+      "state": "candidate_condition_prediction",
+      "reason_codes": [],
+      "predicted_condition": "owned_cpu_pressure",
+      "projection_state": "descriptive_phase_rates_available",
+      "numerical_comparison_performed": true,
+      "original_prediction_sha256": "sha256:b53248d1e0e53dbd65d4e0a7c9f9ed9aa9d0d964632c3d79e4315d9ed31e63f9",
+      "original_acquisition_sha256": "sha256:83fcf1c8172ecf7824f55365197ece8aee3ac2e7a1f670f493af03025373c34f",
+      "original_raw_export_sha256": "sha256:4e00f415b81bc2e06d485a0f529c8f752087df152d6e841e6230e0ada1563ef8"
+    },
+    {
+      "acquisition_id": "n11-raw-mxs3-qry-012",
+      "block_id": "query-03",
+      "declared_recipe": "control_owned_cpu_pressure",
+      "state": "candidate_condition_prediction",
+      "reason_codes": [],
+      "predicted_condition": "owned_cpu_pressure",
+      "projection_state": "descriptive_phase_rates_available",
+      "numerical_comparison_performed": true,
+      "original_prediction_sha256": "sha256:a35af6e3a28efa1e3fa405b64250245189a3f345312e42042584f692f5a2e6fc",
+      "original_acquisition_sha256": "sha256:8e3dd9d1dbf25bcc99f1ee7cc08bd54e712aa3acd1abc04562d51b888d31a295",
+      "original_raw_export_sha256": "sha256:5555ba14a0ad245575dca11e428f7f14d39f1d8f41089f4e21ab3aeb555bb8b2"
+    }
+  ],
+  "summary": {
+    "planned_queries": 12,
+    "groups": {
+      "matched_controls": {
+        "planned": 3,
+        "statuses": {
+          "verified": 3
+        },
+        "outcomes": {
+          "candidate_condition_prediction": 3
+        },
+        "correct": 3,
+        "incorrect": 0
+      },
+      "mixtures": {
+        "planned": 3,
+        "statuses": {
+          "verified": 3
+        },
+        "outcomes": {
+          "candidate_condition_prediction": 2,
+          "abstain": 1
+        },
+        "predicted_conditions": {
+          "owned_cpu_pressure": 2
+        },
+        "single_condition_accuracy": "not_defined_for_mixtures"
+      },
+      "changing": {
+        "planned": 6,
+        "statuses": {
+          "verified": 6
+        },
+        "outcomes": {
+          "rejected_changing_pair": 6
+        }
+      }
+    },
+    "independent_support_groups": 0,
+    "empirical_acceptance": false,
+    "acquisition_authority": false
+  }
+}

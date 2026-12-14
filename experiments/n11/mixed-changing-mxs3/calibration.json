@@ -1,0 +1,161 @@
+{
+  "schema_version": "n11-mxs3-public-calibration-v1",
+  "state": "candidate_calibration_available",
+  "reason_codes": [],
+  "method_content_hash": "sha256:3951627eadba8223ca1076fcccab178f15b59259085ae174a0747f4263d6cd2d",
+  "frozen_fit_sha256": "sha256:a54565e4fc1730daa2c21fb9b6464fc60c931b7e76558ee3990feea6430209ba",
+  "evaluation_acquisitions_started_at_freeze": 0,
+  "certificate_count": 18,
+  "folds": [
+    {
+      "held_out_block_id": "cal-01",
+      "training_block_ids": [
+        "cal-02",
+        "cal-03",
+        "cal-04",
+        "cal-05",
+        "cal-06"
+      ],
+      "complete_and_correct": true,
+      "certificates": [
+        {
+          "condition": "no_injected_fault",
+          "uniquely_correct": true
+        },
+        {
+          "condition": "owned_identity_delay",
+          "uniquely_correct": true
+        },
+        {
+          "condition": "owned_cpu_pressure",
+          "uniquely_correct": true
+        }
+      ]
+    },
+    {
+      "held_out_block_id": "cal-02",
+      "training_block_ids": [
+        "cal-01",
+        "cal-03",
+        "cal-04",
+        "cal-05",
+        "cal-06"
+      ],
+      "complete_and_correct": true,
+      "certificates": [
+        {
+          "condition": "no_injected_fault",
+          "uniquely_correct": true
+        },
+        {
+          "condition": "owned_identity_delay",
+          "uniquely_correct": true
+        },
+        {
+          "condition": "owned_cpu_pressure",
+          "uniquely_correct": true
+        }
+      ]
+    },
+    {
+      "held_out_block_id": "cal-03",
+      "training_block_ids": [
+        "cal-01",
+        "cal-02",
+        "cal-04",
+        "cal-05",
+        "cal-06"
+      ],
+      "complete_and_correct": true,
+      "certificates": [
+        {
+          "condition": "no_injected_fault",
+          "uniquely_correct": true
+        },
+        {
+          "condition": "owned_identity_delay",
+          "uniquely_correct": true
+        },
+        {
+          "condition": "owned_cpu_pressure",
+          "uniquely_correct": true
+        }
+      ]
+    },
+    {
+      "held_out_block_id": "cal-04",
+      "training_block_ids": [
+        "cal-01",
+        "cal-02",
+        "cal-03",
+        "cal-05",
+        "cal-06"
+      ],
+      "complete_and_correct": true,
+      "certificates": [
+        {
+          "condition": "no_injected_fault",
+          "uniquely_correct": true
+        },
+        {
+          "condition": "owned_identity_delay",
+          "uniquely_correct": true
+        },
+        {
+          "condition": "owned_cpu_pressure",
+          "uniquely_correct": true
+        }
+      ]
+    },
+    {
+      "held_out_block_id": "cal-05",
+      "training_block_ids": [
+        "cal-01",
+        "cal-02",
+        "cal-03",
+        "cal-04",
+        "cal-06"
+      ],
+      "complete_and_correct": true,
+      "certificates": [
+        {
+          "condition": "no_injected_fault",
+          "uniquely_correct": true
+        },
+        {
+          "condition": "owned_identity_delay",
+          "uniquely_correct": true
+        },
+        {
+          "condition": "owned_cpu_pressure",
+          "uniquely_correct": true
+        }
+      ]
+    },
+    {
+      "held_out_block_id": "cal-06",
+      "training_block_ids": [
+        "cal-01",
+        "cal-02",
+        "cal-03",
+        "cal-04",
+        "cal-05"
+      ],
+      "complete_and_correct": true,
+      "certificates": [
+        {
+          "condition": "no_injected_fault",
+          "uniquely_correct": true
+        },
+        {
+          "condition": "owned_identity_delay",
+          "uniquely_correct": true
+        },
+        {
+          "condition": "owned_cpu_pressure",
+          "uniquely_correct": true
+        }
+      ]
+    }
+  ]
+}

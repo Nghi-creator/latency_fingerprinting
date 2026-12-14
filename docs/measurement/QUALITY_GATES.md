@@ -61,7 +61,7 @@ python -m tests.profile_matching.check_reproduction
 python -m tests.passive_gating.check_reproduction
 python -m pytest tests/profile_matching
 python -m pytest tests/passive_gating
-python experiments/p0/controlled-run-001/record_seed_fingerprint.py --check
+python legacy/experiments/p0/controlled-run-001/record_seed_fingerprint.py --check
 ```
 
 These commands check release pins and independent expectations without blessing
@@ -91,7 +91,7 @@ checkout. It verifies the import location, console entry point, all frozen N6
 calibration cases and the [frozen N7 profile corpus](../profiles/N7_FIXTURES.md),
 including standalone validation, linked builds, lifecycle operations, private
 errors/preserved output, N8 standalone match/evaluation roots, linked N8 match
-and all three evaluation modes, the complete
+and all four evaluation modes, the complete
 [frozen N8 corpus](../profile_matching/N8_FIXTURES.md), N9 standalone models,
 the complete [frozen N9 corpus](../passive_gating/N9_FIXTURES.md), pure
 baseline/replay, linked source verification, both protected N9 commands,
@@ -122,3 +122,34 @@ exclusions, counter resets/missing generations, unrelated controls and unavailab
 receiver/quality evidence. Generic CLI/schema and isolated-wheel checks keep the
 new root additive. These tests do not qualify a producer, verify an actual budget
 or establish safe live restoration.
+
+## N11 offline evaluation
+
+```sh
+python -m tests.evaluation.support.check_reproduction
+python -m pytest tests/evaluation
+```
+
+N11 tests verify exact raw boundary arithmetic, source rows/clocks, read-only
+extraction, receipt tampering, source-group aliases, failed/missing denominators,
+actual N6/N9 source-window reconstruction, original N3 same-label margin behavior,
+N10 engineering-only scope and protected CLI writes. Artificial raw fixtures and
+review declarations exercise software branches only; they are not real study
+acquisitions. The isolated-wheel gate exercises both new commands, reconstruction,
+generic validation and SDK imports. All forty pre-N11 schema bytes remain pinned.
+
+The [N11 frozen corpus](../evaluation/study/N11_FIXTURES.md) pins complete reports and
+source inventories. CI runs its read-only reproduction; the installed-wheel gate
+reconstructs all four cases through the isolated CLI. Producer composer/TAR
+interoperability uses artificial telemetry and does not qualify live acquisition.
+
+Source-local method tests pin independently authored asynchronous arithmetic,
+per-source duration checks, strict phase declarations, missingness and old-method
+separation. The installed wheel exercises its SDK import, protected CLI and root
+validation while replaying every old frozen case.
+
+Paired-phase export tests adopt the producer's frozen artificial four-row phases,
+validate shared context and distinct observed 30/24 FPS settings, and derive the
+independently expected −0.2 encoder-input response. Exact fixture bytes are pinned;
+the installed-wheel gate adopts all three archives. Native paired acquisition,
+fault persistence and verified restoration remain separate runtime gates.
