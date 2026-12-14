@@ -63,9 +63,8 @@ def interval_clocks_agree(
 ) -> bool:
     """Compare exact CSV milliseconds with integer wall-clock microseconds."""
     wall_us = (
-        (wall_interval.days * 86400 + wall_interval.seconds) * 1_000_000
-        + wall_interval.microseconds
-    )
+        wall_interval.days * 86400 + wall_interval.seconds
+    ) * 1_000_000 + wall_interval.microseconds
     elapsed_us = (Decimal(elapsed_end_ms) - Decimal(elapsed_start_ms)) * 1000
     relative_us = max(abs(wall_us), abs(elapsed_us)) * Decimal(relative_tolerance)
     return abs(wall_us - elapsed_us) <= max(Decimal(1000), relative_us)

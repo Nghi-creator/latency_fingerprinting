@@ -8,7 +8,9 @@ from latency_fingerprinting.adapters.pixelated_measurement_samples import _times
 
 
 @pytest.mark.parametrize("consumer", ["browser", "engine"])
-@pytest.mark.parametrize("interval,accepted", [("001000", True), ("001001", False), ("000999", True)])
+@pytest.mark.parametrize(
+    "interval,accepted", [("001000", True), ("001001", False), ("000999", True)]
+)
 def test_wall_clock_boundary(consumer, interval, accepted):
     rows = [
         {"elapsed_ms": "200", "captured_at": "2026-01-01T00:00:00Z"},
