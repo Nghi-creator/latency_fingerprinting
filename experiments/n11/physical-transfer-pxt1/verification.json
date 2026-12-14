@@ -1,0 +1,310 @@
+{
+  "verified_queries": 18,
+  "failed_acquisitions": 0,
+  "unstarted_queries": 0,
+  "baseline_training_replayed": 18,
+  "new_training_captures": 0,
+  "prediction_bytes_identical": 18,
+  "original_fit_unchanged": true,
+  "all_originals_unchanged": true,
+  "receiver_reports": 1973,
+  "all_scenes_workers_closed": true,
+  "running_containers_at_final_check": [],
+  "excluded_after_closure": 1096,
+  "independent_support_groups": 0,
+  "empirical_acceptance": false,
+  "full_raw_replay_publicly_available": false,
+  "frozen_fit_sha256": "sha256:a54565e4fc1730daa2c21fb9b6464fc60c931b7e76558ee3990feea6430209ba",
+  "source_manifest_sha256": "sha256:2c4db388617c5e56e36b8d9e543e3848b038cd0e42f88c5a23e8a649a7307ee5",
+  "original_final_verification_sha256": "sha256:b8ccccc9931520b4c02615c14f3ccd83c5b56502de8d7695b3fd6253ce981d0d",
+  "cases": [
+    {
+      "acquisition_id": "n11-raw-pxt1-qry-001",
+      "original_sha256": {
+        "acquisition.json": "sha256:0adc7075546c38f4c5d9cfed1efc9b055a4bfd583e6029441f73cb7098a4d298",
+        "plan.json": "sha256:f4c22ecd785aa3cfef0200a9d0187f6fcb0455aadced340283b6e99fdaf7921a",
+        "raw-export.json": "sha256:396e72364d3573039fa58a321699edca0ee05930e54788da7552f97d985f23dd",
+        "exclusions.json": "sha256:853b04612412de2905bc508a3f43186af5a58276808ac8cfaf833e9c1e13bfa6"
+      },
+      "prediction_sha256": "sha256:b1c04aafd0636a7c3f483ca4f7200c1c0740245f2bf7b3b22bfdc8410414d470",
+      "receiver_reports": 109,
+      "terminal_sequence": 108,
+      "scene_closed": true,
+      "workers_closed": true,
+      "active_peers": 0,
+      "camera_exit_code": 0
+    },
+    {
+      "acquisition_id": "n11-raw-pxt1-qry-002",
+      "original_sha256": {
+        "acquisition.json": "sha256:78bdf784a95bb0908f862275753b7213a0b92859372c5e9df20a4f6cd1f4b797",
+        "plan.json": "sha256:084cfc8426a4ada1b2afbded14d4de3f59f441631b6b63f0acefa8f87280bec7",
+        "raw-export.json": "sha256:6bbdacdd48ba6876d81c614012e3213d0997af2bc75a1b60155cd2439b892bc5",
+        "exclusions.json": "sha256:853b04612412de2905bc508a3f43186af5a58276808ac8cfaf833e9c1e13bfa6"
+      },
+      "prediction_sha256": "sha256:97845d044949d741c34db7ef4d22c7110b877ad29870c524a62d0e9ab7bb6648",
+      "receiver_reports": 109,
+      "terminal_sequence": 108,
+      "scene_closed": true,
+      "workers_closed": true,
+      "active_peers": 0,
+      "camera_exit_code": 0
+    },
+    {
+      "acquisition_id": "n11-raw-pxt1-qry-003",
+      "original_sha256": {
+        "acquisition.json": "sha256:8463ed312235a8e9d449ff716f58cfef65fd47619cceb93830267a98acbcabc8",
+        "plan.json": "sha256:41d0f59a583c78020dacd1a10d120ebfc88f3e49c733d41b057702c14b6c12d7",
+        "raw-export.json": "sha256:fb239f27f273138fc20d04243ac2b7d615c1c86df4592500d2577a1f81833a03",
+        "exclusions.json": "sha256:853b04612412de2905bc508a3f43186af5a58276808ac8cfaf833e9c1e13bfa6"
+      },
+      "prediction_sha256": "sha256:2859867d5acb1c8f5e9f40e9377bc0a28199b864822be3eff60cb58287635701",
+      "receiver_reports": 109,
+      "terminal_sequence": 108,
+      "scene_closed": true,
+      "workers_closed": true,
+      "active_peers": 0,
+      "camera_exit_code": 0
+    },
+    {
+      "acquisition_id": "n11-raw-pxt1-qry-004",
+      "original_sha256": {
+        "acquisition.json": "sha256:f6e0d5a7a293eab10ea1704c77f0897fbafa940532e5bd0de3d2f95cc8f22212",
+        "plan.json": "sha256:bbce51e6ebc38a978b1d7492aced87ba104ee0d78c4f3b389eda815fe8f0cff5",
+        "raw-export.json": "sha256:f6587580983711fa4260cfdcd000f3bf7e88ed259f2b59cbc5d6bee372d642b8",
+        "exclusions.json": "sha256:853b04612412de2905bc508a3f43186af5a58276808ac8cfaf833e9c1e13bfa6"
+      },
+      "prediction_sha256": "sha256:ab9c522d96f588a7bdc09625f1a20e3467a6c3b7c04ba6c20f9958291e335d33",
+      "receiver_reports": 110,
+      "terminal_sequence": 109,
+      "scene_closed": true,
+      "workers_closed": true,
+      "active_peers": 0,
+      "camera_exit_code": 0
+    },
+    {
+      "acquisition_id": "n11-raw-pxt1-qry-005",
+      "original_sha256": {
+        "acquisition.json": "sha256:64447b130842a21e23b3f5acc32dde22954fc56fee13e48a6450f73eb2cc0c37",
+        "plan.json": "sha256:70cd390d55424ca697443487380a6cc26b5302c278448d25dc0b10897aec0a19",
+        "raw-export.json": "sha256:e8fb39d2d20ca46935b3097644521c18648c2369a37692f34bbfae79745c96b2",
+        "exclusions.json": "sha256:853b04612412de2905bc508a3f43186af5a58276808ac8cfaf833e9c1e13bfa6"
+      },
+      "prediction_sha256": "sha256:3699c96add361d5f4a13ce56ec6b6d807282494dea1f6ed817e6c9c157bba24e",
+      "receiver_reports": 110,
+      "terminal_sequence": 109,
+      "scene_closed": true,
+      "workers_closed": true,
+      "active_peers": 0,
+      "camera_exit_code": 0
+    },
+    {
+      "acquisition_id": "n11-raw-pxt1-qry-006",
+      "original_sha256": {
+        "acquisition.json": "sha256:3503a6c80cf96abacad1f6f19a510d84764e3e1252dc98040a72477efe91d867",
+        "plan.json": "sha256:15ca44402d70e46d2e57991a43bf517cebe127d9f4f0c33cd6d76e7eac1c2787",
+        "raw-export.json": "sha256:d883d82fb0592c2fa8dd70816a1dd322bd470e7baf515c74447f764ff046e001",
+        "exclusions.json": "sha256:853b04612412de2905bc508a3f43186af5a58276808ac8cfaf833e9c1e13bfa6"
+      },
+      "prediction_sha256": "sha256:d01a9b51d44c3dc313e8663ee051266054e4e201a275c07e71667df51392a0cd",
+      "receiver_reports": 109,
+      "terminal_sequence": 108,
+      "scene_closed": true,
+      "workers_closed": true,
+      "active_peers": 0,
+      "camera_exit_code": 0
+    },
+    {
+      "acquisition_id": "n11-raw-pxt1-qry-007",
+      "original_sha256": {
+        "acquisition.json": "sha256:10b0ce5f0085dedc49883f802f06cb1fc52836b45ee1800abd787ef3620177f6",
+        "plan.json": "sha256:0b39969f8f251acca6693e02c63da21c438afac279f268b7dd64098cbc4c29d5",
+        "raw-export.json": "sha256:1a7113cdf8f171217919e497ce79aa0fc5d90844cb1c8369251891db91addbab",
+        "exclusions.json": "sha256:853b04612412de2905bc508a3f43186af5a58276808ac8cfaf833e9c1e13bfa6"
+      },
+      "prediction_sha256": "sha256:d8f5d7cb958f60e3eab801c4dbf320bbb9c9569eedb33c88d3514d56caa6581e",
+      "receiver_reports": 109,
+      "terminal_sequence": 108,
+      "scene_closed": true,
+      "workers_closed": true,
+      "active_peers": 0,
+      "camera_exit_code": 0
+    },
+    {
+      "acquisition_id": "n11-raw-pxt1-qry-008",
+      "original_sha256": {
+        "acquisition.json": "sha256:4177d67040c0a40f35ef8143002a8bba9d263ae7cb5a522107652799891374ec",
+        "plan.json": "sha256:d07c8cc6d0c2a23df6dc38e8db47fa5c02646b73a2bd114429ee4d9992034811",
+        "raw-export.json": "sha256:8cc10424a9fda96e04aae55fc7ec27cb071020f104be1a48d595d25bfad01f7f",
+        "exclusions.json": "sha256:853b04612412de2905bc508a3f43186af5a58276808ac8cfaf833e9c1e13bfa6"
+      },
+      "prediction_sha256": "sha256:2be2c49a7006421f558b150c199a394bf231d08364d019ad616496fd09235c39",
+      "receiver_reports": 109,
+      "terminal_sequence": 108,
+      "scene_closed": true,
+      "workers_closed": true,
+      "active_peers": 0,
+      "camera_exit_code": 0
+    },
+    {
+      "acquisition_id": "n11-raw-pxt1-qry-009",
+      "original_sha256": {
+        "acquisition.json": "sha256:a73d862454579455b361d70fef3ed88538db3f89cd2f5e5289e1d334a9a52d7d",
+        "plan.json": "sha256:ae1d62d09b5278271f6b9c46d92013cf6c2f1303cf69b968789d6b39ff3e19ef",
+        "raw-export.json": "sha256:46eaeae4ace42c102b8099a9d0671900a509af2d6ea1d7428ef8114ff86ced08",
+        "exclusions.json": "sha256:853b04612412de2905bc508a3f43186af5a58276808ac8cfaf833e9c1e13bfa6"
+      },
+      "prediction_sha256": "sha256:b133224141a8eacaa0c6636da25a603e9380df6956d4689a9e087778172e8792",
+      "receiver_reports": 110,
+      "terminal_sequence": 109,
+      "scene_closed": true,
+      "workers_closed": true,
+      "active_peers": 0,
+      "camera_exit_code": 0
+    },
+    {
+      "acquisition_id": "n11-raw-pxt1-qry-010",
+      "original_sha256": {
+        "acquisition.json": "sha256:0919aaafbff5cbe93381dca4911922290c48561d56e9137b751da2d5bf502041",
+        "plan.json": "sha256:48a0547b454dbbbe57bf7d3fdbd528c3e8ab5e7e63da7decf3b02c99695d8e24",
+        "raw-export.json": "sha256:f7d0362fe01215f1ce1593c96cde2ccd084fdd06eb09c18d96e15498ae7f338f",
+        "exclusions.json": "sha256:853b04612412de2905bc508a3f43186af5a58276808ac8cfaf833e9c1e13bfa6"
+      },
+      "prediction_sha256": "sha256:998f42db3daee1fcaf67b6e9e50c600ba5e00f573f583413a53f50923ef6118e",
+      "receiver_reports": 109,
+      "terminal_sequence": 108,
+      "scene_closed": true,
+      "workers_closed": true,
+      "active_peers": 0,
+      "camera_exit_code": 0
+    },
+    {
+      "acquisition_id": "n11-raw-pxt1-qry-011",
+      "original_sha256": {
+        "acquisition.json": "sha256:e93fcebbd56a8861486fc0a3cc8a8c60a3b7a4e918f50692292784ace31c2c51",
+        "plan.json": "sha256:406ebb7745336f346d5b4889abacf50a5fb6fff5d376701ec46fb30dc45ce001",
+        "raw-export.json": "sha256:3827a7def22fdbcd6051f3e457df06d040a33a7a7b9b8c80fe8e84fc3773e094",
+        "exclusions.json": "sha256:853b04612412de2905bc508a3f43186af5a58276808ac8cfaf833e9c1e13bfa6"
+      },
+      "prediction_sha256": "sha256:9c86a6e0a74756e6ae0b50ee0590bebe7a55a9ff3d8337e919f661350fbb418c",
+      "receiver_reports": 110,
+      "terminal_sequence": 109,
+      "scene_closed": true,
+      "workers_closed": true,
+      "active_peers": 0,
+      "camera_exit_code": 0
+    },
+    {
+      "acquisition_id": "n11-raw-pxt1-qry-012",
+      "original_sha256": {
+        "acquisition.json": "sha256:1bfba4acfdb911590f1a4f921e19b596d4fe0014511d5d05d639607a36310403",
+        "plan.json": "sha256:37507fb09730e999ad0f94a353104608c4aa8c6b104986d70a41e99185df22e8",
+        "raw-export.json": "sha256:f0d00aa75ca0bbe9ec64036a0a9218df891f85e7718ec9323d572c3fb1074d05",
+        "exclusions.json": "sha256:853b04612412de2905bc508a3f43186af5a58276808ac8cfaf833e9c1e13bfa6"
+      },
+      "prediction_sha256": "sha256:c9b1b3c9fb177ab237e75e1ddde86a2296056fd048a25503bb7e4ab068c3fbac",
+      "receiver_reports": 110,
+      "terminal_sequence": 109,
+      "scene_closed": true,
+      "workers_closed": true,
+      "active_peers": 0,
+      "camera_exit_code": 0
+    },
+    {
+      "acquisition_id": "n11-raw-pxt1-qry-013",
+      "original_sha256": {
+        "acquisition.json": "sha256:c55eb0f77cafa446d4aaf7fec75cae82a5c8246740eaf246b2cac4bdea80e6a5",
+        "plan.json": "sha256:770846583f1e3b4b18dffbb1e9526fc5c1b5dcce97c58e30dfab306e36c96967",
+        "raw-export.json": "sha256:5106052adf141ffcfebc9b6d4c1b83c7f5995fa5949e24a1c1230acf52b2496f",
+        "exclusions.json": "sha256:853b04612412de2905bc508a3f43186af5a58276808ac8cfaf833e9c1e13bfa6"
+      },
+      "prediction_sha256": "sha256:0425a796b4644fe2aff773e82ea8566c2813308b11dfe602942477aa81c36867",
+      "receiver_reports": 110,
+      "terminal_sequence": 109,
+      "scene_closed": true,
+      "workers_closed": true,
+      "active_peers": 0,
+      "camera_exit_code": 0
+    },
+    {
+      "acquisition_id": "n11-raw-pxt1-qry-014",
+      "original_sha256": {
+        "acquisition.json": "sha256:9ae0eaf045fe46d4b35350f5bf4a4c8decdafd2cfc1af3cd4ba350c3dd94ff6b",
+        "plan.json": "sha256:cef19d76c01da1e681a1ddd3127f056be71de606de2895ad6891155e9c505ed3",
+        "raw-export.json": "sha256:60d77f4b4ba4a1590ba5386ec2f8b19363b93f64512f9f8f449e79aea61acbf0",
+        "exclusions.json": "sha256:853b04612412de2905bc508a3f43186af5a58276808ac8cfaf833e9c1e13bfa6"
+      },
+      "prediction_sha256": "sha256:dceeff6ce01a5b1931113ad71f7991fa4f71b195c73805ab90a2493737107e62",
+      "receiver_reports": 110,
+      "terminal_sequence": 109,
+      "scene_closed": true,
+      "workers_closed": true,
+      "active_peers": 0,
+      "camera_exit_code": 0
+    },
+    {
+      "acquisition_id": "n11-raw-pxt1-qry-015",
+      "original_sha256": {
+        "acquisition.json": "sha256:d0d5676b6f1f2ab6aa60b20c7fa650aaf9732b53c477d1a59786509e7afbf27e",
+        "plan.json": "sha256:c5cd689530f226725cda766762531e51a7b8b3b720968291c40d446f34037c24",
+        "raw-export.json": "sha256:4de3874d2119dc06df87f8b4e1b16dc6c50889f65f536cdc2a454b6362c8ea1d",
+        "exclusions.json": "sha256:853b04612412de2905bc508a3f43186af5a58276808ac8cfaf833e9c1e13bfa6"
+      },
+      "prediction_sha256": "sha256:76a5c4ad42545f67455100272d32ba48fc7342d802b913b9e54ce7bafa50a28d",
+      "receiver_reports": 110,
+      "terminal_sequence": 109,
+      "scene_closed": true,
+      "workers_closed": true,
+      "active_peers": 0,
+      "camera_exit_code": 0
+    },
+    {
+      "acquisition_id": "n11-raw-pxt1-qry-016",
+      "original_sha256": {
+        "acquisition.json": "sha256:784bd65a2611742afb9c9688a71f7661540c2dba48c960ce4964279e8c9cd97e",
+        "plan.json": "sha256:dcaba7b1eddca0abb08804acd8b714436dd6cf65ae71fe7ac08bac18b6b4b165",
+        "raw-export.json": "sha256:228ef7edbea5d9b61f9cd5f8b19b2fa14fb17b6a8d014176393284bc68203541",
+        "exclusions.json": "sha256:853b04612412de2905bc508a3f43186af5a58276808ac8cfaf833e9c1e13bfa6"
+      },
+      "prediction_sha256": "sha256:bb55d3630349c3ff3b7232a8476f28bc6fb88e5b3fa1ea9bc4b412e72d26c302",
+      "receiver_reports": 111,
+      "terminal_sequence": 110,
+      "scene_closed": true,
+      "workers_closed": true,
+      "active_peers": 0,
+      "camera_exit_code": 0
+    },
+    {
+      "acquisition_id": "n11-raw-pxt1-qry-017",
+      "original_sha256": {
+        "acquisition.json": "sha256:57fdd999db58fa9949c78ba05b85807fb0c0bac5ce3bffd84ec5b32822485419",
+        "plan.json": "sha256:b5d255af6219344879adbad7153e8a6ad851ad5f81e91192a24f5bcf2e12af19",
+        "raw-export.json": "sha256:18509c2c1380793146077694ee2ba982a2b4000f2b714293e708aba488834f1d",
+        "exclusions.json": "sha256:853b04612412de2905bc508a3f43186af5a58276808ac8cfaf833e9c1e13bfa6"
+      },
+      "prediction_sha256": "sha256:b3ce5f2a9b8bebcd85973060e6c56e47bc4231ee40d1cc732a32a5e49c2c5611",
+      "receiver_reports": 110,
+      "terminal_sequence": 109,
+      "scene_closed": true,
+      "workers_closed": true,
+      "active_peers": 0,
+      "camera_exit_code": 0
+    },
+    {
+      "acquisition_id": "n11-raw-pxt1-qry-018",
+      "original_sha256": {
+        "acquisition.json": "sha256:2a311e189b92cc25f11aff6c39379603da2cf770fd369b8bd1e1c8475000c62b",
+        "plan.json": "sha256:fe464cc31a9100ce19db04ea79aedbf2c01fc1294300cc23c6dffe75a203e37b",
+        "raw-export.json": "sha256:f13f20aa55ddafae14e5c70efbf6b3d8454e84844757843c27ecd15451a5902f",
+        "exclusions.json": "sha256:853b04612412de2905bc508a3f43186af5a58276808ac8cfaf833e9c1e13bfa6"
+      },
+      "prediction_sha256": "sha256:7d30b13d713cb0b61583759b23587d211ef59742afb5525201f6c8bc92390035",
+      "receiver_reports": 109,
+      "terminal_sequence": 108,
+      "scene_closed": true,
+      "workers_closed": true,
+      "active_peers": 0,
+      "camera_exit_code": 0
+    }
+  ]
+}

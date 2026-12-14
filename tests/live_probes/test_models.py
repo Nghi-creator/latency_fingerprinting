@@ -283,8 +283,12 @@ def test_factory_rejects_reserved_fields_and_unsafe_nested_data_before_hashing()
 def test_one_additive_schema_preserves_previous_36_schema_bytes():
     previous = {
         path.name: hashlib.sha256(path.read_bytes()).hexdigest()
-        for path in Path("schemas").rglob("*.schema.json")
-        if path.name
+        for path in (
+            *Path("schemas").rglob("*.schema.json"),
+            *Path("legacy/schemas").rglob("*.schema.json"),
+        )
+        if path.parent.name != "evaluation"
+        and path.name
         not in {
             "live-probe-evidence-v1.schema.json",
             "cadence-probe-evidence-v1.schema.json",

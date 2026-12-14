@@ -1,6 +1,7 @@
 """N2 public ingestion retains bounded-reader failures without partial records."""
 
 import io
+import json
 import tarfile
 
 import pytest
@@ -84,3 +85,18 @@ def test_n2_cli_accepts_exact_row_limit(tmp_path, monkeypatch, capsys):
     assert main(args(copy_v2_bundle(tmp_path), FIXTURE_ROOT / "context-v2.json")) == 0
     output = capsys.readouterr()
     assert '"schemaVersion": "observation-window-v2"' in output.out and output.err == ""
+
+
+@pytest.mark.parametrize("command", ["ingest-pixelated", "ingest-pixelated-v2"])
+@pytest.mark.parametrize("provenance", ["controlled_real", "organic_real"])
+def test_private_acquisition_cannot_claim_real_provenance(tmp_path, capsys, command, provenance):
+    bundle = copy_v2_bundle(tmp_path)
+    path = bundle / "bundle-manifest.json"
+    manifest = json.loads(path.read_bytes())
+    manifest["privateHealthyAcquisition"] = {"provenance": "synthetic_preflight"}
+    path.write_text(json.dumps(manifest))
+    parameters = args(bundle, FIXTURE_ROOT / "context-v2.json")
+    parameters[0] = command
+    assert main([*parameters, "--provenance", provenance]) == 1
+    output = capsys.readouterr()
+    assert output.out == "" and "private acquisition" in output.err

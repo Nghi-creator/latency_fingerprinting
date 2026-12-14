@@ -1,0 +1,161 @@
+{
+  "schema_version": "n11-pxt1-public-protocol-v1",
+  "maximum_queries": 18,
+  "sessions": 3,
+  "blocks_per_session": 2,
+  "hosts": 1,
+  "independent_support_groups": 0,
+  "new_training": false,
+  "threshold_tuning": false,
+  "retry_allowed": false,
+  "resume_allowed": false,
+  "empirical_acceptance": false,
+  "excluded_prior_ids": 1078,
+  "frozen_fit_sha256": "sha256:a54565e4fc1730daa2c21fb9b6464fc60c931b7e76558ee3990feea6430209ba",
+  "source_manifest_sha256": "sha256:2c4db388617c5e56e36b8d9e543e3848b038cd0e42f88c5a23e8a649a7307ee5",
+  "transfer_method_hash": "sha256:82603eac090da34ad5da8839c7df39f022b2c4c1ce096ea93562cf313c8c9ef7",
+  "stop_rule": "strict_order_stop_all_remaining_on_acquisition_or_source_failure_no_retry",
+  "boundary_timing_basis": "host wall-clock collection-attempt and sleep/wake records, offsets from private baseline end; not latency measurements",
+  "session_boundaries": [
+    {
+      "session_id": "pxt1-session-01",
+      "previous_collection_end_offset_us": 0,
+      "sleep_offset_us": 2324317510,
+      "user_wake_offset_us": 3137317510,
+      "collection_start_offset_us": 3317551916,
+      "collection_end_offset_us": 3489408635,
+      "original_session_record_sha256": "sha256:55d0c1b73216ceb4567a030f76b99a2b21892dec7f6e0b37bb847551e4b13091",
+      "original_boundary_review_sha256": "sha256:6e8c79453764448a703b81bbac08c36c9d629b529bcfc1e5606fe0d40cd9967e"
+    },
+    {
+      "session_id": "pxt1-session-02",
+      "previous_collection_end_offset_us": 3489408635,
+      "sleep_offset_us": 4253317510,
+      "user_wake_offset_us": 5339317510,
+      "collection_start_offset_us": 5456444750,
+      "collection_end_offset_us": 5626456491,
+      "original_session_record_sha256": "sha256:8e534030eb044dc3f61a42d3c089acd682c174521347dc61a8d885eaedea3998",
+      "original_boundary_review_sha256": "sha256:5acfd5e5466781486ccbf063daa323c620b2c0b3ad6dddb709de7de64c41a13d"
+    },
+    {
+      "session_id": "pxt1-session-03",
+      "previous_collection_end_offset_us": 5626456491,
+      "sleep_offset_us": 6100317510,
+      "user_wake_offset_us": 6243317510,
+      "collection_start_offset_us": 6389571466,
+      "collection_end_offset_us": 6562666193,
+      "original_session_record_sha256": "sha256:e72f99dea3363a23fc0309536db13a90f445840cf7654d8c334e37dd8c10e380",
+      "original_boundary_review_sha256": "sha256:53201154712b9f49f875825d91532daef906c5669b0c49fcd16b167bfdf0ad3b"
+    }
+  ],
+  "cases": [
+    {
+      "acquisition_id": "n11-raw-pxt1-qry-001",
+      "session_id": "pxt1-session-01",
+      "block_id": "pxt1-block-01",
+      "declared_fixture_condition": "no_injected_fault"
+    },
+    {
+      "acquisition_id": "n11-raw-pxt1-qry-002",
+      "session_id": "pxt1-session-01",
+      "block_id": "pxt1-block-01",
+      "declared_fixture_condition": "owned_identity_delay"
+    },
+    {
+      "acquisition_id": "n11-raw-pxt1-qry-003",
+      "session_id": "pxt1-session-01",
+      "block_id": "pxt1-block-01",
+      "declared_fixture_condition": "owned_cpu_pressure"
+    },
+    {
+      "acquisition_id": "n11-raw-pxt1-qry-004",
+      "session_id": "pxt1-session-01",
+      "block_id": "pxt1-block-02",
+      "declared_fixture_condition": "no_injected_fault"
+    },
+    {
+      "acquisition_id": "n11-raw-pxt1-qry-005",
+      "session_id": "pxt1-session-01",
+      "block_id": "pxt1-block-02",
+      "declared_fixture_condition": "owned_cpu_pressure"
+    },
+    {
+      "acquisition_id": "n11-raw-pxt1-qry-006",
+      "session_id": "pxt1-session-01",
+      "block_id": "pxt1-block-02",
+      "declared_fixture_condition": "owned_identity_delay"
+    },
+    {
+      "acquisition_id": "n11-raw-pxt1-qry-007",
+      "session_id": "pxt1-session-02",
+      "block_id": "pxt1-block-03",
+      "declared_fixture_condition": "owned_identity_delay"
+    },
+    {
+      "acquisition_id": "n11-raw-pxt1-qry-008",
+      "session_id": "pxt1-session-02",
+      "block_id": "pxt1-block-03",
+      "declared_fixture_condition": "no_injected_fault"
+    },
+    {
+      "acquisition_id": "n11-raw-pxt1-qry-009",
+      "session_id": "pxt1-session-02",
+      "block_id": "pxt1-block-03",
+      "declared_fixture_condition": "owned_cpu_pressure"
+    },
+    {
+      "acquisition_id": "n11-raw-pxt1-qry-010",
+      "session_id": "pxt1-session-02",
+      "block_id": "pxt1-block-04",
+      "declared_fixture_condition": "owned_identity_delay"
+    },
+    {
+      "acquisition_id": "n11-raw-pxt1-qry-011",
+      "session_id": "pxt1-session-02",
+      "block_id": "pxt1-block-04",
+      "declared_fixture_condition": "owned_cpu_pressure"
+    },
+    {
+      "acquisition_id": "n11-raw-pxt1-qry-012",
+      "session_id": "pxt1-session-02",
+      "block_id": "pxt1-block-04",
+      "declared_fixture_condition": "no_injected_fault"
+    },
+    {
+      "acquisition_id": "n11-raw-pxt1-qry-013",
+      "session_id": "pxt1-session-03",
+      "block_id": "pxt1-block-05",
+      "declared_fixture_condition": "owned_cpu_pressure"
+    },
+    {
+      "acquisition_id": "n11-raw-pxt1-qry-014",
+      "session_id": "pxt1-session-03",
+      "block_id": "pxt1-block-05",
+      "declared_fixture_condition": "no_injected_fault"
+    },
+    {
+      "acquisition_id": "n11-raw-pxt1-qry-015",
+      "session_id": "pxt1-session-03",
+      "block_id": "pxt1-block-05",
+      "declared_fixture_condition": "owned_identity_delay"
+    },
+    {
+      "acquisition_id": "n11-raw-pxt1-qry-016",
+      "session_id": "pxt1-session-03",
+      "block_id": "pxt1-block-06",
+      "declared_fixture_condition": "owned_cpu_pressure"
+    },
+    {
+      "acquisition_id": "n11-raw-pxt1-qry-017",
+      "session_id": "pxt1-session-03",
+      "block_id": "pxt1-block-06",
+      "declared_fixture_condition": "owned_identity_delay"
+    },
+    {
+      "acquisition_id": "n11-raw-pxt1-qry-018",
+      "session_id": "pxt1-session-03",
+      "block_id": "pxt1-block-06",
+      "declared_fixture_condition": "no_injected_fault"
+    }
+  ]
+}

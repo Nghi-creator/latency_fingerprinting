@@ -54,7 +54,56 @@ def main() -> None:
                     "import pathlib, sys, latency_fingerprinting; "
                     "location=pathlib.Path(latency_fingerprinting.__file__); "
                     "assert location.is_relative_to(sys.prefix); "
-                    "import latency_fingerprinting.adapters.pixelated_archive"
+                    "import latency_fingerprinting.p0.pipeline as p0_pipeline; "
+                    "from latency_fingerprinting import models; "
+                    "from latency_fingerprinting.p0.models import ObservationRecord; "
+                    "assert models.ObservationRecord is ObservationRecord; "
+                    "assert pathlib.Path(p0_pipeline.__file__).is_relative_to(sys.prefix); "
+                    "import latency_fingerprinting.adapters.pixelated_archive; "
+                    "import latency_fingerprinting.evaluation.bounds.contrast_bounds as bounds; "
+                    "import latency_fingerprinting.evaluation.protocols.capacity_calibration "
+                    "as capacity; "
+                    "import latency_fingerprinting.evaluation.responses.median_readiness "
+                    "as readiness; "
+                    "import latency_fingerprinting.evaluation.responses.fixture_conditions "
+                    "as fixture; "
+                    "import latency_fingerprinting.evaluation.protocols.fixture_protocol "
+                    "as fixture_protocol; "
+                    "import latency_fingerprinting.evaluation.candidates.within_session "
+                    "as within_session; "
+                    "import latency_fingerprinting.evaluation.protocols.within_session_protocol "
+                    "as within_protocol; "
+                    "assert pathlib.Path(within_session.__file__).is_relative_to(sys.prefix); "
+                    "assert pathlib.Path(within_protocol.__file__).is_relative_to(sys.prefix); "
+                    "assert within_session.within_session_method_spec()"
+                    "['session_components'] == 1; "
+                    "assert within_session.within_session_method_spec()"
+                    "['independent_support_groups'] == 0; "
+                    "assert within_protocol.RELEASE == 'n11-within-session-protocol-v1'; "
+                    "assert pathlib.Path(fixture_protocol.__file__).is_relative_to(sys.prefix); "
+                    "assert fixture_protocol.RELEASE == 'n11-fixture-protocol-experiment-v1'; "
+                    "assert pathlib.Path(fixture.__file__).is_relative_to(sys.prefix); "
+                    "assert fixture.fixture_condition_method_spec()"
+                    "['minimum_training_blocks'] == 6; "
+                    "assert pathlib.Path(readiness.__file__).is_relative_to(sys.prefix); "
+                    "assert readiness.RELEASE == 'n11-reviewed-median-readiness-v1'; "
+                    "assert capacity.GRID == (0,30000,32000,34000,36000,37500,40000,50000); "
+                    "assert pathlib.Path(capacity.__file__).is_relative_to(sys.prefix); "
+                    "from latency_fingerprinting.evaluation.responses.median_response import "
+                    "median_response_method_spec; "
+                    "assert pathlib.Path(bounds.__file__).is_relative_to(sys.prefix); "
+                    "assert median_response_method_spec()['method_release'] == "
+                    "'n11-median-response-experiment-v1'; "
+                    "unknown = bounds.pacing_contrast_bounds(prior_fps=30, target_fps=24, "
+                    "delay_us=37500); "
+                    "assert unknown['bounded_modeled_crossing'] is None; "
+                    "assert unknown['acquisition_authority'] is False; "
+                    "clock = bounds.native_worker_clock_id(dict(owner='o',pipeline='p',peer='r')); "
+                    "first = dict(clock_id=clock,read_start_ns=0,read_end_ns=0,counter=0); "
+                    "last = dict(clock_id=clock,read_start_ns=2000000000, "
+                    "read_end_ns=2000000000,counter=54); "
+                    "assert bounds.counter_rate_bounds(first,last)['guarded_rate_fps']['lower'] "
+                    "== dict(numerator=53,denominator=2)"
                 ),
             ],
             directory=directory,
@@ -122,6 +171,24 @@ def main() -> None:
                 env={k: v for k, v in os.environ.items() if k not in {"PYTHONPATH", "PYTHONHOME"}},
             )
             return completed.returncode, completed.stdout, completed.stderr
+
+        from tests.packaging.evaluation_check import check_evaluation
+
+        check_evaluation(directory, invoke_installed)
+        from tests.packaging.source_local_check import check_source_local
+
+        check_source_local(directory, invoke_installed)
+        run(
+            [
+                str(python),
+                "-I",
+                "-c",
+                "from latency_fingerprinting.evaluation import run_evaluation, EvaluationManifest; "
+                "from latency_fingerprinting.adapters import ingest_pixelated_windows, "
+                "ingest_pixelated_source_local",
+            ],
+            directory=directory,
+        )
 
         profile_release = check_profiles(
             profile_corpus,
@@ -451,9 +518,10 @@ def main() -> None:
             ],
             directory=directory,
         )
+        from latency_fingerprinting.schemas import SCHEMA_MODELS, schema_file_path
+
         expected = {
-            p.relative_to(ROOT / "schemas").as_posix(): p.read_bytes()
-            for p in (ROOT / "schemas").rglob("*.schema.json")
+            name: schema_file_path(ROOT / "schemas", name).read_bytes() for name in SCHEMA_MODELS
         }
         actual = {
             p.relative_to(exported).as_posix(): p.read_bytes()
@@ -464,7 +532,8 @@ def main() -> None:
         print(
             f"Installed wheel imports, 14 N6 and {profile_release['cases']} N7 cases, "
             f"{match_release['cases']} N8 and {passive_release['cases']} N9 cases, "
-            "N9 models/pure/linked APIs, N10 bitrate/cadence/game-browser evidence, "
+            "N9 models/pure/linked APIs, median-response/bounded-contrast SDKs, "
+            "N10 bitrate/cadence/game-browser evidence, "
             "integrated cohort custody, "
             "inspection and protected import CLI, entry point "
             f"and all {len(actual)} schemas verified."

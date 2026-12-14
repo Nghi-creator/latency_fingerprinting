@@ -2,17 +2,22 @@
 
 from __future__ import annotations
 
-import math
+import json
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 from types import MappingProxyType
 
 from ..measurement.metric_registry import CANONICAL_METRIC_REGISTRY
 from ..models import ContextKey, MeasurementSample, MetricDefinition, MetricSource, WindowPhase
-from .pixelated_adoption_metadata import PixelatedAdoptionMetadata, adoption_metadata
-from .pixelated_bundle_common import PixelatedBundleError, finite_number, utc_datetime
+from .pixelated_adoption_metadata import PixelatedAdoptionMetadata, _available, adoption_metadata
+from .pixelated_bundle_common import (
+    PixelatedBundleError,
+    finite_number,
+    interval_clocks_agree,
+    utc_datetime,
+)
 from .pixelated_bundle_contract import (
     EVENT_COLUMNS,
     READABLE_FILES,
@@ -61,7 +66,12 @@ class PixelatedMeasurementSamples:
     warnings: tuple[str, ...] = (
         "Exported elapsed timestamps are wall-clock-derived; monotonic capture is unverified.",
     )
+    source_local_phase_json: bytes | None = None
     adoption: PixelatedAdoptionMetadata | None = None
+    available_source_rows: Mapping[MetricSource, tuple[int, ...]] = field(
+        default_factory=lambda: MappingProxyType({})
+    )
+    private_acquisition: bool = False
 
 
 def _source_file(source: MetricSource) -> str:
@@ -85,10 +95,11 @@ def _timestamps(
                 raise PixelatedBundleError(f"{label} elapsed_ms must be strictly increasing")
             if timestamp <= times[-1][1]:
                 raise PixelatedBundleError(f"{label} captured_at must be strictly increasing")
-            elapsed_seconds = (elapsed - times[0][0]) / 1000
-            wall_seconds = (timestamp - times[0][1]).total_seconds()
-            if not math.isfinite(elapsed_seconds) or not math.isclose(
-                elapsed_seconds, wall_seconds, rel_tol=1e-6, abs_tol=0.001
+            if not interval_clocks_agree(
+                timestamp - times[0][1],
+                rows[0]["elapsed_ms"],
+                row["elapsed_ms"],
+                relative_tolerance="0.000001",
             ):
                 raise PixelatedBundleError(f"{label} wall-clock and elapsed times disagree")
         times.append((elapsed, timestamp))
@@ -286,6 +297,12 @@ def load_pixelated_measurement_samples(
             missing_reason="source has no supplied rows" if not source_rows[source] else None,
         )
     return PixelatedMeasurementSamples(
+        private_acquisition=manifest is not None and "privateHealthyAcquisition" in manifest,
+        source_local_phase_json=json.dumps(
+            manifest["sourceLocalPhase"], sort_keys=True, allow_nan=False
+        ).encode()
+        if manifest is not None and "sourceLocalPhase" in manifest
+        else None,
         registry_version=CANONICAL_METRIC_REGISTRY.registry_version,
         checksum=bundle_checksum(files),
         started_at=started_at,
@@ -293,6 +310,16 @@ def load_pixelated_measurement_samples(
         elapsed_start_ms=elapsed_start,
         elapsed_end_ms=elapsed_end,
         series=MappingProxyType(series),
+        available_source_rows=MappingProxyType(
+            {
+                source: tuple(
+                    index
+                    for index, row in zip(source_indices[source], rows, strict=True)
+                    if _available(row, source)
+                )
+                for source, rows in source_rows.items()
+            }
+        ),
         adoption=adoption_metadata(
             run_id=run_id,
             version=version,

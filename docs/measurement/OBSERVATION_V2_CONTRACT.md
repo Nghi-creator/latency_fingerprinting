@@ -100,6 +100,9 @@ The explicit context's `versions.pixelatedBundleSchema` must match a Pixelated i
 CaptureMethodReference contains `methodId`, semantic `methodVersion` and required
 nullable `producerVersion`. Initial allowed method pairs are
 `pixelated_bundle_offline / 1.0.0` and `synthetic_series / 1.0.0`.
+N11 adds `pixelated_bundle_offline / 1.1.0` for
+[exact-anchor same-source subwindows](../evaluation/measurement/N11_RAW_WINDOWS.md), with
+separate method compatibility and unchanged 1.0.0 semantics/schema bytes.
 The first versions the offline extraction/adoption meaning; it does not identify
 a proven instrumentation revision. Producer version is null unless declared by
 the producer; never infer it from a checkout, file date or current software.
@@ -112,7 +115,7 @@ required `contentHash` with the SHA-256 syntax above, and `bundleSchemaVersion`
 synthetic windows require null. Pixelated contentHash uses N1's checksum over
 readable bundle contents, independent of directory/TAR packaging. Synthetic hashes
 identify deterministic fixture input bytes. No source path or arbitrary producer
-text is included. Derive Pixelated windowId as `pixelated-v2-<checksum hex>-<phase>`; take
+text is included. Derive whole-bundle 1.0.0 Pixelated windowId as `pixelated-v2-<checksum hex>-<phase>`; take
 runId from validated sanitized metadata and comparisonCaseId from the explicit
 caller/manifest agreement. Do not mint random IDs during adoption.
 
@@ -323,3 +326,13 @@ the [model guide](OBSERVATION_V2_MODELS.md).
 Design 1.0.2 records Pixelated stage/source associations and explicit
 unavailable population policy. Root contract versions, schemas and registry
 meaning are unchanged.
+
+## Additive source-local phase method
+
+`pixelated_bundle_offline / 1.2.0` is a separately declared stable-phase method.
+Its per-source summaries carry actual native source bounds within the phase; every
+metric of a source shares those bounds. Common-window equality rules remain in
+force for 1.0.0/1.1.0. See the [explicit temporal contract](../evaluation/measurement/N11_SOURCE_LOCAL_METHOD.md)
+and [API](../evaluation/measurement/N11_SOURCE_LOCAL_USAGE.md) for declaration, context marker,
+missing-source, duration, raw-proof and passive exclusions. Existing schema shapes
+and registry/policy bytes are unchanged; no clock synchronization is asserted.

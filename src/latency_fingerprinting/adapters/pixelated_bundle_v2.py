@@ -11,6 +11,7 @@ from .pixelated_bundle_common import (
     PixelatedBundleError,
     finite_json_number,
     finite_number,
+    interval_clocks_agree,
     required_string,
     utc_datetime,
 )
@@ -257,10 +258,10 @@ def _validate_source_sequence(source: str, rows: Sequence[Mapping[str, str]]) ->
         raise PixelatedBundleError(
             f"engine-telemetry.csv {source} captured_at must be strictly increasing"
         )
-    for timestamp, elapsed_ms in zip(timestamps, elapsed, strict=True):
-        wall_elapsed_s = (timestamp - timestamps[0]).total_seconds()
-        declared_elapsed_s = (elapsed_ms - elapsed[0]) / 1000
-        if abs(wall_elapsed_s - declared_elapsed_s) > 0.001:
+    for timestamp, row in zip(timestamps, rows, strict=True):
+        if not interval_clocks_agree(
+            timestamp - timestamps[0], rows[0]["elapsed_ms"], row["elapsed_ms"]
+        ):
             raise PixelatedBundleError(
                 f"engine-telemetry.csv {source} wall-clock and elapsed times disagree"
             )

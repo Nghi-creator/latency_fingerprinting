@@ -1,0 +1,26 @@
+{
+  "pooling_allowed": false,
+  "scope": "earlier fixed-condition transfer and separate source-matched baseline; full N11 history not reproduced",
+  "earlier_transfer_cohorts": [
+    {
+      "id": "xs1-earlier-source",
+      "planned_queries": 18,
+      "verified": 6,
+      "failed_or_uncertain": 1,
+      "unstarted": 11,
+      "correct": 3,
+      "abstain": 3,
+      "incorrect": 0,
+      "original_terminal_sha256": "sha256:dfb6b0a4eb24025627137d27019f09df7a5bf6bc6c731de8086f813cfac54293",
+      "note": "Closed on later-session acquisition failure; original source/fit remains separate, no resume or pooling."
+    }
+  ],
+  "baseline": {
+    "id": "mxs3",
+    "training_captures": 18,
+    "baseline_held_out_queries": 12,
+    "baseline_held_out_queries_not_used_for_fitting": true,
+    "new_transfer_queries": 18,
+    "note": "Original frozen calibration reused; baseline and transfer queries are separate denominators. Prior source-development failures retained in mixed-changing-mxs3/history.json."
+  }
+}

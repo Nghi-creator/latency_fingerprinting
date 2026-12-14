@@ -9,7 +9,7 @@ source inspection through protected commands. It does not execute live probes.
 | Topic | Start here |
 | --- | --- |
 | Architecture | [System boundaries and data flow](ARCHITECTURE.md) |
-| P0 analysis | [Research contract](p0/RESEARCH_CONTRACT.md), [model and matcher](p0/DATA_MODEL_AND_MATCHER.md), [Pixelated import](p0/PIXELATED_ADAPTER_AND_EXPERIMENT.md) |
+| Legacy P0 compatibility | [Implementation, original contracts, fixtures and experiments](../legacy/README.md) |
 | Metric semantics | [Inventory](measurement/METRIC_SEMANTICS_V2.md), [canonical registry](measurement/CANONICAL_REGISTRY.md), [registry models](measurement/REGISTRY_MODELS.md) |
 | Raw measurement | [Sample extraction](measurement/SAMPLE_EXTRACTION.md), [gauges](measurement/GAUGE_AGGREGATION.md), [counters](measurement/COUNTER_AGGREGATION.md), [inspection](measurement/MEASUREMENT_INSPECTION.md) |
 | Observation v2 | [Field contract](measurement/OBSERVATION_V2_CONTRACT.md), [models](measurement/OBSERVATION_V2_MODELS.md), [bundle adoption](measurement/OBSERVATION_V2_ADOPTION.md) |
@@ -31,3 +31,27 @@ Sanitized recorded experiments and their reusable processing procedure are in
 [experiments](../experiments/README.md). Synthetic fixtures and
 software checks establish reproducibility and interoperability; they do not
 establish diagnosis accuracy or real runtime performance.
+
+## Offline study evaluation
+
+The [later-session transfer result](../experiments/n11/physical-transfer-pxt1/README.md)
+records the completed scoped eighteen-query experiment with an unchanged frozen
+fit; independent support and broad N11 acceptance remain open.
+
+The [evaluation guide index](evaluation/README.md) organizes study design,
+measurement, candidate methods, bounds and operator procedures. The
+[interim fixture results](../experiments/n11/receiver-ack-baseline-v1/README.md)
+separate the completed single-session result from broader open N11 requirements.
+The [mixed/changing fixture results](../experiments/n11/mixed-changing-mxs3/README.md)
+record the completed 30-capture same-session experiment, including the mixture
+abstention and structural transition rejections. The later-session result above
+reports the subsequent bounded transfer study; independent support remains open.
+
+[N11 operator tools](evaluation/operations/N11_OPERATOR_TOOLS.md) describes reusable export
+verification, evidence archives and frozen producer session orchestration.
+
+[N11 reconstruction](evaluation/study/N11_OFFLINE_EVALUATION.md) links the existing
+diagnostic/passive/engineering APIs with a complete planned-slot ledger.
+[Same-source raw windows](evaluation/measurement/N11_RAW_WINDOWS.md) supply bounded N9 input
+windows without stitching separate clock domains. These are software/historical
+interfaces, not empirical acceptance or live dispatch.
