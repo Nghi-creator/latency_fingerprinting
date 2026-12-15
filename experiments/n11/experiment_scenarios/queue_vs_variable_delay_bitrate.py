@@ -25,14 +25,21 @@ BITRATES = (1500, 750, 1500)
 SHAM_BITRATES = (1500, 1500, 1500)
 CONTROL_ORDER = (False, True, True, False, False, True)
 WORKER_CONTROL = """
-        # The marker directory belongs to this disposable acceptance container.
-        tested_bitrate = (1500000 if os.path.isfile("/acceptance/n11-prime-recovery.json")
-                          else 750000 if os.path.isfile("/acceptance/n11-prime-relief.json")
-                          else None)
-        if tested_bitrate is not None:
+        # Disposable local fixture only. A lost controller cannot leave the cut latched.
+        recovery = os.path.isfile("/acceptance/n11-prime-recovery.json")
+        relief = os.path.isfile("/acceptance/n11-prime-relief.json")
+        if relief or recovery:
             encoder = self.pipeline.get_by_name("video_encoder")
-            if encoder.get_property("target-bitrate") != tested_bitrate:
-                encoder.set_property("target-bitrate", tested_bitrate)
+            now = time.monotonic()
+            lease = getattr(self, "_n11_bitrate_lease", None)
+            if lease is None and relief and not recovery:
+                lease = (encoder.get_property("target-bitrate"), now + 4.0)
+                self._n11_bitrate_lease = lease
+            if lease is not None:
+                previous, until = lease
+                target = previous if recovery or now >= until else 750000
+                if encoder.get_property("target-bitrate") != target:
+                    encoder.set_property("target-bitrate", target)
 """
 HOST_CAPTURE = """
             await first.waitForFunction(async () => {
@@ -79,6 +86,19 @@ HOST_CAPTURE = """
                         },
                     };
             });
+            let pulseRequested = false;
+            let restorePublished = false;
+            let restoreConfirmed = false;
+            const restore = async () => {
+                if (!restorePublished) {
+                    await publishCompletionMarker(directory, 'n11-prime-recovery.json');
+                    restorePublished = true;
+                    events.push({kind:'n11_bitrate_restore_requested'});
+                }
+                await first.evaluate(() => globalThis.confirmBitrate(1500));
+                restoreConfirmed = true;
+                events.push({kind:'n11_bitrate_restore_confirmed'});
+            };
             try {
               for (const [phase, rate] of [
                 ['degraded',1500],['relief',sham ? 1500 : 750],['recovery',1500]]) {
@@ -88,10 +108,15 @@ HOST_CAPTURE = """
                     const now = performance.now();
                     return window.n11VideoTiming.between(now-650, now);
                 }) : null;
-                if (!sham && phase !== 'degraded') {
-                    await publishCompletionMarker(directory, 'n11-prime-'+phase+'.json');
+                if (!sham && phase === 'relief') {
+                    pulseRequested = true;
+                    await publishCompletionMarker(directory, 'n11-prime-relief.json');
+                    events.push({kind:'n11_bitrate_cut_requested'});
                 }
-                await first.evaluate(rate => globalThis.confirmBitrate(rate), rate);
+                if (pulseRequested && phase === 'recovery') await restore();
+                else await first.evaluate(rate => globalThis.confirmBitrate(rate), rate);
+                if (pulseRequested && phase === 'relief')
+                    events.push({kind:'n11_bitrate_cut_confirmed'});
                 await checkpoint(phase, 'start');
                 const interval = phase === 'degraded' && process.env.N11_SHORT_BASELINE === '1'
                     ? 300 : undefined;
@@ -106,6 +131,8 @@ HOST_CAPTURE = """
                 phaseData[phase] = {...raw, gate_backlog_ms:gate, pre_marker_frame_timing:pre};
               }
             } finally {
+              if (pulseRequested && !restoreConfirmed)
+                  await restore().catch(() => events.push({kind:'n11_bitrate_restore_unverified'}));
               await first.evaluate(() => window.n11VideoTiming?.stop()).catch(() => {});
             }
             rawObservation = {
@@ -373,6 +400,15 @@ def summarize(case, arm, *, sham=False):
     if capture["status"] != "passed":
         raise ValueError("container or browser did not complete normally")
     phases = capture["raw_observation"]["bitrate_phases"]
+    event_types = {row["kind"] for row in capture.get("events", [])}
+    wanted = {
+        "n11_bitrate_cut_requested",
+        "n11_bitrate_cut_confirmed",
+        "n11_bitrate_restore_requested",
+        "n11_bitrate_restore_confirmed",
+    }
+    if (sham and event_types & wanted) or (not sham and not wanted <= event_types):
+        raise ValueError("unexpected or missing bitrate lifecycle evidence")
     doses = phase_doses(case, arm)
     frame_phases = {
         **phases,
@@ -418,6 +454,8 @@ def summarize(case, arm, *, sham=False):
     return dict(
         phases=doses,
         relay_drops=0,
+        probe_cut_confirmed=not sham,
+        probe_restore_confirmed=not sham,
         video_reduction_percent=100
         * (1 - probe["video_kbps"] / median([base["video_kbps"], restored["video_kbps"]])),
         delay_reduction_ms=median([base["relay_mean_delay_ms"], restored["relay_mean_delay_ms"]])

@@ -221,3 +221,43 @@ If the unchanged queue gets too large during baseline collection,
 `--short-baseline` applies 300 ms rather than 600 ms sampling intervals
 before the marker in all three arms. Relief and recovery still use the
 original intervals. The same matching and dose gates apply.
+
+### Full-flow gameplay evaluation
+
+The research-only pulse verifies the encoder at 1500 → 750 → 1500 kb/s
+without changing its 30 FPS setting. The browser records cut and restore
+requests and acknowledgements. On errors the harness requests restoration
+in its cleanup path; a four-second encoder-side lease also restores the
+original target if the controller disappears. The container is disposable.
+A cut that does not reduce offered bytes by 10% does not qualify as a probe.
+
+Use the live gameplay source, not `--fixed-scene`, for held-out runs:
+
+```sh
+.venv/bin/python -B -m experiments.n11.experiment_scenarios.queue_vs_variable_delay_bitrate \
+  --bottleneck-kbps 1450 --matched-causes --variable-mean-ms 195 \
+  --variable-amplitude-ms 50 --with-control --prime-queue --short-baseline --pairs 4
+```
+
+Freeze a separate gameplay calibration report before starting held-out runs.
+The offline evaluator reads private `local/evidence/` capture directories:
+
+```sh
+.venv/bin/python -B -m experiments.n11.experiment_scenarios.evaluate_bitrate_probe \
+  calibrate --model "$private_dir/frozen.json" "$calibration_capture"
+.venv/bin/python -B -m experiments.n11.experiment_scenarios.evaluate_bitrate_probe \
+  score --model "$private_dir/frozen.json" --out "$private_dir/score.json" "$heldout_capture"
+```
+
+Calibration and held-out directories must be disjoint. The passive nearest
+centroid uses browser RTT, jitter, receiver buffer delay, receive bitrate
+estimate, decoding time, frame rate, and pre-marker frame-arrival spread
+where available. The probe-assisted case starts with the same passive
+decision. When the cut and restore are acknowledged and the dose qualifies,
+an arrival improvement of at least 75 ms votes for queueing, and a change
+within 20 ms in either direction votes for preset travel delay; other
+responses fall back to the passive decision. Those response thresholds
+were set from the earlier controlled scene, before this gameplay run.
+Relay truth and backlog are used for eligibility and scoring labels only,
+never as classifier inputs. Report ranking and accepted diagnoses
+separately, and keep ineligible sets in the record.
