@@ -42,6 +42,7 @@ HOST_CAPTURE = """
             const sham = process.env.N11_BITRATE_SHAM === '1';
             if (process.env.N11_MATCHED_CONTROL === '1')
                 await new Promise(resolve => setTimeout(resolve, 1500));
+            if (process.env.N11_PRIME_QUEUE === '1') await checkpoint.prime();
             for (const [phase, rate] of [
                 ['degraded',1500],['relief',sham ? 1500 : 750],['recovery',1500]]) {
                 const gate = phase === 'relief' && checkpoint.waitBacklog
@@ -124,7 +125,9 @@ try {
 """
 
 
-def prepare(root, bottleneck_kbps=None, *, queue_controls=False, matched_causes=False):
+def prepare(
+    root, bottleneck_kbps=None, *, queue_controls=False, matched_causes=False, prime_queue=False
+):
     script = stage(root)
     research = script.parent
     relay = RELAY.read_text()
@@ -149,6 +152,22 @@ def prepare(root, bottleneck_kbps=None, *, queue_controls=False, matched_causes=
         relay = relay.replace(
             " if(mode==='queue')enqueue(x);",
             " if(mode==='queue'){if(v)enqueue(x);else setTimeout(()=>deliver(x),50);}",
+        )
+    if prime_queue:
+        relay = (
+            relay.replace(
+                "let lastDue=0;",
+                f"let lastDue=0, linkKbps={bottleneck_kbps};",
+            )
+            .replace(
+                f"x.b.length*8/{bottleneck_kbps}",
+                "x.b.length*8/linkKbps",
+            )
+            .replace(
+                " if(video!==c.video)",
+                f" if(c.prime)linkKbps=1050; if(c.nominal)linkKbps={bottleneck_kbps};"
+                " if(video!==c.video)",
+            )
         )
     if matched_causes:
         # Preset video travel varies with time, not with the offered rate.
@@ -199,6 +218,35 @@ def prepare(root, bottleneck_kbps=None, *, queue_controls=False, matched_causes=
   return check;
 }
 """,
+        )
+    if prime_queue:
+        patch(
+            research / "bridge.mjs",
+            "  return check;\n}",
+            """  check.prime=async()=>{
+    const {ssrc}=await first.evaluate(()=>window.queueStats());
+    const arm=process.env.N11_DELAY_ARM;
+    const request={video:ssrc,capacity:options.capacity,arm,
+      delay:Number(process.env.N11_FIXED_MS),amp:Number(process.env.N11_AMP_MS)};
+    await ask({...request,start:true,prime:arm==='queue'});
+    if(arm!=='queue'){
+      await new Promise(r=>setTimeout(r,650));
+      return;
+    }
+    const deadline=performance.now()+3000;
+    while(performance.now()<deadline){
+      const row=await ask(request);
+      if(row.drops!==0)throw Error('relay dropped packets during priming');
+      if(row.queuedServiceMs>=150 && row.queuedServiceMs<=260){
+        await ask({...request,nominal:true});
+        return;
+      }
+      await new Promise(r=>setTimeout(r,20));
+    }
+    throw Error('queue did not reach the priming target');
+  };
+  return check;
+}""",
         )
     if bottleneck_kbps is not None:
         patch(
@@ -408,7 +456,14 @@ def main():
         action="store_true",
         help="add an unchanged-bitrate queue run to each matched pair",
     )
+    parser.add_argument(
+        "--prime-queue",
+        action="store_true",
+        help="build a controlled starting backlog before baseline sampling",
+    )
     args = parser.parse_args()
+    if args.prime_queue and not args.with_control:
+        parser.error("--prime-queue requires --with-control")
     if args.with_control and not args.matched_causes:
         parser.error("--with-control requires --matched-causes")
     if args.matched_causes and (args.queue_controls or args.bottleneck_kbps is None):
@@ -445,6 +500,7 @@ def main():
         capacity,
         queue_controls=args.queue_controls,
         matched_causes=args.matched_causes,
+        prime_queue=args.prime_queue,
     )
     delay = args.variable_mean_ms if args.matched_causes else VARIABLE_DELAY_MS
     amp = args.variable_amplitude_ms if args.matched_causes else VARIABLE_AMPLITUDE_MS
@@ -475,6 +531,9 @@ def main():
         dict(
             arms=schedule,
             with_control=args.with_control,
+            prime_queue=args.prime_queue,
+            prime_rate_kbps=1050 if args.prime_queue else None,
+            prime_queue_target_ms=[150, 260] if args.prime_queue else None,
             warmup_ms=1500 if args.with_control else 0,
             sham_bitrate_kbps=SHAM_BITRATES if args.queue_controls or args.with_control else None,
             control_video_queue_only=args.queue_controls,
@@ -512,6 +571,7 @@ def main():
                     env={
                         **os.environ,
                         "N11_DELAY_ARM": arm,
+                        "N11_PRIME_QUEUE": "1" if args.prime_queue else "0",
                         "N11_MATCHED_CONTROL": "1" if args.with_control else "0",
                         "N11_BITRATE_SHAM": "1" if sham else "0",
                         "N11_FIXED_MS": str(delay),

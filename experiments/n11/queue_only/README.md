@@ -194,3 +194,11 @@ the pulse queue's starting browser RTT/jitter and start within 150 ms of its
 measured pre-intervention backlog. Only label a set eligible if both active
 arms reduce offered video by at least 10% and all three yield frame-arrival
 measurements. Report the unchanged queue's direction even when it drains.
+
+For repeatable starting queues, also pass `--prime-queue`. This briefly serves
+video at 1050 kb/s before the measured baseline to build 150–260 ms of video
+backlog in both queue arms. It restores the specified bottleneck capacity
+before logging the baseline and never changes it during the observed
+phases. The preset-delay arm starts shaping before its baseline as well.
+The original bitrate dose, RTT/jitter, and pre-intervention backlog gates
+still apply. This is fixture setup, not part of the probe.
