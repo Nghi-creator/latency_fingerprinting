@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import math
 import os
 import shutil
 import subprocess
@@ -47,6 +48,7 @@ HOST_CAPTURE = """
             }, undefined, {timeout:2500});
             const phaseData = {};
             const sham = process.env.N11_BITRATE_SHAM === '1';
+            const pulseKbps = Number(process.env.N11_PULSE_KBPS || 750);
             if (process.env.N11_MATCHED_CONTROL === '1')
                 await new Promise(resolve => setTimeout(resolve, 1500));
             if (process.env.N11_PRIME_QUEUE === '1') await checkpoint.prime();
@@ -101,13 +103,15 @@ HOST_CAPTURE = """
             };
             try {
               for (const [phase, rate] of [
-                ['degraded',1500],['relief',sham ? 1500 : 750],['recovery',1500]]) {
+                ['degraded',1500],['relief',sham ? 1500 : pulseKbps],['recovery',1500]]) {
                 const gate = phase === 'relief' && checkpoint.waitBacklog
                     ? await checkpoint.waitBacklog() : null;
                 const pre = phase === 'relief' ? await first.evaluate(() => {
                     const now = performance.now();
                     return window.n11VideoTiming.between(now-650, now);
                 }) : null;
+                const offeredBefore = phase === 'relief' && checkpoint.offeredRate
+                    ? await checkpoint.offeredRate() : null;
                 if (!sham && phase === 'relief') {
                     pulseRequested = true;
                     await publishCompletionMarker(directory, 'n11-prime-relief.json');
@@ -128,7 +132,8 @@ HOST_CAPTURE = """
                 }, {rate,interval});
                 await checkpoint(phase, 'end');
                 if (raw.failure) throw Error(phase + ': ' + raw.failure);
-                phaseData[phase] = {...raw, gate_backlog_ms:gate, pre_marker_frame_timing:pre};
+                phaseData[phase] = {...raw, gate_backlog_ms:gate, pre_marker_frame_timing:pre,
+                    pre_marker_offered_kbps:offeredBefore};
               }
             } finally {
               if (pulseRequested && !restoreConfirmed)
@@ -179,6 +184,11 @@ def prepare(
     matched_causes=False,
     prime_queue=False,
     fixed_scene=False,
+    pulse_kbps=750,
+    prime_kbps=1050,
+    keyframe_frames=12,
+    variable_period_ms=350,
+    marker_dose=False,
 ):
     script = stage(root)
     research = script.parent
@@ -217,21 +227,43 @@ def prepare(
             )
             .replace(
                 " if(video!==c.video)",
-                f" if(c.prime)linkKbps=1050; if(c.nominal)linkKbps={bottleneck_kbps};"
+                f" if(c.prime)linkKbps={prime_kbps}; if(c.nominal)linkKbps={bottleneck_kbps};"
                 " if(video!==c.video)",
             )
         )
     if matched_causes:
         # Preset video travel varies with time, not with the offered rate.
-        # At amplitude <= 50 ms and period 350 ms, arrival order is preserved.
+        # The CLI bounds the waveform slope so packet order is preserved.
         relay = relay.replace(
             "Math.max(1,Math.ceil(delay+amp*Math.sin(2*Math.PI*(x.t-epoch)/175)))",
-            "v ? Math.ceil(delay+amp*Math.sin(2*Math.PI*(x.t-epoch)/350)) : 50",
+            f"v ? Math.ceil(delay+amp*Math.sin(2*Math.PI*(x.t-epoch)/{variable_period_ms})) : 50",
         )
     relay = relay.replace(
         " sampleMs:performance.now()",
         " sampleMs:performance.now(),queuedServiceMs:Math.max(0,lastDue-performance.now())",
     )
+    if marker_dose:
+        relay = (
+            relay.replace(
+                "let offeredBytes=0;",
+                """let offeredBytes=0;
+const byteHistory=[{at:performance.now(),total:0}];
+function offeredRate(){
+ const now=performance.now(), cutoff=now-650;
+ while(byteHistory.length>1 && byteHistory[1].at<=cutoff)byteHistory.shift();
+ if(byteHistory[0].at>cutoff)return null;
+ return 8*(offeredBytes-byteHistory[0].total)/650;
+}""",
+            )
+            .replace(
+                "offeredBytes+=b.length;",
+                "offeredBytes+=b.length;byteHistory.push({at:performance.now(),total:offeredBytes});",
+            )
+            .replace(
+                "sampleMs:performance.now()",
+                "offered650Kbps:offeredRate(),sampleMs:performance.now()",
+            )
+        )
     (research / "relay.cjs").write_text(relay)
     patch(
         research / "bridge.mjs",
@@ -271,12 +303,23 @@ def prepare(
 }
 """,
         )
+    if marker_dose:
+        patch(
+            research / "bridge.mjs",
+            "  check.waitBacklog=async()=>{",
+            """  check.offeredRate=async()=>{
+    const row=await ask({video:currentVideo,capacity:options.capacity});
+    if(row.drops!==0)throw Error('relay dropped packets before pulse');
+    return row.offered650Kbps;
+  };
+  check.waitBacklog=async()=>{""",
+        )
     if prime_queue:
         patch(
             research / "bridge.mjs",
             "  return check;\n}",
             """  check.prime=async()=>{
-    const {ssrc}=await first.evaluate(()=>window.queueStats());
+    const {ssrc}=await readSelectedVideo();
     const arm=process.env.N11_DELAY_ARM;
     const request={video:ssrc,capacity:options.capacity,arm,
       delay:Number(process.env.N11_FIXED_MS),amp:Number(process.env.N11_AMP_MS)};
@@ -301,13 +344,26 @@ def prepare(
 }""",
         )
     if bottleneck_kbps is not None:
+        bridge = research / "bridge.mjs"
         patch(
-            research / "bridge.mjs",
+            bridge,
+            "  let bound = false;",
+            """  const readSelectedVideo=async()=>{
+    const deadline=performance.now()+2500;
+    let failure;
+    while(performance.now()<deadline){
+      try{return await first.evaluate(()=>window.queueStats());}
+      catch(error){failure=error;}
+      await new Promise(r=>setTimeout(r,40));
+    }
+    throw failure ?? Error('selected queue endpoint did not settle');
+  };
+  let bound = false;""",
+        )
+        patch(
+            bridge,
             "    const stats = await first.evaluate(() => window.queueStats());",
-            "    await first.waitForFunction(async () => {"
-            "try {return Boolean(await window.queueStats());} catch {return false;}"
-            "}, undefined, {timeout:600});"
-            "const stats = await first.evaluate(() => window.queueStats());",
+            "    const stats = await readSelectedVideo();",
         )
     host = research.parent / "n10/browser/nativeBrowserAcceptance.mjs"
     patch(
@@ -326,7 +382,10 @@ def prepare(
         'rawObservationPageScript().replaceAll("RAW_TOKEN", JSON.stringify(token))',
     )
     worker = root / "engine/runtime/research/live_probe_control/peers/peer_worker.py"
-    patch(worker, "    def poll(self):\n", "    def poll(self):\n" + WORKER_CONTROL)
+    if keyframe_frames != 12:
+        patch(worker, "keyframe-max-dist=12", f"keyframe-max-dist={keyframe_frames}")
+    control = WORKER_CONTROL.replace("750000", str(pulse_kbps * 1000))
+    patch(worker, "    def poll(self):\n", "    def poll(self):\n" + control)
     if fixed_scene:
         patch(
             worker,
@@ -395,7 +454,7 @@ def relative_frame_timing(phases, clock_field):
     return output
 
 
-def summarize(case, arm, *, sham=False):
+def summarize(case, arm, *, sham=False, pulse_kbps=750, marker_dose=False):
     capture = json.loads((case / "capture.json").read_text())
     if capture["status"] != "passed":
         raise ValueError("container or browser did not complete normally")
@@ -416,7 +475,8 @@ def summarize(case, arm, *, sham=False):
     }
     arrivals = relative_frame_timing(frame_phases, "receiveTimeMs")
     displays = relative_frame_timing(phases, "displayTimeMs")
-    for name, rate in zip(PHASES, SHAM_BITRATES if sham else BITRATES, strict=True):
+    expected_rates = SHAM_BITRATES if sham else (1500, pulse_kbps, 1500)
+    for name, rate in zip(PHASES, expected_rates, strict=True):
         doses[name]["relative_video_arrival_ms"] = arrivals.get(name)
         if name == "relief":
             doses[name]["pre_marker_relative_video_arrival_ms"] = arrivals.get("pre_marker")
@@ -450,14 +510,29 @@ def summarize(case, arm, *, sham=False):
         phase = doses[start["phase"]]
         phase["backlog_start_ms"] = start["queuedServiceMs"]
         phase["backlog_end_ms"] = end["queuedServiceMs"]
+        if marker_dose:
+            phase["end_offered_650_kbps"] = end.get("offered650Kbps")
     base, probe, restored = (doses[p] for p in PHASES)
+    legacy_dose = 100 * (
+        1 - probe["video_kbps"] / median([base["video_kbps"], restored["video_kbps"]])
+    )
+    pre = phases["relief"].get("pre_marker_offered_kbps")
+    post = probe.get("end_offered_650_kbps")
+    actual_dose = legacy_dose
+    if marker_dose:
+        actual_dose = (
+            100 * (1 - post / pre) if pre is not None and pre > 0 and post is not None else None
+        )
     return dict(
         phases=doses,
+        dose_window="marker-aligned-650ms" if marker_dose else "legacy-recovery-normalized",
+        pre_marker_offered_kbps=pre,
+        late_relief_offered_kbps=post,
         relay_drops=0,
         probe_cut_confirmed=not sham,
         probe_restore_confirmed=not sham,
-        video_reduction_percent=100
-        * (1 - probe["video_kbps"] / median([base["video_kbps"], restored["video_kbps"]])),
+        video_reduction_percent=actual_dose,
+        legacy_video_reduction_percent=legacy_dose,
         delay_reduction_ms=median([base["relay_mean_delay_ms"], restored["relay_mean_delay_ms"]])
         - probe["relay_mean_delay_ms"],
     )
@@ -494,7 +569,10 @@ def compare_control_set(rows):
     queue_before = phases(q, "relief").get("pre_intervention_backlog_ms")
     sham_before = phases(sham, "relief").get("pre_intervention_backlog_ms")
     case_match = similar(q, v)
-    dose = all(r.get("video_reduction_percent", 0) >= 10 for r in (q, v))
+    dose = all(
+        r.get("video_reduction_percent") is not None and r["video_reduction_percent"] >= 10
+        for r in (q, v)
+    )
     control_match = (
         similar(q, sham)
         and queue_before is not None
@@ -530,6 +608,7 @@ def main():
     )
     parser.add_argument("--variable-mean-ms", type=int, default=145)
     parser.add_argument("--variable-amplitude-ms", type=int, default=45)
+    parser.add_argument("--variable-period-ms", type=int, default=350)
     parser.add_argument("--pairs", type=int, default=2)
     parser.add_argument(
         "--with-control",
@@ -551,7 +630,37 @@ def main():
         action="store_true",
         help="halve pre-marker sampling intervals before the queue can outrun the fixture",
     )
+    parser.add_argument(
+        "--pulse-kbps",
+        type=int,
+        default=750,
+        help="encoder target during the brief cut, from 350 to 1000 kb/s",
+    )
+    parser.add_argument(
+        "--prime-kbps", type=int, default=1050, help="pre-baseline queue service rate"
+    )
+    parser.add_argument(
+        "--keyframe-frames",
+        type=int,
+        default=12,
+        help="use the same VP8 keyframe interval in all arms",
+    )
+    parser.add_argument(
+        "--marker-dose",
+        action="store_true",
+        help="compare offered bytes in equal windows near the timing markers",
+    )
     args = parser.parse_args()
+    if args.marker_dose and not args.with_control:
+        parser.error("--marker-dose requires --with-control")
+    if args.prime_queue and (
+        args.bottleneck_kbps is None or not 900 <= args.prime_kbps <= args.bottleneck_kbps
+    ):
+        parser.error("--prime-kbps must be between 900 and the bottleneck")
+    if not 12 <= args.keyframe_frames <= 120:
+        parser.error("--keyframe-frames must be between 12 and 120")
+    if not 350 <= args.pulse_kbps <= 1000:
+        parser.error("--pulse-kbps must be within 350–1000")
     if args.short_baseline and not args.with_control:
         parser.error("--short-baseline requires --with-control")
     if args.fixed_scene and not args.with_control:
@@ -562,8 +671,13 @@ def main():
         parser.error("--with-control requires --matched-causes")
     if args.matched_causes and (args.queue_controls or args.bottleneck_kbps is None):
         parser.error("--matched-causes requires a bottleneck and excludes --queue-controls")
-    if not 50 <= args.variable_mean_ms <= 400 or not 1 <= args.variable_amplitude_ms <= 50:
-        parser.error("variable delay mean must be 50–400 ms and amplitude 1–50 ms")
+    if (
+        not 50 <= args.variable_mean_ms <= 400
+        or not 1 <= args.variable_amplitude_ms <= min(75, args.variable_mean_ms)
+        or not 220 <= args.variable_period_ms <= 650
+        or math.tau * args.variable_amplitude_ms >= args.variable_period_ms
+    ):
+        parser.error("variable delay bounds must preserve nonnegative, ordered arrivals")
     if not 1 <= args.pairs <= 8:
         parser.error("--pairs must be within 1–8")
     if args.queue_controls and args.bottleneck_kbps is None:
@@ -596,6 +710,11 @@ def main():
         matched_causes=args.matched_causes,
         prime_queue=args.prime_queue,
         fixed_scene=args.fixed_scene,
+        pulse_kbps=args.pulse_kbps,
+        prime_kbps=args.prime_kbps,
+        keyframe_frames=args.keyframe_frames,
+        variable_period_ms=args.variable_period_ms,
+        marker_dose=args.marker_dose,
     )
     delay = args.variable_mean_ms if args.matched_causes else VARIABLE_DELAY_MS
     amp = args.variable_amplitude_ms if args.matched_causes else VARIABLE_AMPLITUDE_MS
@@ -629,7 +748,8 @@ def main():
             prime_queue=args.prime_queue,
             video_source="zone-plate-640x480" if args.fixed_scene else "game",
             baseline_sampler_spacing_ms=300 if args.short_baseline else None,
-            prime_rate_kbps=1050 if args.prime_queue else None,
+            prime_rate_kbps=args.prime_kbps if args.prime_queue else None,
+            keyframe_frames=args.keyframe_frames,
             prime_queue_target_ms=[150, 260] if args.prime_queue else None,
             warmup_ms=1500 if args.with_control else 0,
             sham_bitrate_kbps=SHAM_BITRATES if args.queue_controls or args.with_control else None,
@@ -642,9 +762,10 @@ def main():
             matched_causes=args.matched_causes,
             variable_mean_ms=delay,
             variable_amplitude_ms=amp,
-            variable_period_ms=350 if args.matched_causes else 175,
-            bitrate_kbps=BITRATES,
+            variable_period_ms=args.variable_period_ms if args.matched_causes else 175,
+            bitrate_kbps=(1500, args.pulse_kbps, 1500),
             fps=30,
+            dose_window_ms=650 if args.marker_dose else None,
             min_video_reduction_percent=10,
             queue_reduction_of_interest_ms=3,
             browser_rtt_tolerance_ms=8,
@@ -671,12 +792,17 @@ def main():
                         "N11_SHORT_BASELINE": "1" if args.short_baseline else "0",
                         "N11_PRIME_QUEUE": "1" if args.prime_queue else "0",
                         "N11_MATCHED_CONTROL": "1" if args.with_control else "0",
+                        "N11_PULSE_KBPS": str(args.pulse_kbps),
                         "N11_BITRATE_SHAM": "1" if sham else "0",
                         "N11_FIXED_MS": str(delay),
                         "N11_AMP_MS": str(amp),
                     },
                 )
-            item.update(summarize(case, arm, sham=sham))
+            item.update(
+                summarize(
+                    case, arm, sham=sham, pulse_kbps=args.pulse_kbps, marker_dose=args.marker_dose
+                )
+            )
         except Exception as exc:
             item["error"] = str(exc) or type(exc).__name__
         results.append(item)

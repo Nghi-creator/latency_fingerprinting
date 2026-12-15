@@ -73,3 +73,12 @@ def test_control_set_uses_immediate_pre_marker_video_timing():
     assert compare_control_set([q, v, sham])["frame_arrival_reduction_ms"]["queue_pulse"] == 250
     q["phases"]["relief"]["pre_marker_relative_video_arrival_ms"] = None
     assert not compare_control_set([q, v, sham])["eligible"]
+
+
+def test_missing_marker_aligned_dose_cannot_qualify():
+    q = trial(0, "queue", "pulse", dose=None)
+    v = trial(1, "variable", "pulse", end=147)
+    sham = trial(2, "queue", "sham", dose=0, end=155)
+    result = compare_control_set([q, v, sham])
+    assert not result["eligible"]
+    assert not result["dose_verified"]

@@ -261,3 +261,25 @@ were set from the earlier controlled scene, before this gameplay run.
 Relay truth and backlog are used for eligibility and scoring labels only,
 never as classifier inputs. Report ranking and accepted diagnoses
 separately, and keep ineligible sets in the record.
+
+The default pulse target remains 750 kb/s. For a separate dose calibration,
+`--pulse-kbps` can select a target from 350 to 1000 kb/s. The relay's offered
+bytes, not the encoder setting alone, determine whether a run delivered a
+dose. Use a distinct calibration directory; freeze the chosen settings
+before collecting new held-out runs.
+
+Calibrate queue service from the offered gameplay rate rather than the
+encoder target. `--prime-kbps` controls the temporary pre-baseline link
+rate; `--keyframe-frames` applies the same keyframe interval in all arms.
+For the preset video-only delay, `--variable-period-ms` pairs with the
+amplitude. The runner only allows a waveform whose delay is nonnegative
+and whose slope cannot reorder traffic. These knobs are fixture setup, not
+diagnostic inputs. Leave the matching and dose gates fixed in held-out runs.
+
+`--marker-dose` uses the same 650 ms offered-video byte window immediately
+before the intervention and near the end of relief. It avoids depending on
+whether traffic returns to its old rate at recovery; restoration of the
+encoder setting is still required and verified separately. Both dose values
+are retained, but only the configured one is used for eligibility. A missing
+marker-aligned rate cannot qualify. Do not recompute eligibility for old
+held-out trials under the new protocol.
