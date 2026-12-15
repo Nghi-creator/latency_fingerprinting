@@ -71,3 +71,24 @@ commands consume those modules through their original closed protocol.
 Native ownership, pressure cleanup, pacing, capture and export remain with
 Pixelated. Use fresh plans for that copy because source hashes change.
 Use the original pinned sources to verify historical plans.
+
+## Queueing delay vs. fixed forward-path delay
+
+From the repository root, with the same local Docker, Chromium and producer prerequisites:
+
+```sh
+.venv/bin/python -m experiments.n11.experiment_scenarios.queue_vs_fixed_delay
+```
+
+This separate pilot runs the actual Pixelated fixture through a disposable
+loopback relay. One arm queues camera-to-browser traffic while the emulated
+link is temporarily busy; the other adds a constant wait in that direction.
+The reverse direction is unchanged. A calibration run sets the fixed delay
+before references and held-out runs. The runner checks that the selected media
+path stays stable, packets progress with zero relay drops, and mean relay delay
+stays within the predefined tolerance. It reports first rank separately from an
+accepted diagnosis. Approximate matching of relay delay does not imply matched
+browser round-trip time, and this is not a live long-distance route or Wi-Fi test.
+
+Outputs are private under `local/evidence/queue-delay-*`. Keep calibration,
+references, held-out results and failed attempts separate. Do not commit captures.
