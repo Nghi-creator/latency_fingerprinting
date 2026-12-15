@@ -40,6 +40,8 @@ HOST_CAPTURE = """
             }, undefined, {timeout:2500});
             const phaseData = {};
             const sham = process.env.N11_BITRATE_SHAM === '1';
+            if (process.env.N11_MATCHED_CONTROL === '1')
+                await new Promise(resolve => setTimeout(resolve, 1500));
             for (const [phase, rate] of [
                 ['degraded',1500],['relief',sham ? 1500 : 750],['recovery',1500]]) {
                 const gate = phase === 'relief' && checkpoint.waitBacklog
@@ -337,6 +339,54 @@ def summarize(case, arm, *, sham=False):
     )
 
 
+def compare_control_set(rows):
+    """Apply the original pair gates and independently qualify the unchanged queue."""
+    q, v, sham = (
+        next(r for r in rows if (r["arm"], r["role"]) == key)
+        for key in (("queue", "pulse"), ("variable", "pulse"), ("queue", "sham"))
+    )
+
+    def phases(row, phase):
+        return row.get("phases", {}).get(phase, {})
+
+    def similar(a, b):
+        before_a, before_b = phases(a, "degraded"), phases(b, "degraded")
+        return all(
+            before_a.get(k) is not None
+            and before_b.get(k) is not None
+            and abs(before_a[k] - before_b[k]) <= tolerance
+            for k, tolerance in (("roundTripTimeMs", 8), ("jitterMs", 4))
+        )
+
+    def arrival_change(row):
+        start = phases(row, "degraded").get("relative_video_arrival_ms")
+        end = phases(row, "relief").get("relative_video_arrival_ms")
+        return round(start - end, 2) if start is not None and end is not None else None
+
+    queue_before = phases(q, "relief").get("pre_intervention_backlog_ms")
+    sham_before = phases(sham, "relief").get("pre_intervention_backlog_ms")
+    case_match = similar(q, v)
+    dose = all(r.get("video_reduction_percent", 0) >= 10 for r in (q, v))
+    control_match = (
+        similar(q, sham)
+        and queue_before is not None
+        and sham_before is not None
+        and min(queue_before, sham_before) >= 60
+        and abs(queue_before - sham_before) <= 150
+    )
+    values = [arrival_change(r) for r in (q, v, sham)]
+    eligible = case_match and dose and control_match and all(x is not None for x in values)
+    effect = dict(zip(("queue_pulse", "variable_pulse", "queue_unchanged"), values, strict=True))
+    return dict(
+        slots=[r["slot"] for r in (q, v, sham)],
+        cause_match=case_match,
+        dose_verified=dose,
+        control_match=control_match,
+        eligible=eligible,
+        frame_arrival_reduction_ms=effect,
+    )
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bottleneck-kbps", type=int, help="constant forward FIFO capacity")
@@ -353,7 +403,14 @@ def main():
     parser.add_argument("--variable-mean-ms", type=int, default=145)
     parser.add_argument("--variable-amplitude-ms", type=int, default=45)
     parser.add_argument("--pairs", type=int, default=2)
+    parser.add_argument(
+        "--with-control",
+        action="store_true",
+        help="add an unchanged-bitrate queue run to each matched pair",
+    )
     args = parser.parse_args()
+    if args.with_control and not args.matched_causes:
+        parser.error("--with-control requires --matched-causes")
     if args.matched_causes and (args.queue_controls or args.bottleneck_kbps is None):
         parser.error("--matched-causes requires a bottleneck and excludes --queue-controls")
     if not 50 <= args.variable_mean_ms <= 400 or not 1 <= args.variable_amplitude_ms <= 50:
@@ -403,11 +460,23 @@ def main():
             for i in range(args.pairs)
             for arm in (("queue", "variable") if i % 2 == 0 else ("variable", "queue"))
         )
+    if args.with_control:
+        schedule = tuple(
+            case
+            for i in range(args.pairs)
+            for case in (
+                (("queue", False), ("variable", False), ("queue", True))
+                if i % 2 == 0
+                else (("queue", True), ("variable", False), ("queue", False))
+            )
+        )
     save(
         root / "plan.json",
         dict(
             arms=schedule,
-            sham_bitrate_kbps=SHAM_BITRATES if args.queue_controls else None,
+            with_control=args.with_control,
+            warmup_ms=1500 if args.with_control else 0,
+            sham_bitrate_kbps=SHAM_BITRATES if args.queue_controls or args.with_control else None,
             control_video_queue_only=args.queue_controls,
             control_sampler_spacing_ms=600 if args.queue_controls else None,
             control_min_start_backlog_ms=60,
@@ -443,6 +512,7 @@ def main():
                     env={
                         **os.environ,
                         "N11_DELAY_ARM": arm,
+                        "N11_MATCHED_CONTROL": "1" if args.with_control else "0",
                         "N11_BITRATE_SHAM": "1" if sham else "0",
                         "N11_FIXED_MS": str(delay),
                         "N11_AMP_MS": str(amp),
@@ -454,6 +524,10 @@ def main():
         results.append(item)
         save(case / "result.json", item)
         print(item, flush=True)
+    if args.with_control:
+        sets = [compare_control_set(results[i : i + 3]) for i in range(0, len(results), 3)]
+        save(root / "report.json", dict(results=results, control_sets=sets))
+        return int(any("error" in row for row in results))
     matched_pairs = []
     for one, two in zip(results[::2], results[1::2], strict=True):
         if args.queue_controls:

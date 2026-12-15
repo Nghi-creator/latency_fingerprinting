@@ -185,3 +185,12 @@ This removes the fixed sender/receiver clock offset; it does not measure
 absolute one-way latency. VP8 RTP uses a 90 kHz clock (RFC 7741). Missing
 timestamps remain missing. Check pre-probe features separately and validate
 the timing response on fresh runs before treating it as a diagnosis.
+
+For matched replication with an unchanged-bitrate queue control, add
+`--with-control` to `--matched-causes`. Each set runs one queue pulse, one
+variable-delay pulse, and one unchanged queue. All three receive the same
+1.5-second stream warmup before shaping. The unchanged queue must also match
+the pulse queue's starting browser RTT/jitter and start within 150 ms of its
+measured pre-intervention backlog. Only label a set eligible if both active
+arms reduce offered video by at least 10% and all three yield frame-arrival
+measurements. Report the unchanged queue's direction even when it drains.
