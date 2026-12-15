@@ -49,8 +49,39 @@ HOST_CAPTURE = """
                 }
                 await first.evaluate(rate => globalThis.confirmBitrate(rate), rate);
                 await checkpoint(phase, 'start');
-                const raw = await first.evaluate(
-                    rate => globalThis.collectRawObservation(rate), rate);
+                const raw = await first.evaluate(async rate => {
+                    const video = document.querySelector('video');
+                    const timing = [];
+                    let handle;
+                    const valid = x => Number.isFinite(x) && x >= 0 && x < 5000;
+                    function sample(now, meta) {
+                        const wire = meta.receiveTime - meta.captureTime;
+                        const display = meta.expectedDisplayTime - meta.captureTime;
+                        if (timing.length < 300) timing.push({
+                            atMs: now,
+                            rtpTimestamp: Number.isFinite(meta.rtpTimestamp)
+                                ? meta.rtpTimestamp : null,
+                            receiveTimeMs: Number.isFinite(meta.receiveTime)
+                                ? meta.receiveTime : null,
+                            displayTimeMs: Number.isFinite(meta.expectedDisplayTime)
+                                ? meta.expectedDisplayTime : null,
+                            hasCaptureTime: Number.isFinite(meta.captureTime),
+                            hasReceiveTime: Number.isFinite(meta.receiveTime),
+                            hasRtpTimestamp: Number.isFinite(meta.rtpTimestamp),
+                            captureToReceiveMs: valid(wire) ? wire : null,
+                            captureToDisplayMs: valid(display) ? display : null,
+                        });
+                        handle = video.requestVideoFrameCallback(sample);
+                    }
+                    if (video?.requestVideoFrameCallback)
+                        handle = video.requestVideoFrameCallback(sample);
+                    try {
+                        const result = await globalThis.collectRawObservation(rate);
+                        return {...result, video_frame_timing:timing};
+                    } finally {
+                        if (handle !== undefined) video.cancelVideoFrameCallback(handle);
+                    }
+                }, rate);
                 await checkpoint(phase, 'end');
                 if (raw.failure) throw Error(phase + ': ' + raw.failure);
                 phaseData[phase] = {...raw, gate_backlog_ms:gate};
@@ -223,13 +254,49 @@ def prepare(root, bottleneck_kbps=None, *, queue_controls=False, matched_causes=
     return target
 
 
+def relative_frame_timing(phases, clock_field):
+    # RFC 7741: the VP8 RTP timestamp uses a 90 kHz sender clock.
+    # Its unknown offset disappears when comparing phases within the same run.
+    # Use the last 650 ms of each phase, after the initial transition.
+    rows = {
+        phase: [
+            row
+            for row in data.get("video_frame_timing", [])
+            if row.get("rtpTimestamp") is not None and row.get(clock_field) is not None
+        ]
+        for phase, data in phases.items()
+    }
+    if not rows["degraded"]:
+        return {}
+    origin = rows["degraded"][0]
+    output = {}
+    for phase, frames in rows.items():
+        if not frames:
+            continue
+        latest = frames[-1]["atMs"]
+        values = [
+            row[clock_field]
+            - origin[clock_field]
+            - (((row["rtpTimestamp"] - origin["rtpTimestamp"] + 2**31) % 2**32) - 2**31) / 90
+            for row in frames
+            if row["atMs"] >= latest - 650
+        ]
+        if len(values) >= 8:
+            output[phase] = median(values)
+    return output
+
+
 def summarize(case, arm, *, sham=False):
     capture = json.loads((case / "capture.json").read_text())
     if capture["status"] != "passed":
         raise ValueError("container or browser did not complete normally")
     phases = capture["raw_observation"]["bitrate_phases"]
     doses = phase_doses(case, arm)
+    arrivals = relative_frame_timing(phases, "receiveTimeMs")
+    displays = relative_frame_timing(phases, "displayTimeMs")
     for name, rate in zip(PHASES, SHAM_BITRATES if sham else BITRATES, strict=True):
+        doses[name]["relative_video_arrival_ms"] = arrivals.get(name)
+        doses[name]["relative_video_display_ms"] = displays.get(name)
         phase = phases[name]
         encoders = [row["encoder"] for row in phase["engine_snapshots"]]
         if (
@@ -241,6 +308,14 @@ def summarize(case, arm, *, sham=False):
         doses[name]["pre_intervention_backlog_ms"] = phase.get("gate_backlog_ms")
         doses[name]["confirmed_bitrate_kbps"] = rate
         doses[name]["confirmed_fps"] = 30
+        frame_rows = phase.get("video_frame_timing", [])
+        doses[name]["frame_callbacks"] = len(frame_rows)
+        for flag in ("hasCaptureTime", "hasReceiveTime", "hasRtpTimestamp"):
+            doses[name][flag + "_count"] = sum(bool(row.get(flag)) for row in frame_rows)
+        for field in ("captureToReceiveMs", "captureToDisplayMs"):
+            values = [row[field] for row in frame_rows if row.get(field) is not None]
+            doses[name][field] = median(values) if len(values) >= 10 else None
+            doses[name][field + "_count"] = len(values)
         for field in ("roundTripTimeMs", "jitterMs"):
             values = [
                 r[field] for r in phase["browser_samples"] if type(r.get(field)) in (int, float)

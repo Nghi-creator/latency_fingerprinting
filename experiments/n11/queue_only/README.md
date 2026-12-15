@@ -177,3 +177,11 @@ reduce video traffic by at least 10% before the report includes the browser
 jitter response. Matching those two fields does not match every passive
 signal. Relay delay and backlog verify the fixture; neither is an observable
 input to a browser-only diagnosis. Leave unmatched pairs in the record.
+
+The bitrate runner also records frame timing available to the player.
+When Chromium exposes a frame's RTP timestamp and receive or display time,
+the report compares late-phase medians relative to the start of that run.
+This removes the fixed sender/receiver clock offset; it does not measure
+absolute one-way latency. VP8 RTP uses a 90 kHz clock (RFC 7741). Missing
+timestamps remain missing. Check pre-probe features separately and validate
+the timing response on fresh runs before treating it as a diagnosis.
