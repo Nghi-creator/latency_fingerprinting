@@ -1,5 +1,6 @@
 """Owned local bitrate-pulse feasibility test at unchanged frame rate."""
 
+import argparse
 import json
 import os
 import shutil
@@ -84,16 +85,46 @@ try {
 """
 
 
-def prepare(root):
+def prepare(root, bottleneck_kbps=None):
     script = stage(root)
     research = script.parent
-    shutil.copyfile(RELAY, research / "relay.cjs")
+    relay = RELAY.read_text()
+    if bottleneck_kbps is not None:
+        begin = relay.index("function enqueue(x){")
+        end = relay.index("back.on('message',b=>{", begin)
+        relay = (
+            relay[:begin]
+            + f"""function enqueue(x){{
+ const start=Math.max(x.t,lastDue);
+ const service=x.b.length*8/{bottleneck_kbps};
+ lastDue=start+service;
+ if(lastDue-x.t>950)throw Error('owned FIFO exceeds 950 ms safety bound');
+ if(x.v && start-x.t>1)heldVideo++;
+ setTimeout(()=>deliver(x),Math.max(0,Math.ceil(lastDue+50-performance.now())));
+}}
+"""
+            + relay[end:]
+        )
+    relay = relay.replace(
+        " sampleMs:performance.now()",
+        " sampleMs:performance.now(),queuedServiceMs:Math.max(0,lastDue-performance.now())",
+    )
+    (research / "relay.cjs").write_text(relay)
     patch(
         research / "bridge.mjs",
         "capacity:options.capacity});",
         "capacity:options.capacity,arm:process.env.N11_DELAY_ARM,"
         "delay:Number(process.env.N11_FIXED_MS),amp:Number(process.env.N11_AMP_MS)});",
     )
+    if bottleneck_kbps is not None:
+        patch(
+            research / "bridge.mjs",
+            "    const stats = await first.evaluate(() => window.queueStats());",
+            "    await first.waitForFunction(async () => {"
+            "try {return Boolean(await window.queueStats());} catch {return false;}"
+            "}, undefined, {timeout:600});"
+            "const stats = await first.evaluate(() => window.queueStats());",
+        )
     host = research.parent / "n10/browser/nativeBrowserAcceptance.mjs"
     patch(
         host,
@@ -161,6 +192,11 @@ def summarize(case, arm):
                 r[field] for r in phase["browser_samples"] if type(r.get(field)) in (int, float)
             ]
             doses[name][field] = median(values) if values else None
+    logged = [json.loads(line) for line in (case / "queue.jsonl").read_text().splitlines()][1:]
+    for start, end in zip(logged[::2], logged[1::2], strict=True):
+        phase = doses[start["phase"]]
+        phase["backlog_start_ms"] = start["queuedServiceMs"]
+        phase["backlog_end_ms"] = end["queuedServiceMs"]
     base, probe, restored = (doses[p] for p in PHASES)
     return dict(
         phases=doses,
@@ -173,6 +209,12 @@ def summarize(case, arm):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--bottleneck-kbps", type=int, help="constant forward FIFO capacity")
+    args = parser.parse_args()
+    capacity = args.bottleneck_kbps
+    if capacity is not None and not 900 <= capacity <= 1800:
+        parser.error("--bottleneck-kbps must be within 900–1800")
     os.umask(0o077)
     if (
         Path.cwd() != Path(__file__).resolve().parents[3]
@@ -191,11 +233,13 @@ def main():
     image = subprocess.check_output(  # noqa: S603
         [DOCKER, "image", "inspect", "b95f6599b115", "--format", "{{.Id}}"], text=True
     ).strip()
-    script = prepare(root / "producer")
+    script = prepare(root / "producer", capacity)
+    shutil.copyfile(script.parent / "relay.cjs", root / "relay.cjs")
     save(
         root / "plan.json",
         dict(
             arms=ARMS,
+            bottleneck_kbps=capacity,
             bitrate_kbps=BITRATES,
             fps=30,
             min_video_reduction_percent=10,

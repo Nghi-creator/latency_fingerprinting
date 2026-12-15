@@ -130,3 +130,18 @@ window. The queue and the preset variable delay use the same settings
 as the FPS check. Delays and actual traffic are reported separately; a
 smaller target alone is not evidence that the queue drained. This fixture
 control does not change the production probe interface.
+
+To replace the periodically closed link with a continuously served FIFO:
+
+```sh
+.venv/bin/python -m experiments.n11.experiment_scenarios.queue_vs_variable_delay_bitrate \
+  --bottleneck-kbps 1450
+```
+
+The forward arm serializes packets at the requested capacity, then adds the
+same 50 ms travel time. Queued service time is logged separately from travel
+time, at the start and end of each phase. The variable-delay arm is unchanged.
+A run that exceeds the 950 ms queued-service bound fails rather than counting
+drops as queue relief. A calibration capacity is not a diagnostic result:
+verify actual traffic, a real backlog, and whether it drains. Use the RTT and
+jitter gates before claiming a matched diagnostic comparison.
