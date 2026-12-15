@@ -92,3 +92,27 @@ browser round-trip time, and this is not a live long-distance route or Wi-Fi tes
 
 Outputs are private under `local/evidence/queue-delay-*`. Keep calibration,
 references, held-out results and failed attempts separate. Do not commit captures.
+
+## Queueing versus variable travel time
+
+The variable arm adds a time-varying delay independent of the amount of
+traffic, without a queue. It approximates varying travel time, not real
+routing changes. The queue arm emulates brief periods when a local link is
+busy, with a forward-path delay floor. Both are contained on loopback.
+
+```sh
+# Passive-only calibration and six fresh comparisons.
+.venv/bin/python -m experiments.n11.experiment_scenarios.queue_vs_variable_delay
+
+# FPS feasibility: paired 30 -> 24 -> 30 captures, two runs per arm.
+.venv/bin/python -m experiments.n11.experiment_scenarios.queue_vs_variable_delay_fps
+```
+
+Keep the calibrated arm settings and scoring references fixed before judging
+the passive comparisons. Require browser median RTT within 8 ms and median
+jitter within 4 ms for a matched pair. Retain and report exclusions. The FPS
+check measures offered video bytes per second at the relay, verifies the
+profile change and restoration, and reports relay delay separately. A change
+in FPS is not necessarily a change in bytes sent. This is a feasibility
+check, not a diagnosis comparison. The private evidence stays in
+`local/evidence/queue-variable-*`.
