@@ -171,7 +171,16 @@ try {
 } catch(e) {
  if(e.acquisition)
   writeFileSync(dir+'/failed-capture.json',JSON.stringify(e.acquisition),{flag:'wx'});
- console.error(e.message.split('\\n')[0]);process.exitCode=1;
+ const message=e instanceof Error ? e.message : String(e);
+ const newline=message.indexOf('\\n');
+ const heading=(newline===-1 ? message : message.slice(0,newline)).slice(0,1024);
+ // The acceptance host puts its bounded native output tail after the heading.
+ // Keep it beside the failed attempt, not in the concise report or Git.
+ if(newline!==-1){
+  const tail=Buffer.from(message.slice(newline+1),'utf8').subarray(-32768);
+  writeFileSync(dir+'/failure-detail.log',tail,{flag:'wx',mode:0o600});
+ }
+ console.error(heading);process.exitCode=1;
 }
 """
 

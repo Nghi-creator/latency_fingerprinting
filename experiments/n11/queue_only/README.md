@@ -298,3 +298,13 @@ and descriptive medians, not diagnosis accuracy or statistical proof.
 python -m experiments.n11.experiment_scenarios.audit_bitrate_controls \
   local/evidence/<capture>/report.json
 ```
+
+### Failed fixture startup
+
+If the native fixture fails before browser samples arrive, inspect the failed
+trial's private `failed-capture.json` and `failure-detail.log` (when the
+producer supplied multiline diagnostics). The latter retains the final 32 KiB
+of the native diagnostic message, including the camera or container output that
+the one-line result omits. Keep it local; it is not part of the scored report.
+Check whether the camera reached readiness before recalibrating the queue or
+repeating a full set. A startup failure is not a probe result.
