@@ -283,3 +283,18 @@ encoder setting is still required and verified separately. Both dose values
 are retained, but only the configured one is used for eligibility. A missing
 marker-aligned rate cannot qualify. Do not recompute eligibility for old
 held-out trials under the new protocol.
+
+### Audit the unchanged-bitrate control
+
+For each matched set, report the probe's frame-arrival improvement **minus**
+the unchanged queue's improvement, and **minus** the variable-delay arm's
+improvement. Positive differences favor the probe. Large drops in offered
+traffic can happen even with the control's encoder setting unchanged;
+report these rather than dropping otherwise eligible sets. The audit
+preserves the runner's frozen eligibility and reports signed contrasts
+and descriptive medians, not diagnosis accuracy or statistical proof.
+
+```sh
+python -m experiments.n11.experiment_scenarios.audit_bitrate_controls \
+  local/evidence/<capture>/report.json
+```
