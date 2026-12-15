@@ -161,3 +161,19 @@ a measured backlog between 60 and 280 ms. Score change from that pre-action
 reading to the end of the middle window; compare pairs only when their
 starting backlogs are within 150 ms. Retain failed runs. This checks natural
 drain against the probe, not diagnosis across different network causes.
+
+To compare the bitrate pulse across delay causes on the same control path:
+
+```sh
+.venv/bin/python -m experiments.n11.experiment_scenarios.queue_vs_variable_delay_bitrate \
+  --bottleneck-kbps 1450 --matched-causes
+```
+
+Both arms give control traffic 50 ms of forward travel. Video packets either
+share the capacity-limited FIFO or follow a preset, traffic-independent
+350 ms delay cycle. The queue arm requires a measured backlog before the
+cut. Each pair must start within 8 ms RTT and 4 ms jitter and both arms must
+reduce video traffic by at least 10% before the report includes the browser
+jitter response. Matching those two fields does not match every passive
+signal. Relay delay and backlog verify the fixture; neither is an observable
+input to a browser-only diagnosis. Leave unmatched pairs in the record.

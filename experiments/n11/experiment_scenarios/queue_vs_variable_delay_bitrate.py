@@ -91,7 +91,7 @@ try {
 """
 
 
-def prepare(root, bottleneck_kbps=None, *, queue_controls=False):
+def prepare(root, bottleneck_kbps=None, *, queue_controls=False, matched_causes=False):
     script = stage(root)
     research = script.parent
     relay = RELAY.read_text()
@@ -111,11 +111,18 @@ def prepare(root, bottleneck_kbps=None, *, queue_controls=False):
 """
             + relay[end:]
         )
-    if queue_controls:
+    if queue_controls or matched_causes:
         # Keep the browser's control messages out of the video queue in both arms.
         relay = relay.replace(
             " if(mode==='queue')enqueue(x);",
             " if(mode==='queue'){if(v)enqueue(x);else setTimeout(()=>deliver(x),50);}",
+        )
+    if matched_causes:
+        # Preset video travel varies with time, not with the offered rate.
+        # At amplitude <= 50 ms and period 350 ms, arrival order is preserved.
+        relay = relay.replace(
+            "Math.max(1,Math.ceil(delay+amp*Math.sin(2*Math.PI*(x.t-epoch)/175)))",
+            "v ? Math.ceil(delay+amp*Math.sin(2*Math.PI*(x.t-epoch)/350)) : 50",
         )
     relay = relay.replace(
         " sampleMs:performance.now()",
@@ -128,7 +135,7 @@ def prepare(root, bottleneck_kbps=None, *, queue_controls=False):
         "capacity:options.capacity,arm:process.env.N11_DELAY_ARM,"
         "delay:Number(process.env.N11_FIXED_MS),amp:Number(process.env.N11_AMP_MS)});",
     )
-    if queue_controls:
+    if queue_controls or matched_causes:
         bridge = research / "bridge.mjs"
         patch(
             bridge,
@@ -145,6 +152,7 @@ def prepare(root, bottleneck_kbps=None, *, queue_controls=False):
             "  };\n}\n",
             """  };
   check.waitBacklog=async()=>{
+    if(process.env.N11_DELAY_ARM!=='queue')return null;
     const deadline=performance.now()+1600;
     while(performance.now()<deadline){
       const sample=await ask({video:currentVideo,capacity:options.capacity});
@@ -201,7 +209,7 @@ def prepare(root, bottleneck_kbps=None, *, queue_controls=False):
     )
     patch(page, "i<8", "i<3")
     patch(page, "if(i<7)", "if(i<2)")
-    if queue_controls:
+    if queue_controls or matched_causes:
         patch(page, "setTimeout(r,1000)", "setTimeout(r,600)", count=2)
     patch(
         page,
@@ -262,7 +270,21 @@ def main():
         action="store_true",
         help="compare alternating pulse and unchanged bitrate on the same FIFO",
     )
+    parser.add_argument(
+        "--matched-causes",
+        action="store_true",
+        help="compare a video FIFO with preset video travel time on the same control path",
+    )
+    parser.add_argument("--variable-mean-ms", type=int, default=145)
+    parser.add_argument("--variable-amplitude-ms", type=int, default=45)
+    parser.add_argument("--pairs", type=int, default=2)
     args = parser.parse_args()
+    if args.matched_causes and (args.queue_controls or args.bottleneck_kbps is None):
+        parser.error("--matched-causes requires a bottleneck and excludes --queue-controls")
+    if not 50 <= args.variable_mean_ms <= 400 or not 1 <= args.variable_amplitude_ms <= 50:
+        parser.error("variable delay mean must be 50–400 ms and amplitude 1–50 ms")
+    if not 1 <= args.pairs <= 8:
+        parser.error("--pairs must be within 1–8")
     if args.queue_controls and args.bottleneck_kbps is None:
         parser.error("--queue-controls requires --bottleneck-kbps")
     capacity = args.bottleneck_kbps
@@ -286,13 +308,26 @@ def main():
     image = subprocess.check_output(  # noqa: S603
         [DOCKER, "image", "inspect", "b95f6599b115", "--format", "{{.Id}}"], text=True
     ).strip()
-    script = prepare(root / "producer", capacity, queue_controls=args.queue_controls)
+    script = prepare(
+        root / "producer",
+        capacity,
+        queue_controls=args.queue_controls,
+        matched_causes=args.matched_causes,
+    )
+    delay = args.variable_mean_ms if args.matched_causes else VARIABLE_DELAY_MS
+    amp = args.variable_amplitude_ms if args.matched_causes else VARIABLE_AMPLITUDE_MS
     shutil.copyfile(script.parent / "relay.cjs", root / "relay.cjs")
     schedule = (
         tuple(("queue", sham) for sham in CONTROL_ORDER)
         if args.queue_controls
         else tuple((arm, False) for arm in ARMS)
     )
+    if args.matched_causes:
+        schedule = tuple(
+            (arm, False)
+            for i in range(args.pairs)
+            for arm in (("queue", "variable") if i % 2 == 0 else ("variable", "queue"))
+        )
     save(
         root / "plan.json",
         dict(
@@ -304,6 +339,10 @@ def main():
             control_max_gate_backlog_ms=280,
             control_max_start_difference_ms=150,
             bottleneck_kbps=capacity,
+            matched_causes=args.matched_causes,
+            variable_mean_ms=delay,
+            variable_amplitude_ms=amp,
+            variable_period_ms=350 if args.matched_causes else 175,
             bitrate_kbps=BITRATES,
             fps=30,
             min_video_reduction_percent=10,
@@ -330,8 +369,8 @@ def main():
                         **os.environ,
                         "N11_DELAY_ARM": arm,
                         "N11_BITRATE_SHAM": "1" if sham else "0",
-                        "N11_FIXED_MS": str(VARIABLE_DELAY_MS),
-                        "N11_AMP_MS": str(VARIABLE_AMPLITUDE_MS),
+                        "N11_FIXED_MS": str(delay),
+                        "N11_AMP_MS": str(amp),
                     },
                 )
             item.update(summarize(case, arm, sham=sham))
@@ -372,7 +411,23 @@ def main():
             b1.get(k) is not None and b2.get(k) is not None and abs(b1[k] - b2[k]) <= tolerance
             for k, tolerance in (("roundTripTimeMs", 8), ("jitterMs", 4))
         )
-        matched_pairs.append(dict(slots=[one["slot"], two["slot"]], matched=matched))
+        dose_verified = all(row.get("video_reduction_percent", 0) >= 10 for row in (one, two))
+        effects = {
+            row["arm"]: round(
+                row["phases"]["degraded"]["jitterMs"] - row["phases"]["relief"]["jitterMs"], 2
+            )
+            for row in (one, two)
+            if row.get("phases", {}).get("degraded", {}).get("jitterMs") is not None
+            and row["phases"]["relief"]["jitterMs"] is not None
+        }
+        matched_pairs.append(
+            dict(
+                slots=[one["slot"], two["slot"]],
+                matched=matched,
+                dose_verified=dose_verified,
+                browser_jitter_reduction_ms=effects if matched and dose_verified else None,
+            )
+        )
     save(root / "report.json", dict(results=results, pairs=matched_pairs))
     return int(any("error" in row for row in results))
 
