@@ -116,3 +116,17 @@ profile change and restoration, and reports relay delay separately. A change
 in FPS is not necessarily a change in bytes sent. This is a feasibility
 check, not a diagnosis comparison. The private evidence stays in
 `local/evidence/queue-variable-*`.
+
+The standalone bitrate check changes the real VP8 encoder target in the
+disposable fixture only, holding FPS at 30:
+
+```sh
+.venv/bin/python -m experiments.n11.experiment_scenarios.queue_vs_variable_delay_bitrate
+```
+
+It measures 1,500 → 750 → 1,500 kb/s, verifies the target and FPS in each
+phase, and measures the offered video bytes and relay delay over each
+window. The queue and the preset variable delay use the same settings
+as the FPS check. Delays and actual traffic are reported separately; a
+smaller target alone is not evidence that the queue drained. This fixture
+control does not change the production probe interface.
