@@ -93,12 +93,14 @@ HOST_CAPTURE = """
                 }
                 await first.evaluate(rate => globalThis.confirmBitrate(rate), rate);
                 await checkpoint(phase, 'start');
-                const raw = await first.evaluate(async rate => {
+                const interval = phase === 'degraded' && process.env.N11_SHORT_BASELINE === '1'
+                    ? 300 : undefined;
+                const raw = await first.evaluate(async ({rate,interval}) => {
                     const start = performance.now();
-                    const result = await globalThis.collectRawObservation(rate);
+                    const result = await globalThis.collectRawObservation(rate,interval);
                     return {...result, video_frame_timing:
                         window.n11VideoTiming.between(start, performance.now())};
-                }, rate);
+                }, {rate,interval});
                 await checkpoint(phase, 'end');
                 if (raw.failure) throw Error(phase + ': ' + raw.failure);
                 phaseData[phase] = {...raw, gate_backlog_ms:gate, pre_marker_frame_timing:pre};
@@ -310,7 +312,7 @@ def prepare(
     patch(
         page,
         "window.collectRawObservation=async()=>{",
-        "window.collectRawObservation=async(rate)=>{",
+        "window.collectRawObservation=async(rate,interval)=>{",
     )
     patch(page, " if(rawRunning)throw Error('raw collection is single use');rawRunning=true;\n", "")
     patch(
@@ -320,8 +322,8 @@ def prepare(
     )
     patch(page, "i<8", "i<3")
     patch(page, "if(i<7)", "if(i<2)")
-    if queue_controls or matched_causes:
-        patch(page, "setTimeout(r,1000)", "setTimeout(r,600)", count=2)
+    spacing = 600 if queue_controls or matched_causes else 1000
+    patch(page, "setTimeout(r,1000)", f"setTimeout(r,interval ?? {spacing})", count=2)
     patch(
         page,
         "  if(response.ok&&body.sampleSequence!==sequence)",
@@ -506,7 +508,14 @@ def main():
         action="store_true",
         help="stream the same deterministic animated test pattern in all arms",
     )
+    parser.add_argument(
+        "--short-baseline",
+        action="store_true",
+        help="halve pre-marker sampling intervals before the queue can outrun the fixture",
+    )
     args = parser.parse_args()
+    if args.short_baseline and not args.with_control:
+        parser.error("--short-baseline requires --with-control")
     if args.fixed_scene and not args.with_control:
         parser.error("--fixed-scene requires --with-control")
     if args.prime_queue and not args.with_control:
@@ -581,6 +590,7 @@ def main():
             with_control=args.with_control,
             prime_queue=args.prime_queue,
             video_source="zone-plate-640x480" if args.fixed_scene else "game",
+            baseline_sampler_spacing_ms=300 if args.short_baseline else None,
             prime_rate_kbps=1050 if args.prime_queue else None,
             prime_queue_target_ms=[150, 260] if args.prime_queue else None,
             warmup_ms=1500 if args.with_control else 0,
@@ -620,6 +630,7 @@ def main():
                     env={
                         **os.environ,
                         "N11_DELAY_ARM": arm,
+                        "N11_SHORT_BASELINE": "1" if args.short_baseline else "0",
                         "N11_PRIME_QUEUE": "1" if args.prime_queue else "0",
                         "N11_MATCHED_CONTROL": "1" if args.with_control else "0",
                         "N11_BITRATE_SHAM": "1" if sham else "0",

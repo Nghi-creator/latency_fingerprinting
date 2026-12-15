@@ -216,3 +216,8 @@ and bitrate verification remain. This is a controlled synthetic workload,
 not a substitute for validating a successful probe on gameplay. Check the
 actual byte-rate dose rather than assuming that repeated visuals guarantee
 identical encoded traffic.
+
+If the unchanged queue gets too large during baseline collection,
+`--short-baseline` applies 300 ms rather than 600 ms sampling intervals
+before the marker in all three arms. Relief and recovery still use the
+original intervals. The same matching and dose gates apply.
