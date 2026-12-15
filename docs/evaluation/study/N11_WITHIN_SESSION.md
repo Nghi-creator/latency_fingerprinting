@@ -38,7 +38,7 @@ records one actual session/context and executes conditions sequentially. Source,
 processor, policy, dependency and runner pins are checked. Acquisition, ownership,
 cleanup, processing or pin failures retain the failed prefix and stop the entire
 remaining suffix without retries/replacements. After 18 fitting acquisitions,
-`experiments/within_session_study.py fit` opens only the fitting cases. The resulting
+`experiments/runners/within_session_study.py fit` opens only the fitting cases. The resulting
 training inputs and calibration are frozen before query collection. Unavailable
 calibration leaves all 18 query acquisitions unstarted. Each query score is saved
 before condition truth is joined for descriptive counts. Report condition and

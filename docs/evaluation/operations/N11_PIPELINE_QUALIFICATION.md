@@ -5,7 +5,7 @@ Qualification therefore separates valid collection and computation from accuracy
 It does not admit engineering cases to a study or replace held-out evaluation.
 
 The producer's `pipelineQualification.mjs` composes the bounded single-process
-condition collector with `experiments/qualify_resource_pipeline.py`. Its fixed
+condition collector with `experiments/verification/qualify_resource_pipeline.py`. Its fixed
 schedule is twelve complete blocks, three conditions each: six fitting blocks
 followed by six query blocks. Fitting uses all six condition permutations once;
 query order reverses those block orders. Every case has a fresh excluded

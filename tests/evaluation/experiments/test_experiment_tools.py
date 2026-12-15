@@ -15,7 +15,8 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
 
 def load_script(name: str) -> ModuleType:
-    path = PROJECT_ROOT / "experiments" / f"{name}.py"
+    group = {"record_bundle_checksums": "verification", "bounded_cpu_pressure": "runners"}[name]
+    path = PROJECT_ROOT / "experiments" / group / f"{name}.py"
     spec = importlib.util.spec_from_file_location(f"experiment_{name}", path)
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)

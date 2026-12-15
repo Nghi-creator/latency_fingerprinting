@@ -15,7 +15,7 @@ with newer utilities.
 Run from the core checkout with its environment active:
 
 ```sh
-python experiments/verify_native_exports.py /path/to/condition-case \
+python experiments/verification/verify_native_exports.py /path/to/condition-case \
   --producer /path/to/Pixelated-Studio-Edition \
   --policy docs/analysis/N3_FEATURE_POLICY_SPEC.json
 ```
@@ -40,11 +40,11 @@ eligible features without fitting a classifier or asserting diagnosis acceptance
 Choose inputs explicitly; this tool does not decide what may be shared:
 
 ```sh
-python experiments/archive_evidence.py /backup/new-run.tar.gz \
+python experiments/verification/archive_evidence.py /backup/new-run.tar.gz \
   --include run=/path/to/private/run \
   --include plans=/path/to/private/plans \
   --prior /backup/previous-run.tar.gz --prior-sha256 EXPECTED_HEX_SHA256
-python experiments/archive_evidence.py /backup/new-run.tar.gz --verify
+python experiments/verification/archive_evidence.py /backup/new-run.tar.gz --verify
 ```
 
 Archive names must be relative paths without traversal. Symlinks, duplicate names,
@@ -70,7 +70,7 @@ with the case directory appended by the orchestrator:
 ```json
 [
   "/absolute/core/.venv/bin/python",
-  "/absolute/core/experiments/verify_native_exports.py",
+  "/absolute/core/experiments/verification/verify_native_exports.py",
   "--producer", "/absolute/producer",
   "--policy", "/absolute/core/docs/analysis/N3_FEATURE_POLICY_SPEC.json",
   "--write-derived"
@@ -146,7 +146,7 @@ also checks `resource-observation.json` against the original acquisition bytes,
 context and sampled windows; all new inspector/observer dependencies must appear
 in the frozen source manifest. Resource phase contexts use their own compatibility
 group. Ordinary condition replay remains unchanged. The standalone synthetic
-cross-repo check is `python experiments/check_resource_inspector.py --producer ROOT`;
+cross-repo check is `python experiments/verification/check_resource_inspector.py --producer ROOT`;
 it verifies a valid export and rejection of auxiliary/raw-byte tampering without
 native acquisition. The producer's `docs/research/n11/resource-observation.md` describes mode and
 artifact semantics.

@@ -7,14 +7,24 @@ import json
 from fractions import Fraction
 from pathlib import Path
 
-from plan_shared_window_precision import (
-    ELAPSED_ERROR,
-    TICKS,
-    _hulls,
-    _point_box,
-    _scenario,
-    planned_rate_bounds,
-)
+if __package__:
+    from .plan_shared_window_precision import (
+        ELAPSED_ERROR,
+        TICKS,
+        _hulls,
+        _point_box,
+        _scenario,
+        planned_rate_bounds,
+    )
+else:
+    from plan_shared_window_precision import (
+        ELAPSED_ERROR,
+        TICKS,
+        _hulls,
+        _point_box,
+        _scenario,
+        planned_rate_bounds,
+    )
 
 from latency_fingerprinting.evaluation.bounds.shared_window_separation import _interval
 from latency_fingerprinting.evaluation.projections.shared_window_projection import (
