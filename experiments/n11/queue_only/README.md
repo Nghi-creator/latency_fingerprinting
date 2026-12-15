@@ -1,0 +1,73 @@
+# N11 queue overflow engineering comparison
+
+Run from the latency_fingerprinting root on macOS with the installed Python
+environment, Node with TypeScript support, Playwright Chromium and Docker Desktop
+already running. The sibling Pixelated-Studio-Edition checkout must be clean at
+`cce55ba3883e406edfc452db094c79f759a6b1c0` with dependencies installed and the
+engine built. The cached native fixture image must resolve locally from
+`b95f6599b115`. No image pull or browser install is performed.
+
+```sh
+.venv/bin/python -m experiments.n11.queue_only
+```
+
+Each invocation allocates a private `local/evidence/queue-*` directory. Keep
+the entire directory, including failures. A new invocation starts a separate
+schedule. The first two slots supply clean and overflow N3 references. The
+next four query overflow, clean, overflow and clean. A failed reference stops
+the schedule. Failed queries remain unavailable and distinct from abstentions.
+No case is retried. Exit status zero means execution completed, even if all
+decisions were unknown. Read `report.json` and each query's `match.json`.
+
+## Media and measurement
+
+The staged producer runs the owned seeded Frozen Bubble fixture, native VP8
+worker, headless Chromium and paired 30→24→30 FPS controller. Both arms use
+a maximum keyframe distance of 12 frames to bound decode stalls following loss.
+This is a distinct engineering profile. The ordinary producer uses 120.
+The recorder remains off. The collector retains telemetry and source files,
+never media payloads.
+
+The disposable relay runs inside the same unprivileged fixture container.
+Signaling and the UDP forward are published only on loopback. The page
+does not send browser ICE candidates. It replaces the camera's container-local
+UDP host candidate with the loopback relay endpoint. The relay connects back
+only to that camera port on its own container address. No host queue, router,
+Wi-Fi, privileged container or background load is involved.
+
+Only the selected inbound video SSRC enters a FIFO. Audio, RTCP, ICE and
+other packets bypass the FIFO. Each queued datagram occupies a slot through
+service. The timer requests one millisecond per started 1,000 bytes, a nominal
+8 Mbit/s ceiling subject to scheduling. Clean capacity is 512 packets. In
+overflow, capacity falls to two for the first 350 ms requested at each phase
+checkpoint, then returns to 512. Full queues reject new arrivals. There is no
+random loss or eviction of queued packets.
+
+`queue.jsonl` brackets each collection with the selected ICE pair, change
+counter, video SSRC, received packets and relay counters. Require stable
+selection, media progress, conservation of offered packets, no counter resets,
+zero clean drops throughout, and positive overflow deltas in every phase.
+The brackets include checkpoint overhead. These are relay drops, not an
+estimate of all end-to-end loss or evidence of radio loss.
+
+The producer checks the native journal and restoration before exporting the
+three source-local bundles. The adapter validates recovery and derives the
+N2 pair and unchanged N3 response. Only the reference builder receives training
+labels. The existing v2 matcher receives the query response, fixed feature
+policy and two fingerprints. The runner compares truth after scoring.
+A top rank is descriptive only when the matcher abstains. One correlated
+session with one reference per arm cannot establish diagnostic accuracy.
+
+## Original condition modules
+
+The [scenario modules](../experiment_scenarios/) define the original
+`no_injected_fault`, `owned_identity_delay` (34,000 µs) and
+`owned_cpu_pressure` (two workers) controls separately from the queue relay.
+The original Pixelated checkout and commands remain unchanged. To inspect
+the modular version without acquiring anything, run
+`.venv/bin/python -m experiments.n11.stage_conditions`. In the printed private
+producer copy, the existing conditionObservation.mjs and resource condition
+commands consume those modules through their original closed protocol.
+Native ownership, pressure cleanup, pacing, capture and export remain with
+Pixelated. Use fresh plans for that copy because source hashes change.
+Use the original pinned sources to verify historical plans.

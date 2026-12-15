@@ -21,6 +21,9 @@ production behavior.
 [`record_bundle_checksums.py`](record_bundle_checksums.py) are shared capture
 utilities. They remain outside `p0/`; callers supply the run directory explicitly.
 
+The [N11 queue-only runner](n11/queue_only/README.md) compares controlled
+video queue overflow against clean controls in the owned local Pixelated fixture.
+
 N11 operator utilities are also tracked here:
 
 - [`n11/physical_challenges/`](n11/physical_challenges/README.md) groups the current
