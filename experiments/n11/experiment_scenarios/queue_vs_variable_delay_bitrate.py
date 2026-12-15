@@ -22,6 +22,8 @@ from experiments.n11.queue_only.stage import stage
 from experiments.n11.queue_only.telemetry import PHASES, save
 
 BITRATES = (1500, 750, 1500)
+SHAM_BITRATES = (1500, 1500, 1500)
+CONTROL_ORDER = (False, True, True, False, False, True)
 WORKER_CONTROL = """
         # The marker directory belongs to this disposable acceptance container.
         tested_bitrate = (1500000 if os.path.isfile("/acceptance/n11-prime-recovery.json")
@@ -37,8 +39,12 @@ HOST_CAPTURE = """
                 try {return Boolean(await window.queueStats());} catch {return false;}
             }, undefined, {timeout:2500});
             const phaseData = {};
-            for (const [phase, rate] of [['degraded',1500],['relief',750],['recovery',1500]]) {
-                if (phase !== 'degraded') {
+            const sham = process.env.N11_BITRATE_SHAM === '1';
+            for (const [phase, rate] of [
+                ['degraded',1500],['relief',sham ? 1500 : 750],['recovery',1500]]) {
+                const gate = phase === 'relief' && checkpoint.waitBacklog
+                    ? await checkpoint.waitBacklog() : null;
+                if (!sham && phase !== 'degraded') {
                     await publishCompletionMarker(directory, 'n11-prime-'+phase+'.json');
                 }
                 await first.evaluate(rate => globalThis.confirmBitrate(rate), rate);
@@ -47,7 +53,7 @@ HOST_CAPTURE = """
                     rate => globalThis.collectRawObservation(rate), rate);
                 await checkpoint(phase, 'end');
                 if (raw.failure) throw Error(phase + ': ' + raw.failure);
-                phaseData[phase] = raw;
+                phaseData[phase] = {...raw, gate_backlog_ms:gate};
             }
             rawObservation = {
                 failure:null,
@@ -85,7 +91,7 @@ try {
 """
 
 
-def prepare(root, bottleneck_kbps=None):
+def prepare(root, bottleneck_kbps=None, *, queue_controls=False):
     script = stage(root)
     research = script.parent
     relay = RELAY.read_text()
@@ -105,6 +111,12 @@ def prepare(root, bottleneck_kbps=None):
 """
             + relay[end:]
         )
+    if queue_controls:
+        # Keep the browser's control messages out of the video queue in both arms.
+        relay = relay.replace(
+            " if(mode==='queue')enqueue(x);",
+            " if(mode==='queue'){if(v)enqueue(x);else setTimeout(()=>deliver(x),50);}",
+        )
     relay = relay.replace(
         " sampleMs:performance.now()",
         " sampleMs:performance.now(),queuedServiceMs:Math.max(0,lastDue-performance.now())",
@@ -116,6 +128,37 @@ def prepare(root, bottleneck_kbps=None):
         "capacity:options.capacity,arm:process.env.N11_DELAY_ARM,"
         "delay:Number(process.env.N11_FIXED_MS),amp:Number(process.env.N11_AMP_MS)});",
     )
+    if queue_controls:
+        bridge = research / "bridge.mjs"
+        patch(
+            bridge,
+            "  return async (phase, edge) => {",
+            "  let currentVideo;\n  const check = async (phase, edge) => {",
+        )
+        patch(
+            bridge,
+            "    log({phase, edge, ...stats, ...row});",
+            "    currentVideo=stats.ssrc;\n    log({phase, edge, ...stats, ...row});",
+        )
+        patch(
+            bridge,
+            "  };\n}\n",
+            """  };
+  check.waitBacklog=async()=>{
+    const deadline=performance.now()+1600;
+    while(performance.now()<deadline){
+      const sample=await ask({video:currentVideo,capacity:options.capacity});
+      if(sample.drops!==0)throw Error('relay dropped packets');
+      if(sample.queuedServiceMs>=60 && sample.queuedServiceMs<=280)
+        return sample.queuedServiceMs;
+      await new Promise(r=>setTimeout(r,30));
+    }
+    throw Error('no qualifying pre-intervention backlog');
+  };
+  return check;
+}
+""",
+        )
     if bottleneck_kbps is not None:
         patch(
             research / "bridge.mjs",
@@ -158,6 +201,8 @@ def prepare(root, bottleneck_kbps=None):
     )
     patch(page, "i<8", "i<3")
     patch(page, "if(i<7)", "if(i<2)")
+    if queue_controls:
+        patch(page, "setTimeout(r,1000)", "setTimeout(r,600)", count=2)
     patch(
         page,
         "  if(response.ok&&body.sampleSequence!==sequence)",
@@ -170,13 +215,13 @@ def prepare(root, bottleneck_kbps=None):
     return target
 
 
-def summarize(case, arm):
+def summarize(case, arm, *, sham=False):
     capture = json.loads((case / "capture.json").read_text())
     if capture["status"] != "passed":
         raise ValueError("container or browser did not complete normally")
     phases = capture["raw_observation"]["bitrate_phases"]
     doses = phase_doses(case, arm)
-    for name, rate in zip(PHASES, BITRATES, strict=True):
+    for name, rate in zip(PHASES, SHAM_BITRATES if sham else BITRATES, strict=True):
         phase = phases[name]
         encoders = [row["encoder"] for row in phase["engine_snapshots"]]
         if (
@@ -185,6 +230,7 @@ def summarize(case, arm):
             or any(e["targetBitrateKbps"] != rate or e["targetFps"] != 30 for e in encoders)
         ):
             raise ValueError("bitrate/FPS settings or restoration not verified")
+        doses[name]["pre_intervention_backlog_ms"] = phase.get("gate_backlog_ms")
         doses[name]["confirmed_bitrate_kbps"] = rate
         doses[name]["confirmed_fps"] = 30
         for field in ("roundTripTimeMs", "jitterMs"):
@@ -211,7 +257,14 @@ def summarize(case, arm):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bottleneck-kbps", type=int, help="constant forward FIFO capacity")
+    parser.add_argument(
+        "--queue-controls",
+        action="store_true",
+        help="compare alternating pulse and unchanged bitrate on the same FIFO",
+    )
     args = parser.parse_args()
+    if args.queue_controls and args.bottleneck_kbps is None:
+        parser.error("--queue-controls requires --bottleneck-kbps")
     capacity = args.bottleneck_kbps
     if capacity is not None and not 900 <= capacity <= 1800:
         parser.error("--bottleneck-kbps must be within 900–1800")
@@ -233,12 +286,23 @@ def main():
     image = subprocess.check_output(  # noqa: S603
         [DOCKER, "image", "inspect", "b95f6599b115", "--format", "{{.Id}}"], text=True
     ).strip()
-    script = prepare(root / "producer", capacity)
+    script = prepare(root / "producer", capacity, queue_controls=args.queue_controls)
     shutil.copyfile(script.parent / "relay.cjs", root / "relay.cjs")
+    schedule = (
+        tuple(("queue", sham) for sham in CONTROL_ORDER)
+        if args.queue_controls
+        else tuple((arm, False) for arm in ARMS)
+    )
     save(
         root / "plan.json",
         dict(
-            arms=ARMS,
+            arms=schedule,
+            sham_bitrate_kbps=SHAM_BITRATES if args.queue_controls else None,
+            control_video_queue_only=args.queue_controls,
+            control_sampler_spacing_ms=600 if args.queue_controls else None,
+            control_min_start_backlog_ms=60,
+            control_max_gate_backlog_ms=280,
+            control_max_start_difference_ms=150,
             bottleneck_kbps=capacity,
             bitrate_kbps=BITRATES,
             fps=30,
@@ -249,10 +313,11 @@ def main():
         ),
     )
     results = []
-    for i, arm in enumerate(ARMS):
-        case = root / f"{i}-{arm}"
+    for i, (arm, sham) in enumerate(schedule):
+        role = "sham" if sham else "pulse"
+        case = root / f"{i}-{arm}-{role}"
         case.mkdir()
-        item = dict(slot=i, arm=arm)
+        item = dict(slot=i, arm=arm, role=role)
         try:
             with (case / "log").open("x") as log:
                 subprocess.run(  # noqa: S603
@@ -264,11 +329,12 @@ def main():
                     env={
                         **os.environ,
                         "N11_DELAY_ARM": arm,
+                        "N11_BITRATE_SHAM": "1" if sham else "0",
                         "N11_FIXED_MS": str(VARIABLE_DELAY_MS),
                         "N11_AMP_MS": str(VARIABLE_AMPLITUDE_MS),
                     },
                 )
-            item.update(summarize(case, arm))
+            item.update(summarize(case, arm, sham=sham))
         except Exception as exc:
             item["error"] = str(exc) or type(exc).__name__
         results.append(item)
@@ -276,6 +342,30 @@ def main():
         print(item, flush=True)
     matched_pairs = []
     for one, two in zip(results[::2], results[1::2], strict=True):
+        if args.queue_controls:
+            pulse, sham_row = sorted((one, two), key=lambda row: row["role"])
+            p = pulse.get("phases", {}).get("relief", {})
+            q = sham_row.get("phases", {}).get("relief", {})
+            comparable = bool(p and q)
+            if comparable:
+                comparable = (
+                    min(p["pre_intervention_backlog_ms"], q["pre_intervention_backlog_ms"]) >= 60
+                    and abs(p["pre_intervention_backlog_ms"] - q["pre_intervention_backlog_ms"])
+                    <= 150
+                )
+            effect = None
+            if comparable:
+                effect = (p["pre_intervention_backlog_ms"] - p["backlog_end_ms"]) - (
+                    q["pre_intervention_backlog_ms"] - q["backlog_end_ms"]
+                )
+            matched_pairs.append(
+                dict(
+                    slots=[pulse["slot"], sham_row["slot"]],
+                    matched=comparable,
+                    extra_backlog_drained_ms=effect,
+                )
+            )
+            continue
         b1 = one.get("phases", {}).get("degraded", {})
         b2 = two.get("phases", {}).get("degraded", {})
         matched = all(

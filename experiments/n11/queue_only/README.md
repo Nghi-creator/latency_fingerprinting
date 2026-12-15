@@ -145,3 +145,19 @@ A run that exceeds the 950 ms queued-service bound fails rather than counting
 drops as queue relief. A calibration capacity is not a diagnostic result:
 verify actual traffic, a real backlog, and whether it drains. Use the RTT and
 jitter gates before claiming a matched diagnostic comparison.
+
+To compare the bitrate pulse with the same traffic-driven queue left alone:
+
+```sh
+.venv/bin/python -m experiments.n11.experiment_scenarios.queue_vs_variable_delay_bitrate \
+  --bottleneck-kbps 1450 --queue-controls
+```
+
+The six runs alternate 1,500 → 750 → 1,500 kb/s pulses with unchanged
+1,500 kb/s controls. Both keep 30 FPS, use the same shortened measurement
+windows, and queue video only. WebRTC control traffic bypasses that queue in
+both arms. Before applying the pulse or leaving bitrate unchanged, require
+a measured backlog between 60 and 280 ms. Score change from that pre-action
+reading to the end of the middle window; compare pairs only when their
+starting backlogs are within 150 ms. Retain failed runs. This checks natural
+drain against the probe, not diagnosis across different network causes.
