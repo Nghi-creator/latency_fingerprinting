@@ -143,7 +143,13 @@ try {
 
 
 def prepare(
-    root, bottleneck_kbps=None, *, queue_controls=False, matched_causes=False, prime_queue=False
+    root,
+    bottleneck_kbps=None,
+    *,
+    queue_controls=False,
+    matched_causes=False,
+    prime_queue=False,
+    fixed_scene=False,
 ):
     script = stage(root)
     research = script.parent
@@ -292,6 +298,13 @@ def prepare(
     )
     worker = root / "engine/runtime/research/live_probe_control/peers/peer_worker.py"
     patch(worker, "    def poll(self):\n", "    def poll(self):\n" + WORKER_CONTROL)
+    if fixed_scene:
+        patch(
+            worker,
+            '"ximagesrc name=video_capture display-name=:99 use-damage=false show-pointer=false"',
+            '"videotestsrc name=video_capture is-live=true pattern=zone-plate '
+            'kx2=20 ky2=20 kt=1 ! video/x-raw,width=640,height=480"',
+        )
     page = research / "browser/rawObservationPage.mjs"
     patch(page, "let rawRunning=false;", BROWSER_CONFIRM.strip())
     patch(
@@ -488,7 +501,14 @@ def main():
         action="store_true",
         help="build a controlled starting backlog before baseline sampling",
     )
+    parser.add_argument(
+        "--fixed-scene",
+        action="store_true",
+        help="stream the same deterministic animated test pattern in all arms",
+    )
     args = parser.parse_args()
+    if args.fixed_scene and not args.with_control:
+        parser.error("--fixed-scene requires --with-control")
     if args.prime_queue and not args.with_control:
         parser.error("--prime-queue requires --with-control")
     if args.with_control and not args.matched_causes:
@@ -528,6 +548,7 @@ def main():
         queue_controls=args.queue_controls,
         matched_causes=args.matched_causes,
         prime_queue=args.prime_queue,
+        fixed_scene=args.fixed_scene,
     )
     delay = args.variable_mean_ms if args.matched_causes else VARIABLE_DELAY_MS
     amp = args.variable_amplitude_ms if args.matched_causes else VARIABLE_AMPLITUDE_MS
@@ -559,6 +580,7 @@ def main():
             arms=schedule,
             with_control=args.with_control,
             prime_queue=args.prime_queue,
+            video_source="zone-plate-640x480" if args.fixed_scene else "game",
             prime_rate_kbps=1050 if args.prime_queue else None,
             prime_queue_target_ms=[150, 260] if args.prime_queue else None,
             warmup_ms=1500 if args.with_control else 0,

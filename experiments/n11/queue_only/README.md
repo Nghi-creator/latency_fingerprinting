@@ -208,3 +208,11 @@ three-arm comparison, use the final 650 ms before the pulse or sham marker
 as the pre-intervention frame window. This avoids treating an earlier
 baseline window as if it ended at the marker, since the queue can grow or
 drain during the wait. A missing pre-marker signal disqualifies the set.
+
+Add `--fixed-scene` to the three-arm run to swap live gameplay for the same
+640×480 animated [GStreamer zone-plate test pattern](https://gstreamer.freedesktop.org/documentation/videotestsrc/).
+Only the staged video source changes: the real encoder, WebRTC, relay, FPS,
+and bitrate verification remain. This is a controlled synthetic workload,
+not a substitute for validating a successful probe on gameplay. Check the
+actual byte-rate dose rather than assuming that repeated visuals guarantee
+identical encoded traffic.
