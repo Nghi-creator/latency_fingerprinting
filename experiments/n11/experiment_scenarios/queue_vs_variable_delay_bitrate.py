@@ -43,16 +43,7 @@ HOST_CAPTURE = """
             if (process.env.N11_MATCHED_CONTROL === '1')
                 await new Promise(resolve => setTimeout(resolve, 1500));
             if (process.env.N11_PRIME_QUEUE === '1') await checkpoint.prime();
-            for (const [phase, rate] of [
-                ['degraded',1500],['relief',sham ? 1500 : 750],['recovery',1500]]) {
-                const gate = phase === 'relief' && checkpoint.waitBacklog
-                    ? await checkpoint.waitBacklog() : null;
-                if (!sham && phase !== 'degraded') {
-                    await publishCompletionMarker(directory, 'n11-prime-'+phase+'.json');
-                }
-                await first.evaluate(rate => globalThis.confirmBitrate(rate), rate);
-                await checkpoint(phase, 'start');
-                const raw = await first.evaluate(async rate => {
+            await first.evaluate(() => {
                     const video = document.querySelector('video');
                     const timing = [];
                     let handle;
@@ -60,7 +51,7 @@ HOST_CAPTURE = """
                     function sample(now, meta) {
                         const wire = meta.receiveTime - meta.captureTime;
                         const display = meta.expectedDisplayTime - meta.captureTime;
-                        if (timing.length < 300) timing.push({
+                        timing.push({
                             atMs: now,
                             rtpTimestamp: Number.isFinite(meta.rtpTimestamp)
                                 ? meta.rtpTimestamp : null,
@@ -74,20 +65,46 @@ HOST_CAPTURE = """
                             captureToReceiveMs: valid(wire) ? wire : null,
                             captureToDisplayMs: valid(display) ? display : null,
                         });
+                        if (timing.length > 450) timing.shift();
                         handle = video.requestVideoFrameCallback(sample);
                     }
                     if (video?.requestVideoFrameCallback)
                         handle = video.requestVideoFrameCallback(sample);
-                    try {
-                        const result = await globalThis.collectRawObservation(rate);
-                        return {...result, video_frame_timing:timing};
-                    } finally {
-                        if (handle !== undefined) video.cancelVideoFrameCallback(handle);
-                    }
+                    window.n11VideoTiming = {
+                        between: (start, end) => timing.filter(
+                            row => row.atMs >= start && row.atMs <= end),
+                        stop: () => {
+                            if (handle !== undefined) video.cancelVideoFrameCallback(handle);
+                            delete window.n11VideoTiming;
+                        },
+                    };
+            });
+            try {
+              for (const [phase, rate] of [
+                ['degraded',1500],['relief',sham ? 1500 : 750],['recovery',1500]]) {
+                const gate = phase === 'relief' && checkpoint.waitBacklog
+                    ? await checkpoint.waitBacklog() : null;
+                const pre = phase === 'relief' ? await first.evaluate(() => {
+                    const now = performance.now();
+                    return window.n11VideoTiming.between(now-650, now);
+                }) : null;
+                if (!sham && phase !== 'degraded') {
+                    await publishCompletionMarker(directory, 'n11-prime-'+phase+'.json');
+                }
+                await first.evaluate(rate => globalThis.confirmBitrate(rate), rate);
+                await checkpoint(phase, 'start');
+                const raw = await first.evaluate(async rate => {
+                    const start = performance.now();
+                    const result = await globalThis.collectRawObservation(rate);
+                    return {...result, video_frame_timing:
+                        window.n11VideoTiming.between(start, performance.now())};
                 }, rate);
                 await checkpoint(phase, 'end');
                 if (raw.failure) throw Error(phase + ': ' + raw.failure);
-                phaseData[phase] = {...raw, gate_backlog_ms:gate};
+                phaseData[phase] = {...raw, gate_backlog_ms:gate, pre_marker_frame_timing:pre};
+              }
+            } finally {
+              await first.evaluate(() => window.n11VideoTiming?.stop()).catch(() => {});
             }
             rawObservation = {
                 failure:null,
@@ -342,10 +359,16 @@ def summarize(case, arm, *, sham=False):
         raise ValueError("container or browser did not complete normally")
     phases = capture["raw_observation"]["bitrate_phases"]
     doses = phase_doses(case, arm)
-    arrivals = relative_frame_timing(phases, "receiveTimeMs")
+    frame_phases = {
+        **phases,
+        "pre_marker": {"video_frame_timing": phases["relief"].get("pre_marker_frame_timing") or []},
+    }
+    arrivals = relative_frame_timing(frame_phases, "receiveTimeMs")
     displays = relative_frame_timing(phases, "displayTimeMs")
     for name, rate in zip(PHASES, SHAM_BITRATES if sham else BITRATES, strict=True):
         doses[name]["relative_video_arrival_ms"] = arrivals.get(name)
+        if name == "relief":
+            doses[name]["pre_marker_relative_video_arrival_ms"] = arrivals.get("pre_marker")
         doses[name]["relative_video_display_ms"] = displays.get(name)
         phase = phases[name]
         encoders = [row["encoder"] for row in phase["engine_snapshots"]]
@@ -407,8 +430,12 @@ def compare_control_set(rows):
         )
 
     def arrival_change(row):
-        start = phases(row, "degraded").get("relative_video_arrival_ms")
-        end = phases(row, "relief").get("relative_video_arrival_ms")
+        relief = phases(row, "relief")
+        start = relief.get(
+            "pre_marker_relative_video_arrival_ms",
+            phases(row, "degraded").get("relative_video_arrival_ms"),
+        )
+        end = relief.get("relative_video_arrival_ms")
         return round(start - end, 2) if start is not None and end is not None else None
 
     queue_before = phases(q, "relief").get("pre_intervention_backlog_ms")

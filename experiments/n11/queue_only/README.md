@@ -202,3 +202,9 @@ before logging the baseline and never changes it during the observed
 phases. The preset-delay arm starts shaping before its baseline as well.
 The original bitrate dose, RTT/jitter, and pre-intervention backlog gates
 still apply. This is fixture setup, not part of the probe.
+
+Frame timing is sampled continuously through the backlog gate. For the
+three-arm comparison, use the final 650 ms before the pulse or sham marker
+as the pre-intervention frame window. This avoids treating an earlier
+baseline window as if it ended at the marker, since the queue can grow or
+drain during the wait. A missing pre-marker signal disqualifies the set.

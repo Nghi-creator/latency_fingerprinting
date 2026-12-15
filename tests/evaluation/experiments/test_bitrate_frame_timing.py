@@ -63,3 +63,13 @@ def test_control_set_requires_dose_matching_and_three_available_signals():
     assert not compare_control_set([q, {**v, "video_reduction_percent": 9}, sham])["eligible"]
     assert not compare_control_set([q, v, trial(2, "queue", "sham", rtt=70)])["eligible"]
     assert not compare_control_set([q, v, trial(2, "queue", "sham", end=None)])["eligible"]
+
+
+def test_control_set_uses_immediate_pre_marker_video_timing():
+    q = trial(0, "queue", "pulse")
+    v = trial(1, "variable", "pulse", end=147)
+    sham = trial(2, "queue", "sham", dose=0, end=155)
+    q["phases"]["relief"]["pre_marker_relative_video_arrival_ms"] = 300
+    assert compare_control_set([q, v, sham])["frame_arrival_reduction_ms"]["queue_pulse"] == 250
+    q["phases"]["relief"]["pre_marker_relative_video_arrival_ms"] = None
+    assert not compare_control_set([q, v, sham])["eligible"]
