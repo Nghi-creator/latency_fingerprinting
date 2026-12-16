@@ -1,4 +1,7 @@
-from experiments.n11.experiment_scenarios.audit_bitrate_endpoint_timing import match_windows
+from experiments.n11.experiment_scenarios.audit_bitrate_endpoint_timing import (
+    match_windows,
+    replay_phase_comparison,
+)
 
 
 def test_frame_matching_cancels_clock_offset_and_separates_display_wait():
@@ -24,3 +27,15 @@ def test_frame_matching_cancels_clock_offset_and_separates_display_wait():
     result = match_windows(sender, before, relief[:7] + [relief[0]])
     assert result["relief"]["matched"] == 7
     assert result["sender_to_receive_reduction_ms"] is None
+
+
+def test_replay_phase_comparison_matches_equivalent_frames_in_different_cycles():
+    stamps = [i * 3000 for i in range(68)]
+    sender = {t: 1_000_000_000 + i * 33_333_333 for i, t in enumerate(stamps)}
+    before = [{"rtpTimestamp": t, "receiveTimeMs": sender[t] / 1e6 + 140} for t in stamps[:8]]
+    after = [
+        {"rtpTimestamp": t, "receiveTimeMs": sender[t] / 1e6 + 80} for t in reversed(stamps[-8:])
+    ]
+    result = replay_phase_comparison(sender, before, after)
+    assert result == {"matched_clip_frames": 8, "median_reduction_ms": 60, "p90_reduction_ms": 60}
+    assert replay_phase_comparison(sender, before, after[:7])["median_reduction_ms"] is None

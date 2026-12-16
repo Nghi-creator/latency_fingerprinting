@@ -67,6 +67,42 @@ def match_windows(sender, before, relief):
     }
 
 
+def replay_phase_comparison(sender, before, after):
+    """Compare equivalent frames in the pinned 60-frame, 30 FPS RTP replay."""
+    if not sender:
+        return None
+    origin = min(sender.values())
+
+    def by_frame(rows):
+        bins = {}
+        seen = set()
+        for row in rows:
+            stamp = row.get("rtpTimestamp")
+            receive = row.get("receiveTimeMs")
+            if type(stamp) is not int or stamp not in sender or not number(receive):
+                continue
+            if stamp not in seen:
+                seen.add(stamp)
+                frame = round(stamp / 3000) % 60
+                bins.setdefault(frame, []).append(receive - (sender[stamp] - origin) / 1e6)
+        return {frame: median(values) for frame, values in bins.items()}
+
+    pre, post = by_frame(before), by_frame(after)
+    frames = pre.keys() & post.keys()
+    deltas = sorted(pre[frame] - post[frame] for frame in frames)
+    if len(deltas) < MIN_MATCHES:
+        return {
+            "matched_clip_frames": len(deltas),
+            "median_reduction_ms": None,
+            "p90_reduction_ms": None,
+        }
+    return {
+        "matched_clip_frames": len(deltas),
+        "median_reduction_ms": round(median(deltas), 2),
+        "p90_reduction_ms": round(deltas[math.ceil(0.9 * len(deltas)) - 1], 2),
+    }
+
+
 def load_sender(path):
     out = {}
     for line in path.read_text().splitlines():
@@ -86,14 +122,16 @@ def audit(root):
             continue
         phases = json.loads(capture.read_text())["raw_observation"]["bitrate_phases"]
         relief = phases["relief"]
+        before = relief.get("pre_marker_frame_timing") or []
+        during = relief.get("video_frame_timing") or []
+        after = phases["recovery"].get("video_frame_timing") or []
+        sender = load_sender(trace)
         results.append(
             {
                 "case": case.name,
-                "timing": match_windows(
-                    load_sender(trace),
-                    relief.get("pre_marker_frame_timing") or [],
-                    relief.get("video_frame_timing") or [],
-                ),
+                "timing": match_windows(sender, before, during),
+                "phase_aligned_before_to_cut": replay_phase_comparison(sender, before, during),
+                "phase_aligned_cut_to_restore": replay_phase_comparison(sender, during, after),
             }
         )
     return {"diagnostic_labels_used": False, "results": results}
