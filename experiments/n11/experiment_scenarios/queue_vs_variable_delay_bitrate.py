@@ -152,15 +152,20 @@ HOST_CAPTURE = """
 BROWSER_CONFIRM = """
 window.confirmBitrate=async(rate)=>{
  const deadline=Date.now()+1400;
+ const observed=[];
  while(Date.now()<deadline){
   const res=await fetch('/n11-raw-observation',{
    signal:AbortSignal.timeout(750),headers:{Authorization:'Bearer '+${'RAW_TOKEN'}}});
   const body=await res.json();
   if(res.ok && body.encoder?.targetBitrateKbps===rate && body.encoder?.targetFps===30)
    return;
+  const sample=[res.status,body.encoder?.targetBitrateKbps??null,body.encoder?.targetFps??null];
+  if(observed.length<8 && !observed.some(row=>JSON.stringify(row)===JSON.stringify(sample)))
+   observed.push(sample);
   await new Promise(r=>setTimeout(r,50));
  }
- throw Error('encoder did not confirm the bitrate at unchanged FPS');
+ throw Error('encoder did not confirm the bitrate at unchanged FPS; expected '+rate+
+  ' kb/s observed [status, bitrate, FPS] '+JSON.stringify(observed));
 };
 """
 CAPTURE = """
