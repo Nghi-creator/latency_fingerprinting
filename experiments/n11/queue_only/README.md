@@ -105,7 +105,7 @@ busy, with a forward-path delay floor. Both are contained on loopback.
 .venv/bin/python -m experiments.n11.experiment_scenarios.queue_vs_variable_delay
 
 # FPS feasibility: paired 30 -> 24 -> 30 captures, two runs per arm.
-.venv/bin/python -m experiments.n11.experiment_scenarios.queue_vs_variable_delay_fps
+.venv/bin/python -m experiments.n11.archived_probes.queue_vs_variable_delay_fps
 ```
 
 Keep the calibrated arm settings and scoring references fixed before judging
@@ -121,7 +121,7 @@ The standalone bitrate check changes the real VP8 encoder target in the
 disposable fixture only, holding FPS at 30:
 
 ```sh
-.venv/bin/python -m experiments.n11.experiment_scenarios.queue_vs_variable_delay_bitrate
+.venv/bin/python -m experiments.n11.archived_probes.queue_vs_variable_delay_bitrate
 ```
 
 It measures 1,500 → 750 → 1,500 kb/s, verifies the target and FPS in each
@@ -134,7 +134,7 @@ control does not change the production probe interface.
 To replace the periodically closed link with a continuously served FIFO:
 
 ```sh
-.venv/bin/python -m experiments.n11.experiment_scenarios.queue_vs_variable_delay_bitrate \
+.venv/bin/python -m experiments.n11.archived_probes.queue_vs_variable_delay_bitrate \
   --bottleneck-kbps 1450
 ```
 
@@ -149,7 +149,7 @@ jitter gates before claiming a matched diagnostic comparison.
 To compare the bitrate pulse with the same traffic-driven queue left alone:
 
 ```sh
-.venv/bin/python -m experiments.n11.experiment_scenarios.queue_vs_variable_delay_bitrate \
+.venv/bin/python -m experiments.n11.archived_probes.queue_vs_variable_delay_bitrate \
   --bottleneck-kbps 1450 --queue-controls
 ```
 
@@ -165,7 +165,7 @@ drain against the probe, not diagnosis across different network causes.
 To compare the bitrate pulse across delay causes on the same control path:
 
 ```sh
-.venv/bin/python -m experiments.n11.experiment_scenarios.queue_vs_variable_delay_bitrate \
+.venv/bin/python -m experiments.n11.archived_probes.queue_vs_variable_delay_bitrate \
   --bottleneck-kbps 1450 --matched-causes
 ```
 
@@ -234,7 +234,7 @@ A cut that does not reduce offered bytes by 10% does not qualify as a probe.
 Use the live gameplay source, not `--fixed-scene`, for held-out runs:
 
 ```sh
-.venv/bin/python -B -m experiments.n11.experiment_scenarios.queue_vs_variable_delay_bitrate \
+.venv/bin/python -B -m experiments.n11.archived_probes.queue_vs_variable_delay_bitrate \
   --bottleneck-kbps 1450 --matched-causes --variable-mean-ms 195 \
   --variable-amplitude-ms 50 --with-control --prime-queue --short-baseline --pairs 4
 ```
@@ -243,9 +243,9 @@ Freeze a separate gameplay calibration report before starting held-out runs.
 The offline evaluator reads private `local/evidence/` capture directories:
 
 ```sh
-.venv/bin/python -B -m experiments.n11.experiment_scenarios.evaluate_bitrate_probe \
+.venv/bin/python -B -m experiments.n11.archived_probes.evaluate_bitrate_probe \
   calibrate --model "$private_dir/frozen.json" "$calibration_capture"
-.venv/bin/python -B -m experiments.n11.experiment_scenarios.evaluate_bitrate_probe \
+.venv/bin/python -B -m experiments.n11.archived_probes.evaluate_bitrate_probe \
   score --model "$private_dir/frozen.json" --out "$private_dir/score.json" "$heldout_capture"
 ```
 
@@ -295,7 +295,7 @@ preserves the runner's frozen eligibility and reports signed contrasts
 and descriptive medians, not diagnosis accuracy or statistical proof.
 
 ```sh
-python -m experiments.n11.experiment_scenarios.audit_bitrate_controls \
+python -m experiments.n11.archived_probes.audit_bitrate_controls \
   local/evidence/<capture>/report.json
 ```
 
@@ -309,7 +309,9 @@ the one-line result omits. Keep it local; it is not part of the scored report.
 Check whether the camera reached readiness before recalibrating the queue or
 repeating a full set. A startup failure is not a probe result.
 
-## Bitrate trials with a replayed gameplay clip
+## Archived bitrate trials with a replayed gameplay clip
+
+For historical reproduction only; not part of passive diagnosis.
 
 The bitrate scenario accepts an explicit Docker CLI, Chromium executable, and
 immutable local native image ID. Set `N11_PRODUCER_ROOT` to a clean, built copy
@@ -336,7 +338,7 @@ clip=local/evidence/frozen-bubble-60.i420
 
 Pass `--replay-clip "$clip" --image-id "$image" --docker /path/to/docker
 --chromium /path/to/chromium` to
-`python -m experiments.n11.experiment_scenarios.queue_vs_variable_delay_bitrate`
+`python -m experiments.n11.archived_probes.queue_vs_variable_delay_bitrate`
 with the matched-control and marker-dose options. All arms replay the same
 clip at 30 FPS. The relay gates marker requests on frame 30 of the cycle by default.
 Use `--replay-marker-frame` only when a separate unchanged-bitrate calibration
@@ -351,7 +353,7 @@ FIFO and sinusoidal travel times from the frame trace. Browser RTT, jitter,
 packet delivery, and receiver frame timing require a live trial.
 
 ```sh
-trace=experiments/n11/queue_only/replay_encoder_trace.py
+trace=experiments/n11/archived_probes/replay_encoder_trace.py
 docker run -i --rm --pull never --network none --read-only --cap-drop ALL \
   --security-opt no-new-privileges --tmpfs /tmp --env XDG_CACHE_HOME=/tmp \
   --entrypoint python3 "$image" -c "$(cat "$trace")" \
@@ -362,7 +364,7 @@ On a host with Python GStreamer bindings and the VP8 plugin, the same experiment
 entrypoint can save the offline receipt under private evidence.
 
 ```sh
-python -m experiments.n11.experiment_scenarios.queue_vs_variable_delay_bitrate trace \
+python -m experiments.n11.archived_probes.queue_vs_variable_delay_bitrate trace \
   --clip "$clip" --offset 0 --capacity-kbps 1450 --gst-python /usr/bin/python3
 ```
 
@@ -376,7 +378,7 @@ for slow container creation.
 On an owned local replay, add `--trace-sender-frames` to capture bounded RTP
 marker timestamps at the sender queue output. Pair the same RTP frames with
 the browser's receive and display times using
-`python -m experiments.n11.experiment_scenarios.audit_bitrate_endpoint_timing CAPTURE --out PRIVATE_JSON`.
+`python -m experiments.n11.archived_probes.audit_bitrate_endpoint_timing CAPTURE --out PRIVATE_JSON`.
 This estimates a *change* in sender-to-browser arrival time, not an absolute
 one-way delay. The separate receive-to-display change can also occur without a
 bitrate cut, so compare it with an unchanged-bitrate control. Missing frame

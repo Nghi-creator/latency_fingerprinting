@@ -1,4 +1,4 @@
-from experiments.n11.experiment_scenarios.audit_bitrate_endpoint_timing import (
+from experiments.n11.archived_probes.audit_bitrate_endpoint_timing import (
     match_windows,
     replay_phase_comparison,
 )

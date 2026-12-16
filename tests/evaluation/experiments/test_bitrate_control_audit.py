@@ -1,6 +1,6 @@
 import pytest
 
-from experiments.n11.experiment_scenarios.audit_bitrate_controls import audit
+from experiments.n11.archived_probes.audit_bitrate_controls import audit
 
 
 def trial_report(*, eligible=True, queue=15.34, sham=3.94, variable=-46.68, sham_dose=69.29):

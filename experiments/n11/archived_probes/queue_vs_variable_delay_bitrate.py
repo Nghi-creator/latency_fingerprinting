@@ -13,14 +13,14 @@ import uuid
 from pathlib import Path
 from statistics import median
 
-from experiments.n11.experiment_scenarios.queue_vs_variable_delay import RELAY
-from experiments.n11.experiment_scenarios.queue_vs_variable_delay_fps import (
+from experiments.n11.archived_probes.queue_vs_variable_delay_fps import (
     ARMS,
     DOCKER,
     VARIABLE_AMPLITUDE_MS,
     VARIABLE_DELAY_MS,
     phase_doses,
 )
+from experiments.n11.experiment_scenarios.queue_vs_variable_delay import RELAY
 from experiments.n11.producer_copy import PRODUCER, patch
 from experiments.n11.queue_only.stage import stage
 from experiments.n11.queue_only.telemetry import PHASES, save
@@ -835,7 +835,7 @@ def trace_main(argv):
             clip_sha256=hashlib.sha256(clip.read_bytes()).hexdigest(),
         ),
     )
-    runner = Path(__file__).parents[1] / "queue_only/replay_encoder_trace.py"
+    runner = Path(__file__).with_name("replay_encoder_trace.py")
     with clip.open("rb") as source, (root / "log").open("x") as log:
         result = subprocess.run(  # noqa: S603
             [

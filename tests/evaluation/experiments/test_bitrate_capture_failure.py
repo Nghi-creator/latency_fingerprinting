@@ -5,7 +5,7 @@ import subprocess
 
 import pytest
 
-from experiments.n11.experiment_scenarios.queue_vs_variable_delay_bitrate import CAPTURE
+from experiments.n11.archived_probes.queue_vs_variable_delay_bitrate import CAPTURE
 
 NODE = shutil.which("node")
 

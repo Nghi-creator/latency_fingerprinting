@@ -2,14 +2,14 @@ from contextlib import nullcontext
 from io import StringIO
 from types import SimpleNamespace
 
-from experiments.n11.experiment_scenarios.evaluate_bitrate_probe import (
+from experiments.n11.archived_probes.evaluate_bitrate_probe import (
     fit,
     passive_prediction,
     pre_probe_features,
     probe_fallback_prediction,
     probe_prediction,
 )
-from experiments.n11.experiment_scenarios.queue_vs_variable_delay_bitrate import WORKER_CONTROL
+from experiments.n11.archived_probes.queue_vs_variable_delay_bitrate import WORKER_CONTROL
 
 
 class Encoder:
@@ -113,7 +113,7 @@ def test_held_out_replay_requires_identical_calibration_clip(tmp_path, monkeypat
 
     import pytest
 
-    from experiments.n11.experiment_scenarios.evaluate_bitrate_probe import evaluate
+    from experiments.n11.archived_probes.evaluate_bitrate_probe import evaluate
 
     monkeypatch.chdir(tmp_path)
     root = tmp_path / "local/evidence/replay"

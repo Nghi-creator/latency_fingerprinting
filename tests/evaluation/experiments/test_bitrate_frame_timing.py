@@ -1,4 +1,4 @@
-from experiments.n11.experiment_scenarios.queue_vs_variable_delay_bitrate import (
+from experiments.n11.archived_probes.queue_vs_variable_delay_bitrate import (
     compare_control_set,
     relative_frame_timing,
 )

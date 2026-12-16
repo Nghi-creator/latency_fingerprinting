@@ -2,98 +2,32 @@
 
 import argparse
 import json
-import math
 import re
 from pathlib import Path
-from statistics import median
 
 from experiments.n11.queue_only.telemetry import save
+from latency_fingerprinting.passive_queue import (
+    CAUSES,
+    FEATURE_FLOORS,
+    MIN_MARGIN,
+    baseline_features,
+    fit,
+    number,
+    passive_prediction,
+)
 
-CAUSES = ("queue", "variable")
 MIN_DOSE = 10
 QUEUE_RESPONSE_MS = 75
 VARIABLE_RESPONSE_MS = 20
-MIN_MARGIN = 0.35
-FEATURE_FLOORS = {
-    "roundTripTimeMs": 4,
-    "jitterMs": 2,
-    "jitterBufferDelayMeanMs": 12,
-    "availableIncomingBitrateKbps": 100,
-    "decodeTimeMeanMs": 0.25,
-    "fps": 3,
-    "arrival_spread": 10,
-}
-
-
-def number(value):
-    return type(value) in (int, float) and math.isfinite(value)
 
 
 def pre_probe_features(raw):
-    """Use only baseline browser measurements, with no relay measurement or labels."""
+    """Preserve the archived experiment's pre-marker feature definition."""
     phases = raw.get("bitrate_phases", {})
-    base = phases.get("degraded", {})
-    features = {}
-    for name in FEATURE_FLOORS:
-        values = [r[name] for r in base.get("browser_samples", []) if number(r.get(name))]
-        if len(values) >= 2:
-            features[name] = median(values)
-    rows = [
-        r
-        for r in phases.get("relief", {}).get("pre_marker_frame_timing")
-        or base.get("video_frame_timing", [])
-        if number(r.get("receiveTimeMs")) and number(r.get("rtpTimestamp"))
-    ]
-    if len(rows) >= 8:
-        origin = rows[0]
-        offsets = sorted(
-            r["receiveTimeMs"]
-            - origin["receiveTimeMs"]
-            - (((r["rtpTimestamp"] - origin["rtpTimestamp"] + 2**31) % 2**32) - 2**31) / 90
-            for r in rows
-        )
-        features["arrival_spread"] = (
-            offsets[9 * (len(rows) - 1) // 10] - offsets[(len(rows) - 1) // 10]
-        )
-    return features
-
-
-def fit(examples):
-    """Per-feature robust centers and a pooled scale from labeled calibration only."""
-    model = {}
-    for name, floor in FEATURE_FLOORS.items():
-        by_class = {
-            arm: [row[name] for label, row in examples if label == arm and number(row.get(name))]
-            for arm in CAUSES
-        }
-        if min(map(len, by_class.values())) < 2:
-            continue
-        centers = {arm: median(values) for arm, values in by_class.items()}
-        deviations = [abs(v - centers[arm]) for arm, values in by_class.items() for v in values]
-        model[name] = {"centers": centers, "scale": max(floor, 1.4826 * median(deviations))}
-    if len(model) < 4 or not {"roundTripTimeMs", "jitterMs"} <= model.keys():
-        raise ValueError("not enough independent calibration captures for a passive comparator")
-    return model
-
-
-def passive_prediction(features, model):
-    keys = [k for k in model if number(features.get(k))]
-    if len(keys) < 4 or not {"roundTripTimeMs", "jitterMs"} <= set(keys):
-        return {"first": None, "accepted": None, "margin": None}
-    distances = {
-        arm: sum(
-            min(6, abs(features[k] - model[k]["centers"][arm]) / model[k]["scale"]) for k in keys
-        )
-        / len(keys)
-        for arm in CAUSES
-    }
-    best, second = sorted(CAUSES, key=distances.__getitem__)
-    margin = distances[second] - distances[best]
-    return {
-        "first": best if margin > 1e-9 else None,
-        "accepted": best if margin >= MIN_MARGIN else None,
-        "margin": round(margin, 6),
-    }
+    return baseline_features(
+        phases.get("degraded", {}),
+        frame_timing=phases.get("relief", {}).get("pre_marker_frame_timing"),
+    )
 
 
 def probe_prediction(passive, arrival_reduction, dose, acknowledged, restored):
@@ -275,7 +209,8 @@ def main():
     parser.add_argument("--model", required=True, type=Path)
     parser.add_argument("--out", type=Path)
     parser.add_argument(
-        "--cross-replay", action="store_true",
+        "--cross-replay",
+        action="store_true",
         help="score an unchanged model on a distinct recorded gameplay clip",
     )
     parser.add_argument("roots", nargs="+", type=Path)
