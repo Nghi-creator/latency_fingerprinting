@@ -308,3 +308,63 @@ of the native diagnostic message, including the camera or container output that
 the one-line result omits. Keep it local; it is not part of the scored report.
 Check whether the camera reached readiness before recalibrating the queue or
 repeating a full set. A startup failure is not a probe result.
+
+## Bitrate trials with a replayed gameplay clip
+
+The bitrate scenario accepts an explicit Docker CLI, Chromium executable, and
+immutable local native image ID. Set `N11_PRODUCER_ROOT` to a clean, built copy
+of the pinned producer if the sibling checkout is on another revision. Use
+the image built from that revision's native Dockerfile and lock file.
+
+To capture one private 60-frame clip, set `image` to the full local image ID
+and run the following from the latency repository. This starts the producer's
+seeded, scripted Frozen-Bubble level inside a disposable container. The
+capture reads the virtual display allocated by that game instance.
+
+```sh
+umask 077
+mkdir -p local/evidence
+clip=local/evidence/frozen-bubble-60.i420
+(set -C
+ docker run -i --rm --pull never --network none --read-only --cap-drop ALL \
+   --security-opt no-new-privileges --tmpfs /tmp:rw,nosuid,nodev,size=96m \
+   --tmpfs /home/pixelated:uid=10001,gid=10001 \
+   --env PYTHONPATH=/app:/usr/local/lib/pixelated-python \
+   --entrypoint python3 "$image" - \
+   <experiments/n11/queue_only/record_game_clip.py >"$clip")
+```
+
+Pass `--replay-clip "$clip" --image-id "$image" --docker /path/to/docker
+--chromium /path/to/chromium` to
+`python -m experiments.n11.experiment_scenarios.queue_vs_variable_delay_bitrate`
+with the matched-control and marker-dose options. All arms replay the same
+clip at 30 FPS. The relay gates marker requests on frame 30 of the cycle.
+The marker request and encoder acknowledgement occur at distinct times.
+The evaluator checks the clip digest against the frozen calibration.
+
+For an offline check of encoder response, stream the same clip into the VP8
+trace runner. It applies the bitrate change at a fixed frame, reads the prior
+target back after restoration, and measures compressed frame sizes. It computes
+FIFO and sinusoidal travel times from the frame trace. Browser RTT, jitter,
+packet delivery, and receiver frame timing require a live trial.
+
+```sh
+trace=experiments/n11/queue_only/replay_encoder_trace.py
+docker run -i --rm --pull never --network none --read-only --cap-drop ALL \
+  --security-opt no-new-privileges --tmpfs /tmp --env XDG_CACHE_HOME=/tmp \
+  --entrypoint python3 "$image" -c "$(cat "$trace")" \
+  --offset 0 --capacity 1500 <"$clip"
+```
+
+On a host with Python GStreamer bindings and the VP8 plugin, the same experiment
+entrypoint can save the offline receipt under private evidence.
+
+```sh
+python -m experiments.n11.experiment_scenarios.queue_vs_variable_delay_bitrate trace \
+  --clip "$clip" --offset 0 --capacity-kbps 1450 --gst-python /usr/bin/python3
+```
+
+Use `--stage-only` on the live command to verify image and source pins and the
+generated JavaScript. A staging receipt records zero started trials. The
+`--startup-seconds` option extends the camera-ready wait to at most 60 seconds
+for slow container creation.

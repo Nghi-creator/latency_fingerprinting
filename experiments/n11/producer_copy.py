@@ -1,5 +1,6 @@
 """Build an isolated adapter against the pinned local Pixelated checkout."""
 
+import os
 import shutil
 import subprocess
 from pathlib import Path
@@ -17,8 +18,10 @@ def patch(file, before, after, count=1):
 
 
 def copy_producer(root):
+    producer = Path(os.environ.get("N11_PRODUCER_ROOT", PRODUCER)).resolve(strict=True)
+
     def git(*args):
-        return subprocess.check_output(["git", *args], cwd=PRODUCER, text=True).strip()  # noqa: S603, S607
+        return subprocess.check_output(["git", *args], cwd=producer, text=True).strip()  # noqa: S603, S607
 
     if git("rev-parse", "HEAD") != REVISION or git("status", "--porcelain"):
         raise ValueError("expected clean Pixelated cce55ba3")
@@ -29,11 +32,11 @@ def copy_producer(root):
         runtime / "scripts/research",
         Path("apps/web/src"),
     ):
-        shutil.copytree(PRODUCER / part, root / part, ignore=shutil.ignore_patterns("__pycache__"))
-    for file in (PRODUCER / runtime).glob("*.py"):
+        shutil.copytree(producer / part, root / part, ignore=shutil.ignore_patterns("__pycache__"))
+    for file in (producer / runtime).glob("*.py"):
         shutil.copy(file, root / runtime)
     for part in (Path("."), runtime, Path("apps/web")):
-        (root / part / "node_modules").symlink_to(PRODUCER / part / "node_modules")
-        shutil.copy(PRODUCER / part / "package.json", root / part)
+        (root / part / "node_modules").symlink_to(producer / part / "node_modules")
+        shutil.copy(producer / part / "package.json", root / part)
     research = root / runtime / "scripts/research"
     return research

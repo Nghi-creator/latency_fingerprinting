@@ -97,3 +97,24 @@ def test_passive_nearest_center_and_probe_share_passive_fallback():
     ]:
         result = probe_prediction(base, arrival, dose, ack, restored)
         assert result == {**base, "probe_used": False}
+
+
+def test_held_out_replay_requires_identical_calibration_clip(tmp_path, monkeypatch):
+    import json
+
+    import pytest
+
+    from experiments.n11.experiment_scenarios.evaluate_bitrate_probe import evaluate
+
+    monkeypatch.chdir(tmp_path)
+    root = tmp_path / "local/evidence/replay"
+    root.mkdir(parents=True)
+    (root / "report.json").write_text(json.dumps({"control_sets": [], "results": []}))
+    (root / "plan.json").write_text(
+        json.dumps({"video_source": "game-replay", "replay_sha256": "1" * 64})
+    )
+    model = {"video_source": "game-replay:" + "1" * 64, "calibration_runs": [], "model": {}}
+    assert evaluate(model, [root])["scored_cases"] == 0
+    for identity in ("game", "game-replay:" + "2" * 64):
+        with pytest.raises(ValueError, match="differs"):
+            evaluate({**model, "video_source": identity}, [root])

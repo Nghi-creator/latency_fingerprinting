@@ -3,6 +3,7 @@
 import argparse
 import json
 import math
+import re
 from pathlib import Path
 from statistics import median
 
@@ -128,17 +129,25 @@ def read_root(root):
     if root.parent != evidence:
         raise ValueError("use a private local/evidence capture directory")
     plan = json.loads((root / "plan.json").read_text())
-    if plan.get("video_source", "game") != "game":
+    source = plan.get("video_source", "game")
+    if source == "game-replay":
+        digest = plan.get("replay_sha256") or ""
+        if not re.fullmatch(r"[0-9a-f]{64}", digest):
+            raise ValueError("missing gameplay clip identity")
+        source += ":" + digest
+    elif source != "game":
         raise ValueError("use gameplay captures, not the synthetic pilot")
-    return root, json.loads((root / "report.json").read_text())
+    return root, json.loads((root / "report.json").read_text()), source
 
 
 def calibrate(roots):
     examples = []
     counts = dict.fromkeys(CAUSES, 0)
     used = []
+    sources = set()
     for root in sorted({p.resolve() for p in roots}):
-        root, report = read_root(root)
+        root, report, source = read_root(root)
+        sources.add(source)
         used.append(root.name)
         for row in report["results"]:
             if "error" in row or row["role"] != "pulse" or row["arm"] not in CAUSES:
@@ -147,7 +156,10 @@ def calibrate(roots):
             if features:
                 examples.append((row["arm"], features))
                 counts[row["arm"]] += 1
+    if len(sources) != 1:
+        raise ValueError("calibration requires one consistent gameplay source")
     return {
+        "video_source": sources.pop(),
         "calibration_runs": used,
         "calibration_counts": counts,
         "model": fit(examples),
@@ -186,7 +198,9 @@ def counts(predictions, method):
 def evaluate(frozen, roots):
     predictions, sets = [], []
     for root in sorted({p.resolve() for p in roots}):
-        root, report = read_root(root)
+        root, report, source = read_root(root)
+        if source != frozen.get("video_source", "game"):
+            raise ValueError("gameplay source differs from frozen calibration")
         if root.name in frozen["calibration_runs"]:
             raise ValueError("calibration and evaluation captures must be disjoint")
         by_slot = {r["slot"]: r for r in report["results"]}

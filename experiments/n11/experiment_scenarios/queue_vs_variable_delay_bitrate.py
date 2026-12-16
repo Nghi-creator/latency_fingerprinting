@@ -1,11 +1,14 @@
 """Owned local bitrate-pulse feasibility test at unchanged frame rate."""
 
 import argparse
+import hashlib
 import json
 import math
 import os
+import re
 import shutil
 import subprocess
+import sys
 import uuid
 from pathlib import Path
 from statistics import median
@@ -18,7 +21,7 @@ from experiments.n11.experiment_scenarios.queue_vs_variable_delay_fps import (
     VARIABLE_DELAY_MS,
     phase_doses,
 )
-from experiments.n11.producer_copy import patch
+from experiments.n11.producer_copy import PRODUCER, patch
 from experiments.n11.queue_only.stage import stage
 from experiments.n11.queue_only.telemetry import PHASES, save
 
@@ -198,6 +201,8 @@ def prepare(
     keyframe_frames=12,
     variable_period_ms=350,
     marker_dose=False,
+    replay_clip=None,
+    startup_seconds=10,
 ):
     script = stage(root)
     research = script.parent
@@ -377,9 +382,30 @@ function offeredRate(){
     host = research.parent / "n10/browser/nativeBrowserAcceptance.mjs"
     patch(
         host,
+        'event.kind === "camera_ready"), 10);',
+        f'event.kind === "camera_ready"), {startup_seconds});',
+    )
+    patch(
+        host,
         "rawObservation = await first.evaluate(() => globalThis.collectRawObservation());",
         HOST_CAPTURE.strip(),
     )
+    patch(
+        host,
+        'for (const asset of ["index.html",',
+        'for (const asset of ["raw-stats.js","raw-stream.js","raw-artifact.js","index.html",',
+    )
+    patch(
+        host,
+        "chromium.launch({ headless:",
+        "chromium.launch({ executablePath:process.env.N11_CHROMIUM || undefined, headless:",
+    )
+    patch(
+        host,
+        "const docker = process.platform",
+        "const docker = process.env.N11_DOCKER || (process.platform",
+    )
+    patch(host, 'bin/docker" : "docker";', 'bin/docker" : "docker");')
     patch(
         host,
         "rawObservation.browser_samples.length === 8",
@@ -395,6 +421,56 @@ function offeredRate(){
         patch(worker, "keyframe-max-dist=12", f"keyframe-max-dist={keyframe_frames}")
     control = WORKER_CONTROL.replace("750000", str(pulse_kbps * 1000))
     patch(worker, "    def poll(self):\n", "    def poll(self):\n" + control)
+    if replay_clip:
+        # A zero RTP origin maps the clip's presentation clock to its 60-frame cycle.
+        patch(worker, "rtpvp8pay pt=96", "rtpvp8pay pt=96 timestamp-offset=0")
+        replay_relay = research / "relay.cjs"
+        patch(replay_relay, "let offeredBytes=0;", "let clipFrame=null; let offeredBytes=0;")
+        patch(
+            replay_relay,
+            "offeredBytes+=b.length;",
+            "clipFrame=Math.round(b.readUInt32BE(4)/3000)%60;offeredBytes+=b.length;",
+        )
+        patch(replay_relay, "reply({offered,sent", "reply({clipFrame,offered,sent")
+        bridge = research / "bridge.mjs"
+        patch(
+            bridge,
+            "if(process.env.N11_DELAY_ARM!=='queue')return null;",
+            "const queue=process.env.N11_DELAY_ARM==='queue';",
+        )
+        patch(bridge, "performance.now()+1600", "performance.now()+4200")
+        patch(
+            bridge,
+            "if(sample.queuedServiceMs>=60 && sample.queuedServiceMs<=280)\n"
+            "        return sample.queuedServiceMs;",
+            "if(sample.clipFrame===30 && (!queue || (sample.queuedServiceMs>=60 && "
+            "sample.queuedServiceMs<=280))){check.replayMarkerFrame=sample.clipFrame;"
+            "return queue ? sample.queuedServiceMs : null;}",
+        )
+        patch(bridge, "setTimeout(r,30)", "setTimeout(r,8)")
+        # This individual read-only mount is traversable by the mapped container UID.
+        clip = root / "game.i420"
+        shutil.copyfile(replay_clip, clip)
+        clip.chmod(0o644)
+        patch(
+            host,
+            'args.push("--entrypoint",',
+            'args.push("--mount", '
+            + json.dumps(f"type=bind,src={clip},dst=/n11-game.i420,readonly")
+            + '); args.push("--entrypoint",',
+        )
+        patch(
+            worker,
+            '"ximagesrc name=video_capture display-name=:99 use-damage=false show-pointer=false"',
+            '"multifilesrc location=/n11-game.i420 loop=true start-index=0 stop-index=0 '
+            "! rawvideoparse format=i420 width=640 height=480 framerate=30/1 "
+            '! identity sync=true name=video_capture"',
+        )
+        patch(
+            host,
+            "gate_backlog_ms:gate,",
+            "gate_backlog_ms:gate,replay_marker_frame:phase==='relief'?checkpoint.replayMarkerFrame:null,",
+        )
     if fixed_scene:
         patch(
             worker,
@@ -428,6 +504,13 @@ function offeredRate(){
     )
     target = research / "bitrateCapture.mjs"
     target.write_text(CAPTURE)
+    # Only staged runtime sources are mounted. The enclosing evidence root stays private.
+    runtime = root / "engine/runtime"
+    for directory in (runtime / "dist", runtime / "research", runtime / "scripts"):
+        for path in (directory, *directory.rglob("*")):
+            path.chmod(0o755 if path.is_dir() else 0o644)
+    for path in runtime.glob("*.py"):
+        path.chmod(0o644)
     return target
 
 
@@ -602,8 +685,88 @@ def compare_control_set(rows):
     )
 
 
+def trace_main(argv):
+    """Run the offline encoder on equal frame windows and retain a private receipt."""
+    parser = argparse.ArgumentParser(description="frame-aligned offline VP8 trace")
+    parser.add_argument("--clip", type=Path, required=True)
+    parser.add_argument("--offset", required=True, type=int, choices=range(60))
+    parser.add_argument("--capacity-kbps", required=True, type=int, choices=range(900, 1801))
+    parser.add_argument("--gst-python", default=sys.executable)
+    args = parser.parse_args(argv)
+    os.umask(0o077)
+    evidence = Path("local/evidence")
+    if (
+        Path.cwd() != Path(__file__).resolve().parents[3]
+        or evidence.is_symlink()
+        or evidence.parent.is_symlink()
+    ):
+        parser.error("use the repository root and private local/evidence")
+    clip = args.clip.resolve(strict=True)
+    if (
+        not clip.is_relative_to(evidence.resolve())
+        or clip.stat().st_size != 60 * 640 * 480 * 3 // 2
+    ):
+        parser.error("expected a private 60-frame I420 fixture clip")
+    python = shutil.which(args.gst_python)
+    if not python:
+        parser.error("GStreamer Python executable unavailable")
+    root = evidence / ("bitrate-trace-" + uuid.uuid4().hex)
+    root.mkdir()
+    save(
+        root / "plan.json",
+        dict(
+            stage="encoder-trace",
+            offset=args.offset,
+            capacity_kbps=args.capacity_kbps,
+            clip_sha256=hashlib.sha256(clip.read_bytes()).hexdigest(),
+        ),
+    )
+    runner = Path(__file__).parents[1] / "queue_only/replay_encoder_trace.py"
+    with clip.open("rb") as source, (root / "log").open("x") as log:
+        result = subprocess.run(  # noqa: S603
+            [
+                python,
+                str(runner),
+                "--offset",
+                str(args.offset),
+                "--capacity",
+                str(args.capacity_kbps),
+            ],
+            stdin=source,
+            stdout=subprocess.PIPE,
+            stderr=log,
+            timeout=60,
+            text=True,
+        )
+    print(root, flush=True)
+    if result.returncode:
+        save(root / "failure.json", {"exit_code": result.returncode})
+        return 1
+    save(root / "report.json", json.loads(result.stdout))
+    return 0
+
+
 def main():
+    if sys.argv[1:2] == ["trace"]:
+        return trace_main(sys.argv[2:])
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--startup-seconds",
+        type=int,
+        default=10,
+        help="outer container creation and ready deadline, 10 to 60 seconds",
+    )
+    parser.add_argument(
+        "--docker", default=shutil.which("docker") or DOCKER, help="local Docker CLI executable"
+    )
+    parser.add_argument(
+        "--stage-only",
+        action="store_true",
+        help="validate pins, stage the private fixture and write its plan",
+    )
+    parser.add_argument("--replay-clip", type=Path, help="private 60-frame fixture I420 clip")
+    parser.add_argument("--chromium", help="explicit Chromium executable")
+    parser.add_argument("--image-id", default="b95f6599b115", help="pinned native image ID")
     parser.add_argument("--bottleneck-kbps", type=int, help="constant forward FIFO capacity")
     parser.add_argument(
         "--queue-controls",
@@ -660,6 +823,17 @@ def main():
         help="compare offered bytes in equal windows near the timing markers",
     )
     args = parser.parse_args()
+    if not 10 <= args.startup_seconds <= 60:
+        parser.error("--startup-seconds must be within 10 to 60")
+    if args.replay_clip:
+        args.replay_clip = args.replay_clip.resolve(strict=True)
+        if (
+            not args.replay_clip.is_relative_to(Path("local/evidence").resolve())
+            or args.replay_clip.stat().st_size != 60 * 640 * 480 * 3 // 2
+            or not args.with_control
+            or args.fixed_scene
+        ):
+            parser.error("replay needs a private 60-frame clip and matched controls")
     if args.marker_dose and not args.with_control:
         parser.error("--marker-dose requires --with-control")
     if args.prime_queue and (
@@ -709,9 +883,41 @@ def main():
     print(root, flush=True)
     shutil.copyfile(__file__, root / "bitrate_runner.py")
     shutil.copyfile(RELAY, root / "relay.cjs")
-    image = subprocess.check_output(  # noqa: S603
-        [DOCKER, "image", "inspect", "b95f6599b115", "--format", "{{.Id}}"], text=True
-    ).strip()
+    docker = shutil.which(args.docker)
+    if not docker:
+        parser.error("Docker executable unavailable")
+    if not re.fullmatch(r"sha256:[0-9a-f]{64}|b95f6599b115", args.image_id):
+        parser.error("use a full sha256 image ID or the historical pinned image")
+    chromium = shutil.which(args.chromium) if args.chromium else None
+    if args.chromium and not chromium:
+        parser.error("Chromium executable unavailable")
+    image, kind, lock = (
+        subprocess.check_output(  # noqa: S603
+            [
+                docker,
+                "image",
+                "inspect",
+                args.image_id,
+                "--format",
+                '{{.Id}} {{index .Config.Labels "com.pixelated.runtime.kind"}} '
+                '{{index .Config.Labels "com.pixelated.runtime.lock_sha256"}}',
+            ],
+            text=True,
+        )
+        .strip()
+        .split(" ", 2)
+    )
+    if args.image_id != "b95f6599b115":
+        producer = Path(os.environ.get("N11_PRODUCER_ROOT", PRODUCER))
+        expected = hashlib.sha256(
+            (producer / "engine/runtime/native-runtime.lock.json").read_bytes()
+        ).hexdigest()
+        if lock != expected:
+            raise ValueError("native image lock differs from pinned producer")
+    if kind != "native_linux" or not image.removeprefix("sha256:").startswith(
+        args.image_id.removeprefix("sha256:")
+    ):
+        raise ValueError("unexpected native image identity")
     script = prepare(
         root / "producer",
         capacity,
@@ -724,6 +930,8 @@ def main():
         keyframe_frames=args.keyframe_frames,
         variable_period_ms=args.variable_period_ms,
         marker_dose=args.marker_dose,
+        replay_clip=args.replay_clip,
+        startup_seconds=args.startup_seconds,
     )
     delay = args.variable_mean_ms if args.matched_causes else VARIABLE_DELAY_MS
     amp = args.variable_amplitude_ms if args.matched_causes else VARIABLE_AMPLITUDE_MS
@@ -753,9 +961,17 @@ def main():
         root / "plan.json",
         dict(
             arms=schedule,
+            image_id=image,
             with_control=args.with_control,
             prime_queue=args.prime_queue,
-            video_source="zone-plate-640x480" if args.fixed_scene else "game",
+            replay_sha256=hashlib.sha256(args.replay_clip.read_bytes()).hexdigest()
+            if args.replay_clip
+            else None,
+            video_source="game-replay"
+            if args.replay_clip
+            else "zone-plate-640x480"
+            if args.fixed_scene
+            else "game",
             baseline_sampler_spacing_ms=300 if args.short_baseline else None,
             prime_rate_kbps=args.prime_kbps if args.prime_queue else None,
             keyframe_frames=args.keyframe_frames,
@@ -781,6 +997,16 @@ def main():
             browser_jitter_tolerance_ms=4,
         ),
     )
+    if args.stage_only:
+        for module in (
+            script,
+            script.parent / "relay.cjs",
+            script.parent / "bridge.mjs",
+            script.parent.parent / "n10/browser/nativeBrowserAcceptance.mjs",
+        ):
+            subprocess.run([node, "--check", str(module)], check=True)  # noqa: S603
+        save(root / "staging.json", {"status": "staged", "trials_started": 0})
+        return 0
     results = []
     for i, (arm, sham) in enumerate(schedule):
         role = "sham" if sham else "pulse"
@@ -794,9 +1020,12 @@ def main():
                     stdout=log,
                     stderr=log,
                     check=True,
-                    timeout=75,
+                    timeout=65 + args.startup_seconds,
                     env={
                         **os.environ,
+                        "TMPDIR": str(case),
+                        "N11_CHROMIUM": chromium or "",
+                        "N11_DOCKER": str(Path(docker).resolve()),
                         "N11_DELAY_ARM": arm,
                         "N11_SHORT_BASELINE": "1" if args.short_baseline else "0",
                         "N11_PRIME_QUEUE": "1" if args.prime_queue else "0",
