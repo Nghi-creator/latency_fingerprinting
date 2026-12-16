@@ -115,6 +115,12 @@ def probe_prediction(passive, arrival_reduction, dose, acknowledged, restored):
     return {"first": label, "accepted": label, "margin": None, "probe_used": True}
 
 
+def probe_fallback_prediction(passive, assisted):
+    if passive["accepted"] is not None:
+        return {**passive, "probe_used": False}
+    return assisted
+
+
 def load_result(root, row):
     case = root / f"{row['slot']}-{row['arm']}-{row['role']}"
     data = json.loads((case / "capture.json").read_text())
@@ -245,6 +251,7 @@ def evaluate(frozen, roots, *, cross_replay=False):
                         "arrival_reduction_ms": arrival,
                         "passive": passive,
                         "probe_assisted": active,
+                        "probe_fallback": probe_fallback_prediction(passive, active),
                     }
                 )
     before, after = [counts(predictions, mode) for mode in ("passive", "probe_assisted")]
@@ -255,6 +262,7 @@ def evaluate(frozen, roots, *, cross_replay=False):
         "scored_cases": len(predictions),
         "passive": before,
         "probe_assisted": after,
+        "probe_fallback": counts(predictions, "probe_fallback"),
         "change": {k: after[k] - before[k] for k in before},
         "sets": sets,
         "predictions": predictions,

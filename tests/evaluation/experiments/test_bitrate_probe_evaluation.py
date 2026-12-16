@@ -6,6 +6,7 @@ from experiments.n11.experiment_scenarios.evaluate_bitrate_probe import (
     fit,
     passive_prediction,
     pre_probe_features,
+    probe_fallback_prediction,
     probe_prediction,
 )
 from experiments.n11.experiment_scenarios.queue_vs_variable_delay_bitrate import WORKER_CONTROL
@@ -135,3 +136,16 @@ def test_held_out_replay_requires_identical_calibration_clip(tmp_path, monkeypat
             evaluate(invalid, [root], cross_replay=True)
     with pytest.raises(ValueError, match="disjoint"):
         evaluate({**distinct, "calibration_runs": [root.name]}, [root], cross_replay=True)
+
+
+def test_probe_fallback_preserves_accepted_passive_and_can_resolve_unknown():
+    passive = {"first": "queue", "accepted": "queue", "margin": 0.6}
+    override = probe_prediction(passive, 0, 30, True, True)
+    assert override["accepted"] == "variable"
+    assert probe_fallback_prediction(passive, override) == {**passive, "probe_used": False}
+
+    unknown = {"first": "variable", "accepted": None, "margin": 0.3}
+    assisted = probe_prediction(unknown, 100, 30, True, True)
+    assert probe_fallback_prediction(unknown, assisted)["accepted"] == "queue"
+    no_dose = probe_prediction(unknown, 100, 9, True, True)
+    assert probe_fallback_prediction(unknown, no_dose)["accepted"] is None
