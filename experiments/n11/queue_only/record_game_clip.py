@@ -1,5 +1,6 @@
 """Run only inside the pinned fixture container with its own private X server."""
 
+import argparse
 import subprocess
 import sys
 import time
@@ -9,12 +10,19 @@ from research.live_probe_control.capture.game_scene import GameScene
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--lead-in-ms", type=int, choices=(0, 1600), default=0)
+    args = parser.parse_args()
     scene = GameScene(defer_script=True, fixed_seed=True)
     with TemporaryFile() as clip:
         try:
             scene.start()
             time.sleep(4)
             scene.arm_script()
+            start_at = time.monotonic() + args.lead_in_ms / 1000
+            while time.monotonic() < start_at:
+                scene.tick()
+                time.sleep(0.01)
             with subprocess.Popen(  # noqa: S603
                 [
                     "/usr/bin/gst-launch-1.0",

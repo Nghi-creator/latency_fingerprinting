@@ -195,11 +195,19 @@ def counts(predictions, method):
     return out
 
 
-def evaluate(frozen, roots):
+def evaluate(frozen, roots, *, cross_replay=False):
     predictions, sets = [], []
     for root in sorted({p.resolve() for p in roots}):
         root, report, source = read_root(root)
-        if source != frozen.get("video_source", "game"):
+        reference_source = frozen.get("video_source", "game")
+        if cross_replay:
+            if not (
+                source.startswith("game-replay:")
+                and reference_source.startswith("game-replay:")
+                and source != reference_source
+            ):
+                raise ValueError("cross-replay scoring requires a distinct recorded gameplay clip")
+        elif source != reference_source:
             raise ValueError("gameplay source differs from frozen calibration")
         if root.name in frozen["calibration_runs"]:
             raise ValueError("calibration and evaluation captures must be disjoint")
@@ -241,6 +249,7 @@ def evaluate(frozen, roots):
                 )
     before, after = [counts(predictions, mode) for mode in ("passive", "probe_assisted")]
     return {
+        "comparison_scope": "cross-replay" if cross_replay else "same-source",
         "attempted_sets": len(sets),
         "qualified_sets": sum(x["eligible"] for x in sets),
         "scored_cases": len(predictions),
@@ -257,16 +266,24 @@ def main():
     parser.add_argument("stage", choices=["calibrate", "score"])
     parser.add_argument("--model", required=True, type=Path)
     parser.add_argument("--out", type=Path)
+    parser.add_argument(
+        "--cross-replay", action="store_true",
+        help="score an unchanged model on a distinct recorded gameplay clip",
+    )
     parser.add_argument("roots", nargs="+", type=Path)
     args = parser.parse_args()
     if args.stage == "calibrate":
+        if args.cross_replay:
+            parser.error("--cross-replay is only for scoring")
         result = calibrate(args.roots)
         with args.model.open("x") as f:
             json.dump(result, f, indent=2)
     else:
         if args.out is None:
             parser.error("--out is required to score")
-        result = evaluate(json.loads(args.model.read_text()), args.roots)
+        result = evaluate(
+            json.loads(args.model.read_text()), args.roots, cross_replay=args.cross_replay
+        )
         save(args.out, result)
     print(json.dumps({k: v for k, v in result.items() if k not in {"sets", "predictions"}}))
 

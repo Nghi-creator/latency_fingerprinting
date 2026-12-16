@@ -126,3 +126,12 @@ def test_held_out_replay_requires_identical_calibration_clip(tmp_path, monkeypat
     for identity in ("game", "game-replay:" + "2" * 64):
         with pytest.raises(ValueError, match="differs"):
             evaluate({**model, "video_source": identity}, [root])
+
+
+    distinct = {**model, "video_source": "game-replay:" + "2" * 64}
+    assert evaluate(distinct, [root], cross_replay=True)["comparison_scope"] == "cross-replay"
+    for invalid in (model, {**model, "video_source": "game"}):
+        with pytest.raises(ValueError, match="distinct recorded"):
+            evaluate(invalid, [root], cross_replay=True)
+    with pytest.raises(ValueError, match="disjoint"):
+        evaluate({**distinct, "calibration_runs": [root.name]}, [root], cross_replay=True)
