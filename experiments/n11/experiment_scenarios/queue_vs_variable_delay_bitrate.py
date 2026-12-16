@@ -44,6 +44,20 @@ WORKER_CONTROL = """
                 target = previous if recovery or now >= until else 750000
                 if encoder.get_property("target-bitrate") != target:
                     encoder.set_property("target-bitrate", target)
+        # Keep an independent, bounded receipt in the disposable container.
+        current = self.pipeline.get_by_name("video_encoder").get_property("target-bitrate")
+        state = (relief, recovery, current)
+        if state != getattr(self, "_n11_last_bitrate_receipt", None):
+            self._n11_last_bitrate_receipt = state
+            count = getattr(self, "_n11_bitrate_receipts", 0)
+            if count < 16:
+                self._n11_bitrate_receipts = count + 1
+                try:
+                    with open("/tmp/n11-bitrate-worker-trace.tsv", "a") as receipt:
+                        print(time.monotonic_ns(), int(relief), int(recovery), current,
+                              sep=chr(9), file=receipt)
+                except OSError:
+                    pass
 """
 HOST_CAPTURE = """
             await first.waitForFunction(async () => {
@@ -141,6 +155,15 @@ HOST_CAPTURE = """
             } finally {
               if (pulseRequested && !restoreConfirmed)
                   await restore().catch(() => events.push({kind:'n11_bitrate_restore_unverified'}));
+              // Read the worker receipt only after rollback, before the owned container exits.
+              if (options.log) {
+                  try {
+                      const receipt = command(
+                          ["exec",name,"cat","/tmp/n11-bitrate-worker-trace.tsv"]);
+                      await fs.writeFile(options.log+".encoder.tsv", receipt.slice(0,4096),
+                          {mode:0o600,flag:"wx"});
+                  } catch { /* A missing receipt is not proof the encoder stayed unchanged. */ }
+              }
               await first.evaluate(() => window.n11VideoTiming?.stop()).catch(() => {});
             }
             rawObservation = {
@@ -150,18 +173,19 @@ HOST_CAPTURE = """
             };
 """
 BROWSER_CONFIRM = """
-window.confirmBitrate=async(rate)=>{
+window.confirmBitrate=async(rate, single=false)=>{
  const deadline=Date.now()+1400;
  const observed=[];
  while(Date.now()<deadline){
-  const res=await fetch('/n11-raw-observation',{
+  const res=await fetch('/n11-raw-observation/encoder',{
    signal:AbortSignal.timeout(750),headers:{Authorization:'Bearer '+${'RAW_TOKEN'}}});
   const body=await res.json();
   if(res.ok && body.encoder?.targetBitrateKbps===rate && body.encoder?.targetFps===30)
-   return;
+   return body.encoder;
   const sample=[res.status,body.encoder?.targetBitrateKbps??null,body.encoder?.targetFps??null];
   if(observed.length<8 && !observed.some(row=>JSON.stringify(row)===JSON.stringify(sample)))
    observed.push(sample);
+  if(single)break;
   await new Promise(r=>setTimeout(r,50));
  }
  throw Error('encoder did not confirm the bitrate at unchanged FPS; expected '+rate+
@@ -483,6 +507,38 @@ function offeredRate(){
             '"videotestsrc name=video_capture is-live=true pattern=zone-plate '
             'kx2=20 ky2=20 kt=1 ! video/x-raw,width=640,height=480"',
         )
+    # Confirm the control on a fresh encoder read, leaving the passive sampler at 1 Hz.
+    raw_route = research / "browser/rawObservationTelemetry.cjs"
+    patch(
+        raw_route, "createSnapshot, readCounters })", "createSnapshot, readCounters, readEncoder })"
+    )
+    patch(raw_route, "let snapshot, identities,", "let snapshot, identities, encoderPath,")
+    patch(
+        raw_route,
+        "      snapshot = createSnapshot(",
+        "      encoderPath = event.telemetry_path; snapshot = createSnapshot(",
+    )
+    patch(
+        raw_route,
+        "    if (req.url !== '/n11-raw-observation') return false;",
+        "    const encoderOnly = req.url === '/n11-raw-observation/encoder';"
+        " if (!encoderOnly && req.url !== '/n11-raw-observation') return false;",
+    )
+    patch(
+        raw_route,
+        "body = snapshot(sessionId);",
+        "body = encoderOnly ? {encoder:readEncoder(encoderPath,sessionId)} : snapshot(sessionId);",
+    )
+    native_relay = host.parent / "nativeBrowserRelay.cjs"
+    patch(
+        native_relay,
+        "camera, createSnapshot:createResearchTelemetrySnapshot, "
+        "readCounters:readLinuxProcessCounters",
+        "camera, createSnapshot:createResearchTelemetrySnapshot, "
+        "readCounters:readLinuxProcessCounters,"
+        " readEncoder:require('../../../../dist/src/telemetry/encoderTelemetryState.js')"
+        ".readEncoderTelemetryState",
+    )
     page = research / "browser/rawObservationPage.mjs"
     patch(page, "let rawRunning=false;", BROWSER_CONFIRM.strip())
     patch(
@@ -503,9 +559,10 @@ function offeredRate(){
     patch(
         page,
         "  if(response.ok&&body.sampleSequence!==sequence)",
-        "   if(!response.ok||body.encoder?.targetBitrateKbps!==rate||body.encoder?.targetFps!==30)"
-        "throw Error('encoder setting changed in phase');"
-        "if(body.sampleSequence!==sequence)",
+        "   if(!response.ok)throw Error('passive observation unavailable');"
+        " const readback=await window.confirmBitrate(rate, true);"
+        " (prefix.encoder_readbacks??=[]).push(readback);"
+        " if(body.sampleSequence!==sequence)",
     )
     target = research / "bitrateCapture.mjs"
     target.write_text(CAPTURE)
@@ -579,7 +636,9 @@ def summarize(case, arm, *, sham=False, pulse_kbps=750, marker_dose=False):
             doses[name]["pre_marker_relative_video_arrival_ms"] = arrivals.get("pre_marker")
         doses[name]["relative_video_display_ms"] = displays.get(name)
         phase = phases[name]
-        encoders = [row["encoder"] for row in phase["engine_snapshots"]]
+        encoders = phase.get("encoder_readbacks")
+        if encoders is None:
+            encoders = [row["encoder"] for row in phase["engine_snapshots"]]
         if (
             not encoders
             or phase["failure"]

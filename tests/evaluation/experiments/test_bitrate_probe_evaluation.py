@@ -1,3 +1,5 @@
+from contextlib import nullcontext
+from io import StringIO
 from types import SimpleNamespace
 
 from experiments.n11.experiment_scenarios.evaluate_bitrate_probe import (
@@ -21,14 +23,17 @@ class Encoder:
 
 
 def worker_fixture():
-    state = SimpleNamespace(now=5.0, relief=False, recovery=False)
+    state = SimpleNamespace(now=5.0, relief=False, recovery=False, receipt=StringIO())
 
     def isfile(path):
         return state.relief if path.endswith("relief.json") else state.recovery
 
     namespace = {
         "os": SimpleNamespace(path=SimpleNamespace(isfile=isfile)),
-        "time": SimpleNamespace(monotonic=lambda: state.now),
+        "time": SimpleNamespace(
+            monotonic=lambda: state.now, monotonic_ns=lambda: int(state.now * 1e9)
+        ),
+        "open": lambda *_: nullcontext(state.receipt),
     }
     exec("class Worker:\n    def poll(self):\n" + WORKER_CONTROL, namespace)  # noqa: S102
     worker = namespace["Worker"]()
@@ -45,6 +50,9 @@ def test_bitrate_worker_restores_original_encoder_target_when_controller_recover
     state.recovery = True
     worker.poll()
     assert encoder.target == 1_600_000
+    assert [line.split()[1:] for line in state.receipt.getvalue().splitlines()] == [
+        ['1', '0', '750000'], ['1', '1', '1600000'],
+    ]
 
 
 def test_bitrate_worker_times_out_and_never_relatches_stale_relief_marker():
