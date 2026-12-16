@@ -338,7 +338,9 @@ Pass `--replay-clip "$clip" --image-id "$image" --docker /path/to/docker
 --chromium /path/to/chromium` to
 `python -m experiments.n11.experiment_scenarios.queue_vs_variable_delay_bitrate`
 with the matched-control and marker-dose options. All arms replay the same
-clip at 30 FPS. The relay gates marker requests on frame 30 of the cycle.
+clip at 30 FPS. The relay gates marker requests on frame 30 of the cycle by default.
+Use `--replay-marker-frame` only when a separate unchanged-bitrate calibration
+justifies another shared frame. Freeze it for every arm before scored trials.
 The marker request and encoder acknowledgement occur at distinct times.
 The evaluator checks the clip digest against the frozen calibration.
 

@@ -231,6 +231,7 @@ def prepare(
     variable_period_ms=350,
     marker_dose=False,
     replay_clip=None,
+    replay_marker_frame=30,
     startup_seconds=10,
 ):
     script = stage(root)
@@ -472,7 +473,8 @@ function offeredRate(){
             bridge,
             "if(sample.queuedServiceMs>=60 && sample.queuedServiceMs<=280)\n"
             "        return sample.queuedServiceMs;",
-            "if(sample.clipFrame===30 && (!queue || (sample.queuedServiceMs>=60 && "
+            f"if(sample.clipFrame==={replay_marker_frame} && (!queue || "
+            "(sample.queuedServiceMs>=60 && "
             "sample.queuedServiceMs<=280))){check.replayMarkerFrame=sample.clipFrame;"
             "return queue ? sample.queuedServiceMs : null;}",
         )
@@ -829,6 +831,13 @@ def main():
         help="validate pins, stage the private fixture and write its plan",
     )
     parser.add_argument("--replay-clip", type=Path, help="private 60-frame fixture I420 clip")
+    parser.add_argument(
+        "--replay-marker-frame",
+        type=int,
+        default=30,
+        metavar="0..59",
+        help="replay frame selected using separate queue calibration (default: 30)",
+    )
     parser.add_argument("--chromium", help="explicit Chromium executable")
     parser.add_argument("--image-id", default="b95f6599b115", help="pinned native image ID")
     parser.add_argument("--bottleneck-kbps", type=int, help="constant forward FIFO capacity")
@@ -889,6 +898,10 @@ def main():
     args = parser.parse_args()
     if not 10 <= args.startup_seconds <= 60:
         parser.error("--startup-seconds must be within 10 to 60")
+    if not 0 <= args.replay_marker_frame < 60 or (
+        args.replay_marker_frame != 30 and not args.replay_clip
+    ):
+        parser.error("--replay-marker-frame must be 0 to 59 and requires a replay clip")
     if args.replay_clip:
         args.replay_clip = args.replay_clip.resolve(strict=True)
         if (
@@ -995,6 +1008,7 @@ def main():
         variable_period_ms=args.variable_period_ms,
         marker_dose=args.marker_dose,
         replay_clip=args.replay_clip,
+        replay_marker_frame=args.replay_marker_frame,
         startup_seconds=args.startup_seconds,
     )
     delay = args.variable_mean_ms if args.matched_causes else VARIABLE_DELAY_MS
@@ -1039,6 +1053,7 @@ def main():
             baseline_sampler_spacing_ms=300 if args.short_baseline else None,
             prime_rate_kbps=args.prime_kbps if args.prime_queue else None,
             keyframe_frames=args.keyframe_frames,
+            replay_marker_frame=args.replay_marker_frame if args.replay_clip else None,
             prime_queue_target_ms=[150, 260] if args.prime_queue else None,
             warmup_ms=1500 if args.with_control else 0,
             sham_bitrate_kbps=SHAM_BITRATES if args.queue_controls or args.with_control else None,
