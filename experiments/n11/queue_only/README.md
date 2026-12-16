@@ -370,3 +370,15 @@ Use `--stage-only` on the live command to verify image and source pins and the
 generated JavaScript. A staging receipt records zero started trials. The
 `--startup-seconds` option extends the camera-ready wait to at most 60 seconds
 for slow container creation.
+
+### Audit sender and receiver clocks
+
+On an owned local replay, add `--trace-sender-frames` to capture bounded RTP
+marker timestamps at the sender queue output. Pair the same RTP frames with
+the browser's receive and display times using
+`python -m experiments.n11.experiment_scenarios.audit_bitrate_endpoint_timing CAPTURE --out PRIVATE_JSON`.
+This estimates a *change* in sender-to-browser arrival time, not an absolute
+one-way delay. The separate receive-to-display change can also occur without a
+bitrate cut, so compare it with an unchanged-bitrate control. Missing frame
+matches leave the estimate unavailable. The classifier does not consume this
+trace or any relay measurements. Keep the trace and audit output private.

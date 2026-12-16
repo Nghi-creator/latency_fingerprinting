@@ -59,6 +59,39 @@ WORKER_CONTROL = """
                 except OSError:
                     pass
 """
+# Only the explicitly selected local replay fixture gets this bounded RTP header trace.
+SENDER_FRAME_TRACE = """
+        trace_count = 0
+        def record_rtp_frame(pad, info):
+            nonlocal trace_count
+            if trace_count >= 600:
+                return Gst.PadProbeReturn.OK
+            try:
+                if info.type & Gst.PadProbeType.BUFFER_LIST:
+                    packet_list = info.get_buffer_list()
+                    packets = (packet_list.get(i) for i in range(packet_list.length()))
+                else:
+                    packets = (info.get_buffer(),)
+                for packet in packets:
+                    if packet is None or packet.get_size() < 12:
+                        continue
+                    header = packet.extract_dup(0, 12)
+                    if (header[0] >> 6) != 2 or not (header[1] & 128):
+                        continue
+                    with open("/tmp/n11-sender-frame-trace.tsv", "a") as receipt:
+                        print(int.from_bytes(header[4:8], "big"), time.monotonic_ns(),
+                              sep=chr(9), file=receipt)
+                    trace_count += 1
+                    if trace_count >= 600:
+                        break
+            except (OSError, AttributeError, TypeError):
+                pass
+            return Gst.PadProbeReturn.OK
+        sender_pad = self.pipeline.get_by_name("post_encoder_queue").get_static_pad("src")
+        sender_pad.add_probe(
+            Gst.PadProbeType.BUFFER | Gst.PadProbeType.BUFFER_LIST, record_rtp_frame
+        )
+"""
 HOST_CAPTURE = """
             await first.waitForFunction(async () => {
                 try {return Boolean(await window.queueStats());} catch {return false;}
@@ -163,6 +196,14 @@ HOST_CAPTURE = """
                       await fs.writeFile(options.log+".encoder.tsv", receipt.slice(0,4096),
                           {mode:0o600,flag:"wx"});
                   } catch { /* A missing receipt is not proof the encoder stayed unchanged. */ }
+                  if (process.env.N11_TRACE_SENDER_FRAMES === "1") {
+                      try {
+                          const sender = command(
+                              ["exec",name,"cat","/tmp/n11-sender-frame-trace.tsv"]);
+                          await fs.writeFile(options.log+".sender.tsv", sender.slice(0,32768),
+                              {mode:0o600,flag:"wx"});
+                      } catch { /* Missing endpoint evidence must not imply a result. */ }
+                  }
               }
               await first.evaluate(() => window.n11VideoTiming?.stop()).catch(() => {});
             }
@@ -232,6 +273,7 @@ def prepare(
     marker_dose=False,
     replay_clip=None,
     replay_marker_frame=30,
+    trace_sender_frames=False,
     startup_seconds=10,
 ):
     script = stage(root)
@@ -451,6 +493,12 @@ function offeredRate(){
         patch(worker, "keyframe-max-dist=12", f"keyframe-max-dist={keyframe_frames}")
     control = WORKER_CONTROL.replace("750000", str(pulse_kbps * 1000))
     patch(worker, "    def poll(self):\n", "    def poll(self):\n" + control)
+    if trace_sender_frames:
+        patch(
+            worker,
+            "        self.pipeline = Gst.parse_launch(text)\n",
+            "        self.pipeline = Gst.parse_launch(text)\n" + SENDER_FRAME_TRACE,
+        )
     if replay_clip:
         # A zero RTP origin maps the clip's presentation clock to its 60-frame cycle.
         patch(worker, "rtpvp8pay pt=96", "rtpvp8pay pt=96 timestamp-offset=0")
@@ -838,6 +886,7 @@ def main():
         metavar="0..59",
         help="replay frame selected using separate queue calibration (default: 30)",
     )
+    parser.add_argument("--trace-sender-frames", action="store_true")
     parser.add_argument("--chromium", help="explicit Chromium executable")
     parser.add_argument("--image-id", default="b95f6599b115", help="pinned native image ID")
     parser.add_argument("--bottleneck-kbps", type=int, help="constant forward FIFO capacity")
@@ -902,6 +951,8 @@ def main():
         args.replay_marker_frame != 30 and not args.replay_clip
     ):
         parser.error("--replay-marker-frame must be 0 to 59 and requires a replay clip")
+    if args.trace_sender_frames and not args.replay_clip:
+        parser.error("--trace-sender-frames requires a private replay clip")
     if args.replay_clip:
         args.replay_clip = args.replay_clip.resolve(strict=True)
         if (
@@ -1009,6 +1060,7 @@ def main():
         marker_dose=args.marker_dose,
         replay_clip=args.replay_clip,
         replay_marker_frame=args.replay_marker_frame,
+        trace_sender_frames=args.trace_sender_frames,
         startup_seconds=args.startup_seconds,
     )
     delay = args.variable_mean_ms if args.matched_causes else VARIABLE_DELAY_MS
@@ -1054,6 +1106,7 @@ def main():
             prime_rate_kbps=args.prime_kbps if args.prime_queue else None,
             keyframe_frames=args.keyframe_frames,
             replay_marker_frame=args.replay_marker_frame if args.replay_clip else None,
+            trace_sender_frames=args.trace_sender_frames,
             prime_queue_target_ms=[150, 260] if args.prime_queue else None,
             warmup_ms=1500 if args.with_control else 0,
             sham_bitrate_kbps=SHAM_BITRATES if args.queue_controls or args.with_control else None,
@@ -1107,6 +1160,7 @@ def main():
                         "N11_DOCKER": str(Path(docker).resolve()),
                         "N11_DELAY_ARM": arm,
                         "N11_SHORT_BASELINE": "1" if args.short_baseline else "0",
+                        "N11_TRACE_SENDER_FRAMES": "1" if args.trace_sender_frames else "0",
                         "N11_PRIME_QUEUE": "1" if args.prime_queue else "0",
                         "N11_MATCHED_CONTROL": "1" if args.with_control else "0",
                         "N11_PULSE_KBPS": str(args.pulse_kbps),
