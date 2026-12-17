@@ -77,6 +77,7 @@ from .p0.pipeline import build_observation_record
 from .passive_gating import PassiveBaseline, PassiveGatePolicy, PassiveGateResult, PassiveReplay
 from .passive_gating.commands import register_passive_commands
 from .passive_queue_commands import register_passive_queue_commands
+from .passive_stages import register_passive_stage_commands
 from .profile_matching import ProfileEvaluationResult, ProfileMatchPolicy, ProfileMatchResult
 from .profile_matching.commands import register_profile_matching_commands
 from .profiles import ProfilePolicy, ProfileSnapshot
@@ -456,6 +457,7 @@ def build_parser() -> argparse.ArgumentParser:
     register_profile_matching_commands(subparsers)
     register_passive_commands(subparsers)
     register_passive_queue_commands(subparsers)
+    register_passive_stage_commands(subparsers)
     register_cadence_command(subparsers)
     register_game_browser_command(subparsers)
     register_integrated_game_commands(subparsers)

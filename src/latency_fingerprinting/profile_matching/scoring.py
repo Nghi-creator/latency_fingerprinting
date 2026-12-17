@@ -1,5 +1,6 @@
 """Pure label-blind scoring and exact reconstruction from retained declared values."""
 
+from ..passive_distance import acceptance_failures
 from ..profiles.arithmetic import ratio
 from ..profiles.policy_release import FEATURE_NAMES
 from .arithmetic import deviation, margin, mean, standardize
@@ -31,6 +32,7 @@ def reconstruct_decision(
     excluded_group_id=None,
     refit_id=None,
     maximum_feature_rows=5632,
+    policy=None,
 ):
     declaration, entry = evidence.entry(query.query_entry_id)
     if mode == "leave_training_group_out" and (
@@ -167,12 +169,14 @@ def reconstruct_decision(
     runner = ranked[1] if len(ranked) > 1 else None
     gap = margin(runner["distance"], best["distance"]) if runner else None
     if ranked:
-        if len(ranked) < 2:
-            reasons.append("no_competing_label")
-        if best["distance"] > 3.0:
-            reasons.append("distance_exceeded")
-        if runner and gap < 0.25:
-            reasons.append("ambiguous_labels")
+        reasons.extend(
+            acceptance_failures(
+                best["distance"],
+                gap,
+                max_fit=policy.gates.maximum_best_distance if policy is not None else 3.0,
+                min_margin=policy.gates.minimum_absolute_margin if policy is not None else 0.25,
+            )
+        )
     return dict(
         query_entry_id=entry.entry_id,
         query_artifact_id=declaration.artifact_id,

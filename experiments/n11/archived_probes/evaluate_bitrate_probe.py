@@ -9,13 +9,12 @@ from experiments.n11.queue_only.telemetry import save
 from latency_fingerprinting.passive_queue import (
     CAUSES,
     FEATURE_FLOORS,
-    MIN_MARGIN,
     baseline_features,
     fit,
     number,
-    passive_prediction,
 )
 
+MIN_MARGIN = 0.35  # Historical archive only.
 MIN_DOSE = 10
 QUEUE_RESPONSE_MS = 75
 VARIABLE_RESPONSE_MS = 20
@@ -28,6 +27,27 @@ def pre_probe_features(raw):
         phases.get("degraded", {}),
         frame_timing=phases.get("relief", {}).get("pre_marker_frame_timing"),
     )
+
+
+def passive_prediction(features, model):
+    """Reproduce the historical archive's clipped, margin-only scorer."""
+    keys = [name for name in model if number(features.get(name))]
+    if len(keys) < 4 or not {"roundTripTimeMs", "jitterMs"} <= set(keys):
+        return {"first": None, "accepted": None, "margin": None}
+    distances = {
+        arm: sum(
+            min(6, abs(features[k] - model[k]["centers"][arm]) / model[k]["scale"]) for k in keys
+        )
+        / len(keys)
+        for arm in CAUSES
+    }
+    best, second = sorted(CAUSES, key=distances.__getitem__)
+    gap = distances[second] - distances[best]
+    return {
+        "first": best if gap > 1e-9 else None,
+        "accepted": best if gap >= MIN_MARGIN else None,
+        "margin": round(gap, 6),
+    }
 
 
 def probe_prediction(passive, arrival_reduction, dose, acknowledged, restored):

@@ -1,5 +1,6 @@
 """Bounded linked N8 commands with pinned input protection and private atomic output."""
 
+import sys
 from pathlib import Path
 
 from ..analytical.policy_release import canonical_payload_bytes
@@ -8,15 +9,23 @@ from ..profiles.commands import _Operands
 from ..profiles.snapshot import ProfileSnapshot
 from .operations import _evaluate_profile_snapshot, _match_profile_snapshot
 from .policy import ProfileMatchPolicy
+from .policy_release import passive_policy_payload
 
 
 def register_profile_matching_commands(subparsers):
+    policy_export = subparsers.add_parser(
+        "show-passive-profile-policy", help="print the current passive profile policy"
+    )
+    policy_export.set_defaults(handler=_show_passive_policy)
     for name in ("match-profiles", "evaluate-profiles"):
         parser = subparsers.add_parser(
             name, help="inspect N6 evidence for provisional profile comparison"
         )
-        for argument in ("directory", "snapshot", "policy", "output"):
+        for argument in ("directory", "snapshot", "output"):
             parser.add_argument("--" + argument, type=Path, required=True)
+        parser.add_argument(
+            "--policy", type=Path, help="override the current policy for a historical replay"
+        )
         parser.add_argument("--expected-split-id")
         parser.add_argument("--expected-dataset-content-hash")
         if name == "match-profiles":
@@ -34,7 +43,11 @@ def _run(args):
     operands = _Operands()
     try:
         snapshot = operands.read(args.snapshot, ProfileSnapshot)
-        policy = operands.read(args.policy, ProfileMatchPolicy)
+        policy = (
+            operands.read(args.policy, ProfileMatchPolicy)
+            if args.policy is not None
+            else ProfileMatchPolicy.model_validate(passive_policy_payload())
+        )
         kwargs = dict(
             expected_split_id=args.expected_split_id,
             expected_dataset_content_hash=args.expected_dataset_content_hash,
@@ -56,3 +69,7 @@ def _run(args):
         )
     except (OSError, ValueError, TypeError, KeyError, AttributeError, OverflowError):
         raise ValueError(args.profile_matching_command + ": invalid_input_or_output") from None
+
+
+def _show_passive_policy(_args):
+    sys.stdout.buffer.write(canonical_payload_bytes(passive_policy_payload()) + b"\n")

@@ -2050,7 +2050,6 @@
           "type": "string"
         },
         "content_hash": {
-          "const": "sha256:b296df5c172d19e9470f64b3546fcb7af54c6623dd5951bc0c652a94e87b95db",
           "title": "Content Hash",
           "type": "string"
         },
@@ -2112,12 +2111,14 @@
           "type": "string"
         },
         "policy_id": {
-          "const": "profile-match-policy-b296df5c172d19e9470f64b3546fcb7af54c6623dd5951bc0c652a94e87b95db",
           "title": "Policy Id",
           "type": "string"
         },
         "policy_version": {
-          "const": "1.0.0",
+          "enum": [
+            "1.0.0",
+            "1.1.0"
+          ],
           "title": "Policy Version",
           "type": "string"
         },

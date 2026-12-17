@@ -7,7 +7,7 @@ from pydantic import Field, StrictBool, model_validator
 from ..calibration.contracts import check_json_size
 from ..profiles.contracts import FeatureName, Finite
 from .contracts import MatchModel
-from .policy_release import approved_policy_payload
+from .policy_release import approved_policy_payload, passive_policy_payload
 
 
 class ProfileMatchPolicyEvaluation(MatchModel):
@@ -95,7 +95,7 @@ class ProfileMatchPolicySource(MatchModel):
 
 class ProfileMatchPolicy(MatchModel):
     calibration_method_release: Literal["n6-calibration-evidence-v1"]
-    content_hash: Literal["sha256:b296df5c172d19e9470f64b3546fcb7af54c6623dd5951bc0c652a94e87b95db"]
+    content_hash: str
     evaluation: ProfileMatchPolicyEvaluation
     feature_names: Annotated[tuple[FeatureName, ...], Field(min_length=22, max_length=22)]
     gates: ProfileMatchPolicyGates
@@ -103,10 +103,8 @@ class ProfileMatchPolicy(MatchModel):
     method_release: Literal["n8-profile-matching-v1"]
     operating_mode: Literal["offline_provisional"]
     parameter_provenance: Literal["software_provisional"]
-    policy_id: Literal[
-        "profile-match-policy-b296df5c172d19e9470f64b3546fcb7af54c6623dd5951bc0c652a94e87b95db"
-    ]
-    policy_version: Literal["1.0.0"]
+    policy_id: str
+    policy_version: Literal["1.0.0", "1.1.0"]
     profile_method_release: Literal["n7-profile-statistics-v1"]
     profile_policy_hash: Literal[
         "sha256:8e805ffb205e7808559c0eac30d286f3395f006c358b100aef1e95fc705ec641"
@@ -121,7 +119,10 @@ class ProfileMatchPolicy(MatchModel):
 
     @model_validator(mode="after")
     def approved(self):
-        if self.model_dump(mode="json") != approved_policy_payload():
+        if self.model_dump(mode="json") not in (
+            approved_policy_payload(),
+            passive_policy_payload(),
+        ):
             raise ValueError("profile match policy is not an approved release")
         check_json_size(self)
         return self

@@ -3,6 +3,7 @@
 from copy import deepcopy
 
 from ..analytical.policy_release import payload_hash
+from ..passive_distance import MAX_BEST_DISTANCE, MIN_RUNNER_UP_MARGIN
 
 POLICY_HASH = "sha256:b296df5c172d19e9470f64b3546fcb7af54c6623dd5951bc0c652a94e87b95db"
 _APPROVED = {
@@ -125,4 +126,17 @@ def approved_policy_payload():
         or value["policy_id"] != "profile-match-policy-" + digest[7:]
     ):
         raise ValueError("unreviewed profile match policy change")
+    return value
+
+
+def passive_policy_payload():
+    """A separately identified policy; never reinterpret the frozen v1 release."""
+    value = approved_policy_payload()
+    value["policy_version"] = "1.1.0"
+    value["gates"]["maximum_best_distance"] = MAX_BEST_DISTANCE
+    value["gates"]["minimum_absolute_margin"] = MIN_RUNNER_UP_MARGIN
+    digest = payload_hash(
+        {k: v for k, v in value.items() if k not in ("policy_id", "content_hash")}
+    )
+    value.update(content_hash=digest, policy_id="profile-match-policy-" + digest[7:])
     return value

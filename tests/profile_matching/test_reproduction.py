@@ -315,3 +315,19 @@ def test_independent_scoring_and_refit_facts_remain_frozen():
             assert all(
                 d["chosen_label"] is None and d["query_feature_values"] is None for d in decisions
             )
+
+
+def test_new_policy_applies_shared_fit_limit_to_general_matcher():
+    from latency_fingerprinting.profile_matching.models import ProfileMatchResult
+    from latency_fingerprinting.profile_matching.policy import ProfileMatchPolicy
+    from latency_fingerprinting.profile_matching.policy_release import passive_policy_payload
+    from latency_fingerprinting.profile_matching.scoring import reconstruct_decision
+
+    old = ProfileMatchResult.model_validate(PAYLOADS["distance-boundary.json"])
+    new = ProfileMatchPolicy.model_validate(passive_policy_payload())
+    decision = reconstruct_decision(old.evidence, old.decision, policy=new)
+    assert old.decision.state == "provisional_match"
+    assert decision["state"] == "unknown"
+    assert decision["best_distance"] == old.decision.best_distance
+    assert decision["reason_codes"] == ["distance_exceeded"]
+    assert decision["common_feature_names"] == list(old.decision.common_feature_names)

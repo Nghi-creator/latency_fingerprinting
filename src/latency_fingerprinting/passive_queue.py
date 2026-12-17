@@ -1,10 +1,10 @@
 """Frozen passive matching for queueing versus variable path delay."""
 
-import math
 from statistics import median
 
+from .passive_distance import acceptance_failures, normalized_distance, number
+
 CAUSES = ("queue", "variable")
-MIN_MARGIN = 0.35
 FEATURE_FLOORS = {
     "roundTripTimeMs": 4,
     "jitterMs": 2,
@@ -14,10 +14,6 @@ FEATURE_FLOORS = {
     "fps": 3,
     "arrival_spread": 10,
 }
-
-
-def number(value):
-    return type(value) in (int, float) and math.isfinite(value)
 
 
 def baseline_features(base, *, frame_timing=None):
@@ -69,16 +65,18 @@ def passive_prediction(features, model):
     if len(keys) < 4 or not {"roundTripTimeMs", "jitterMs"} <= set(keys):
         return {"first": None, "accepted": None, "margin": None}
     distances = {
-        arm: sum(
-            min(6, abs(features[k] - model[k]["centers"][arm]) / model[k]["scale"]) for k in keys
+        arm: normalized_distance(
+            [features[k] for k in keys],
+            [model[k]["centers"][arm] for k in keys],
+            [model[k]["scale"] for k in keys],
         )
-        / len(keys)
         for arm in CAUSES
     }
     best, second = sorted(CAUSES, key=distances.__getitem__)
     margin = distances[second] - distances[best]
     return {
         "first": best if margin > 1e-9 else None,
-        "accepted": best if margin >= MIN_MARGIN else None,
+        "accepted": best if not acceptance_failures(distances[best], margin) else None,
         "margin": round(margin, 6),
+        "best_distance": distances[best],
     }

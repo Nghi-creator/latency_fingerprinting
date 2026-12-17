@@ -90,7 +90,7 @@ def _seal(policy, evidence, model, **fields):
 def _match_profile_snapshot(directory, snapshot, policy, *, query_entry_id, **anchors):
     policy, evidence, records, origin, files = _inspect(directory, snapshot, policy, **anchors)
     query = _query(evidence, records, query_entry_id, "held_out")
-    decision = reconstruct_decision(evidence, query)
+    decision = reconstruct_decision(evidence, query, policy=policy)
     return _seal(policy, evidence, ProfileMatchResult, decision=decision), origin, files
 
 
@@ -152,6 +152,7 @@ def _evaluate_profile_snapshot(directory, snapshot, policy, *, mode, **anchors):
             excluded_group_id=entry.group_id if fold else None,
             refit_id=refit.refit_id if computed else None,
             maximum_feature_rows=5632 - feature_rows,
+            policy=policy,
         )
         feature_rows += sum(
             len(r["features"]) for r in row["candidates"] if r["features"] is not None
