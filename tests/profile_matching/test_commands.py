@@ -224,7 +224,11 @@ def test_official_commands_default_to_current_policy(command, tmp_path, capsys):
     output = tmp_path / "current.json"
     invoke([*args, "--output", output], capsys)
     result = json.loads(output.read_text())
-    assert result["policy"]["policy_version"] == "1.1.0"
+    assert result["policy"]["policy_version"] == "1.2.0"
     assert result["policy"]["gates"]["maximum_best_distance"] == 0.4
     assert result["policy"]["gates"]["minimum_absolute_margin"] == 0.2
-    assert result["policy"]["gates"]["minimum_common_features"] == 17
+    assert result["policy"]["gates"]["minimum_common_features"] == 0
+    assert result["policy"]["gates"]["minimum_common_coverage"] == {
+        "denominator": 1,
+        "numerator": 0,
+    }

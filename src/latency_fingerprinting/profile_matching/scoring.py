@@ -118,9 +118,16 @@ def reconstruct_decision(
         if not prequalified:
             reasons = ["no_compatible_profiles"]
         else:
-            if len(common) < 17:
+            gates = policy.gates if policy is not None else None
+            minimum_count = gates.minimum_common_features if gates is not None else 17
+            fraction = gates.minimum_common_coverage if gates is not None else None
+            numerator, denominator = (
+                (fraction.numerator, fraction.denominator) if fraction else (3, 4)
+            )
+            # A distance is undefined on an empty shared-feature set.
+            if len(common) < max(1, minimum_count):
                 reasons.append("insufficient_common_features")
-            if len(common) * 4 < 22 * 3:
+            if len(common) * denominator < len(FEATURE_NAMES) * numerator:
                 reasons.append("insufficient_common_coverage")
             if not reasons and len(prequalified) * 22 > maximum_feature_rows:
                 raise ValueError("N8 actual feature work exceeds global budget")

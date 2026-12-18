@@ -9,7 +9,7 @@ from ..profiles.commands import _Operands
 from ..profiles.snapshot import ProfileSnapshot
 from .operations import _evaluate_profile_snapshot, _match_profile_snapshot
 from .policy import ProfileMatchPolicy
-from .policy_release import passive_policy_payload
+from .policy_release import current_policy_payload
 
 
 def register_profile_matching_commands(subparsers):
@@ -46,7 +46,7 @@ def _run(args):
         policy = (
             operands.read(args.policy, ProfileMatchPolicy)
             if args.policy is not None
-            else ProfileMatchPolicy.model_validate(passive_policy_payload())
+            else ProfileMatchPolicy.model_validate(current_policy_payload())
         )
         kwargs = dict(
             expected_split_id=args.expected_split_id,
@@ -72,4 +72,4 @@ def _run(args):
 
 
 def _show_passive_policy(_args):
-    sys.stdout.buffer.write(canonical_payload_bytes(passive_policy_payload()) + b"\n")
+    sys.stdout.buffer.write(canonical_payload_bytes(current_policy_payload()) + b"\n")

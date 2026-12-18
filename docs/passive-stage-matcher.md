@@ -20,11 +20,14 @@ and limits before collecting held-out runs. Both passive experiment commands use
 the same 0.4 fit limit and 0.2 runner-up margin with no distance clipping.
 They consume different feature schemas.
 
-The general `match-profiles` and `evaluate-profiles` commands use the new
-policy by default. They share the acceptance limits and keep the existing
-17-of-22 coverage and profile normalization. Use `show-passive-profile-policy`
-to export the current policy. Pass an explicit old `--policy` only when
-reproducing historical results.
+The general `match-profiles` and `evaluate-profiles` commands default to profile
+policy 1.2.0. Once evidence and profiles qualify, they score any nonempty
+intersection of shared supported features, with no 17-of-22 or 75% matching
+gate. They retain the 0.4 fit limit, 0.2 runner-up margin, and profile
+normalization. No shared measurements or no competing label still yields
+unknown. N6 evidence and N7 profile eligibility are unchanged.
+Use `show-passive-profile-policy` to export the current policy. Explicit
+historical policies 1.0.0 and 1.1.0 retain their original coverage gates.
 
 An experiment-only timing vector is not a general matcher input. Evidence must
 meet the general matcher's measurement and coverage contract before a result can

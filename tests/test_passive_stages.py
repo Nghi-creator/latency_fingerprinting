@@ -53,16 +53,20 @@ def test_repo_cli_accepts_label_free_vector(tmp_path, capsys):
     assert main(args) == 1
 
 
-def test_current_profile_policy_shares_limits_and_preserves_coverage():
+def test_current_profile_policy_shares_limits_and_archives_coverage():
     from latency_fingerprinting.profile_matching.policy import ProfileMatchPolicy
     from latency_fingerprinting.profile_matching.policy_release import (
         approved_policy_payload,
+        current_policy_payload,
         passive_policy_payload,
     )
 
     old = ProfileMatchPolicy.model_validate(approved_policy_payload())
-    current = ProfileMatchPolicy.model_validate(passive_policy_payload())
+    previous = ProfileMatchPolicy.model_validate(passive_policy_payload())
+    current = ProfileMatchPolicy.model_validate(current_policy_payload())
     assert current.content_hash != old.content_hash
     assert current.gates.maximum_best_distance == MODEL["max_fit_distance"]
     assert current.gates.minimum_absolute_margin == MODEL["min_runner_up_gap"]
-    assert current.gates.minimum_common_features == old.gates.minimum_common_features == 17
+    assert old.gates.minimum_common_features == previous.gates.minimum_common_features == 17
+    assert current.gates.minimum_common_features == 0
+    assert current.gates.minimum_common_coverage.numerator == 0

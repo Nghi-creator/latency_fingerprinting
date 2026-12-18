@@ -140,3 +140,16 @@ def passive_policy_payload():
     )
     value.update(content_hash=digest, policy_id="profile-match-policy-" + digest[7:])
     return value
+
+
+def current_policy_payload():
+    """Score any nonempty shared feature set, preserving older releases for replay."""
+    value = passive_policy_payload()
+    value["policy_version"] = "1.2.0"
+    value["gates"]["minimum_common_features"] = 0
+    value["gates"]["minimum_common_coverage"] = {"denominator": 1, "numerator": 0}
+    digest = payload_hash(
+        {k: v for k, v in value.items() if k not in ("policy_id", "content_hash")}
+    )
+    value.update(content_hash=digest, policy_id="profile-match-policy-" + digest[7:])
+    return value
