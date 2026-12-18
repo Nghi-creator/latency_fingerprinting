@@ -52,7 +52,8 @@ def test_bitrate_worker_restores_original_encoder_target_when_controller_recover
     worker.poll()
     assert encoder.target == 1_600_000
     assert [line.split()[1:] for line in state.receipt.getvalue().splitlines()] == [
-        ['1', '0', '750000'], ['1', '1', '1600000'],
+        ["1", "0", "750000"],
+        ["1", "1", "1600000"],
     ]
 
 
@@ -127,7 +128,6 @@ def test_held_out_replay_requires_identical_calibration_clip(tmp_path, monkeypat
     for identity in ("game", "game-replay:" + "2" * 64):
         with pytest.raises(ValueError, match="differs"):
             evaluate({**model, "video_source": identity}, [root])
-
 
     distinct = {**model, "video_source": "game-replay:" + "2" * 64}
     assert evaluate(distinct, [root], cross_replay=True)["comparison_scope"] == "cross-replay"

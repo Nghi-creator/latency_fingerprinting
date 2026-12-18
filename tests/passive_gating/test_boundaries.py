@@ -329,9 +329,10 @@ def test_additive_exports_keep_all_32_previous_schema_bytes():
             "integrated-game-cohort-record-v1.schema.json",
         }
     }
+    # Includes the three N8 schemas with the additive policy 1.2.0 enum.
     assert (
         hashlib.sha256(json.dumps(old, sort_keys=True).encode()).hexdigest()
-        == "0ecfacf9a968e43cb6e70b2237855dc54cda2b8f138fbc47e68de1928f0204d9"
+        == "b9bd9836beea81ecd4ec8eb836d6006e456ec00bd7acd4d0c96b5d1d50e7b650"
     )
     for name in additions:
         assert (ROOT / "schemas" / "passive_gating" / name).read_text() == render_schema(

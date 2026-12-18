@@ -220,7 +220,8 @@ def test_one_additive_schema_keeps_previous_37_bytes():
     }
     assert len(previous) == 37
     # Freeze the pre-cadence inventory, including bitrate-v1, independently.
+    # Includes the three N8 schemas with the additive policy 1.2.0 enum.
     assert (
         hashlib.sha256(json.dumps(previous, sort_keys=True).encode()).hexdigest()
-        == "449fce6876f25e8dbf0c279adfeb7cb1a35a5dfe01db9ca6be502ef7993f60ed"
+        == "574705c40ec3207d80da260b3aa97707094fbacf5456ff0441e4e3fda1de516d"
     )

@@ -317,7 +317,8 @@ def test_additive_schema_preserves_all_previous_38_bytes():
         }
     }
     assert len(previous) == 38
+    # Includes the three N8 schemas with the additive policy 1.2.0 enum.
     assert (
         hashlib.sha256(json.dumps(previous, sort_keys=True).encode()).hexdigest()
-        == "b1be216932206f5d897851eb4913f0a315a43ef5994668020c2789777a1f3364"
+        == "fcab5847a546b48515f265484c0b2043059702d063920ebb431d7d1cdf065632"
     )
