@@ -211,7 +211,7 @@ class ProfileMatchResult(ResultBase):
             or decision.refit_id is not None
         ):
             raise ValueError("ordinary match cannot borrow a refit")
-        same(decision, reconstruct_decision(self.evidence, decision))
+        same(decision, reconstruct_decision(self.evidence, decision, policy=self.policy))
         self.identity("profile-match-")
         return self
 
@@ -269,10 +269,14 @@ class ProfileEvaluationResult(ResultBase):
                     excluded_group_id=entry.group_id,
                     refit_id=identifier,
                     maximum_feature_rows=5632 - feature_rows,
+                    policy=self.policy,
                 )
             else:
                 expected = reconstruct_decision(
-                    self.evidence, decision, maximum_feature_rows=5632 - feature_rows
+                    self.evidence,
+                    decision,
+                    maximum_feature_rows=5632 - feature_rows,
+                    policy=self.policy,
                 )
             feature_rows += sum(
                 len(row["features"])

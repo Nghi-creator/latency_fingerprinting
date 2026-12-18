@@ -1,13 +1,15 @@
 # Latency Fingerprinting
 
-A detached Python research core for interpreting latency changes from recorded
-perturbation-response experiments. Pixelated Studio Edition is the first telemetry
-producer and integration testbed.
+A Python research core for diagnosing latency from passive telemetry. Pixelated
+Studio Edition is the telemetry producer and testbed. The primary workflow
+compares recorded browser observations to calibrated fingerprints and can
+abstain when the evidence is too close. It does not change bitrate, frame rate,
+or the network. Scores are similarities, not probabilities or causal proof.
 
-The offline pipeline validates observation windows, derives a response vector,
-compares compatible stored fingerprints, and returns an interpretable match or
-`unknown`. Match strength is a similarity measure, not a calibrated probability
-or proof of a bottleneck's cause.
+Earlier perturbation-response contracts and evidence readers remain available to
+reproduce historical work. The active N11 runners are separate in the
+[probe archive](experiments/n11/archived_probes/README.md), not part of the
+installed matcher or the primary workflow.
 
 ## Install
 
@@ -21,7 +23,19 @@ python -m pip install -e '.[dev]'
 
 ## Quick start
 
-Validate a current observation pair and derive its analytical response:
+Fit separate passive examples, then score a held-out browser observation:
+
+```sh
+latency-fingerprint fit-passive-queue \
+  --queue queue-1.json --queue queue-2.json \
+  --variable delay-1.json --variable delay-2.json > passive-model.json
+latency-fingerprint match-passive-queue baseline.json --model passive-model.json
+```
+
+Input is one JSON object per observation with ordinary `browser_samples` and
+optional `video_frame_timing`. See the [passive matcher guide](docs/analysis/PASSIVE_QUEUE_MATCHING.md).
+
+To reproduce earlier paired evidence offline:
 
 ```sh
 latency-fingerprint validate fixtures/observation-v2/synthetic-pair.json

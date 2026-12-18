@@ -146,7 +146,7 @@ also apply. Binding releases keep calibration inputs for each method distinct.
    evidence appropriate to that design. Keep the existing all-fold requirement
    and an untouched evaluation.
 
-`experiments/plan_shared_window_precision.py` checks the supplied fitting file's
+`experiments/planning/plan_shared_window_precision.py` checks the supplied fitting file's
 SHA-256, then reports the nominal margin, center uncertainty penalty and query
 uncertainty penalty for both rivals in each fitting fold. Its duration scenarios
 hold the observed rate midpoints constant and add explicit timing and counter

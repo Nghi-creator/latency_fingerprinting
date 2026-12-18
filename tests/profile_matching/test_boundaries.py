@@ -171,6 +171,32 @@ def test_supported_candidates_share_one_mask_in_full_roots(asymmetric):
         )
     actual = ProfileMatchResult.model_validate(root_seal(p))
     assert actual.decision.common_feature_names == tuple(common)
+    if asymmetric:
+        from latency_fingerprinting.profile_matching.policy import ProfileMatchPolicy
+        from latency_fingerprinting.profile_matching.policy_release import current_policy_payload
+        from latency_fingerprinting.profile_matching.scoring import reconstruct_decision
+
+        current = ProfileMatchPolicy.model_validate(current_policy_payload())
+        result = reconstruct_decision(actual.evidence, actual.decision, policy=current)
+        assert result["common_feature_names"] == common
+        assert len(result["ranked_profile_ids"]) == 2
+        assert all(row["weight_sum"] == 13 for row in result["candidates"])
+        assert "insufficient_common_features" not in result["reason_codes"]
+        assert "insufficient_common_coverage" not in result["reason_codes"]
+
+        unavailable = []
+        for profile in actual.evidence.snapshot.profiles:
+            features = {
+                key: feature.model_copy(update={"state": "excluded", "weight": 0.0})
+                for key, feature in profile.features.items()
+            }
+            unavailable.append(profile.model_copy(update={"features": features}))
+        empty = reconstruct_decision(
+            actual.evidence, actual.decision, profiles=unavailable, policy=current
+        )
+        assert empty["state"] == "unknown"
+        assert empty["reason_codes"] == ["insufficient_common_features"]
+        assert empty["best_distance"] is None
 
 
 @pytest.mark.parametrize(

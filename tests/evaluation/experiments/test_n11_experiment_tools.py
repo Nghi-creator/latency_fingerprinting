@@ -11,7 +11,8 @@ import pytest
 
 
 def tool(name):
-    path = Path(__file__).resolve().parents[3] / "experiments" / (name + ".py")
+    group = "planning" if name == "plan_shared_window_precision" else "verification"
+    path = Path(__file__).resolve().parents[3] / "experiments" / group / (name + ".py")
     spec = importlib.util.spec_from_file_location(name, path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)

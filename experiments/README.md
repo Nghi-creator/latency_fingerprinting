@@ -4,6 +4,17 @@ This directory retains sanitized recorded evidence and reusable acquisition tool
 Synthetic regression inputs belong in [`fixtures/`](../fixtures/README.md);
 raw/private captures and session notes remain ignored.
 
+## Active tools
+
+- [Runners](runners/): experiment execution and bounded CPU pressure.
+- [Planning](planning/): precision and workload allocation.
+- [Verification](verification/): replay, checksums, archives, and analysis checks.
+
+Use the paths under the folders above. Three source-bound tools
+stay at their original paths: `combined_resource_study.py`,
+`cross_session_study.py`, and `run_study_job.py`.
+Recorded runs and their folder names are unchanged.
+
 | Directory | Scope |
 | --- | --- |
 | [`n11/physical-transfer-pxt1/`](n11/physical-transfer-pxt1/README.md) | Completed frozen-fit transfer across three same-host/boot sleep/wake sessions: 18 verified queries, 13 correct / 5 abstain / 0 incorrect |
@@ -17,24 +28,27 @@ Original P0 runs and their frozen processing procedure are retained under
 [legacy guide](../legacy/README.md). They do not qualify current contracts or
 production behavior.
 
-[`bounded_cpu_pressure.py`](bounded_cpu_pressure.py) and
-[`record_bundle_checksums.py`](record_bundle_checksums.py) are shared capture
-utilities. They remain outside `p0/`; callers supply the run directory explicitly.
+[`runners/bounded_cpu_pressure.py`](runners/bounded_cpu_pressure.py) and
+[`verification/record_bundle_checksums.py`](verification/record_bundle_checksums.py) are shared capture
+utilities. Callers supply the run directory explicitly.
+
+The [N11 queue-only runner](n11/queue_only/README.md) compares controlled
+video queue overflow against clean controls in the owned local Pixelated fixture.
 
 N11 operator utilities are also tracked here:
 
 - [`n11/physical_challenges/`](n11/physical_challenges/README.md) groups the current
   mixed/changing source replay, pilot preparation, prospective study execution
   and lineage checks. Recorded outcomes live in the separate result bundles above.
-- `plan_shared_window_precision.py` and `plan_encoded_event_precision.py` prepare
+- `planning/plan_shared_window_precision.py` and `planning/plan_encoded_event_precision.py` prepare
   engineering precision allocations; they do not collect data or establish native
   qualification. Earlier frozen allocations remain private historical evidence.
 
-- [`verify_native_exports.py`](verify_native_exports.py) replays a condition case's
+- [`verification/verify_native_exports.py`](verification/verify_native_exports.py) replays a condition case's
   source hashes, native/phase receipt links, producer condition inspector, SDK/CLI
   windows and N2/N3 response. Its default is read-only. `--write-derived` creates
   missing derived files exclusively for the fixed condition-plan recipe.
-- [`archive_evidence.py`](archive_evidence.py) creates an exclusive local archive
+- [`verification/archive_evidence.py`](verification/archive_evidence.py) creates an exclusive local archive
   with a checksum manifest and verifies every member; it can also verify an
   existing archive and bind a prior archive by its expected SHA-256.
 - [`run_study_job.py`](run_study_job.py) supervises one bounded POSIX command in
@@ -43,22 +57,22 @@ N11 operator utilities are also tracked here:
 
 See the [N11 operator tools guide](../docs/evaluation/operations/N11_OPERATOR_TOOLS.md).
 The [engineering pipeline qualification](../docs/evaluation/operations/N11_PIPELINE_QUALIFICATION.md)
-uses `qualify_resource_pipeline.py` for separate counter-specific projection,
+uses `verification/qualify_resource_pipeline.py` for separate counter-specific projection,
 fitting and truth-free scoring. Its engineering-only acquisitions are excluded
 from prospective studies; accuracy is not a qualification gate.
 
-`diagnose_counter_specific_fit.py` reconstructs a SHA-256-bound frozen fitting
+`verification/diagnose_counter_specific_fit.py` reconstructs a SHA-256-bound frozen fitting
 artifact's distance bounds and per-coordinate separation margins. Its midpoint
 and shared-query calculations are explicitly post hoc explanatory checks, never
 replacement predictions, calibrated thresholds or held-out validation. It opens
 only the supplied fitting artifact and writes an exclusive separate output directory.
 Frozen historical scripts and private study assignments remain in ignored `local/`.
 
-`check_resource_inspector.py --producer ROOT` exercises source inspector replay
+`verification/check_resource_inspector.py --producer ROOT` exercises source inspector replay
 and resource/raw-byte tamper rejection with synthetic producer fixtures. It runs
 no acquisition and requires an explicitly selected producer checkout.
 
-`check_event_span_challenges.py --study PATH --expected-fit-sha256 HASH`
+`verification/check_event_span_challenges.py --study PATH --expected-fit-sha256 HASH`
 replays frozen event-span query predictions, checks missing and inconsistent
 source evidence, and exercises an arithmetic rate hull spanning the supplied
 query conditions. Derived inputs stay in memory. The output distinguishes

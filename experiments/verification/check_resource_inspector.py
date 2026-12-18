@@ -7,7 +7,10 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from verify_native_exports import replay_inspector
+if __package__:
+    from .verify_native_exports import replay_inspector
+else:
+    from verify_native_exports import replay_inspector
 
 
 def check_resource_inspector(tmp_path, producer):

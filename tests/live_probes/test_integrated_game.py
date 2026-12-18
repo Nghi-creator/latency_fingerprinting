@@ -218,7 +218,8 @@ def test_all_previous_39_schema_bytes_preserved():
     }
     assert len(previous) == 39
     # Independently pinned before this root was added.
+    # Includes the three N8 schemas with the additive policy 1.2.0 enum.
     assert (
         hashlib.sha256(json.dumps(previous, sort_keys=True).encode()).hexdigest()
-        == "ba38ee2630d7cb437b175d3be5c43fe761eda7d35c3a8028d8b82b37b796aece"
+        == "8e5694ab5653d4952bd4d3c2394e64fc2f146d1eb79fc9a9795d84bc3637a9db"
     )

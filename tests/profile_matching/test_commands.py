@@ -1,5 +1,6 @@
 """N8 command parity, private errors and protected no-follow output boundaries."""
 
+import json
 import os
 import shutil
 import stat
@@ -213,3 +214,21 @@ def test_missing_or_invalid_required_arguments_are_syntax_errors(args, capsys):
         main(args)
     assert error.value.code == 2
     assert capsys.readouterr().out == ""
+
+
+@pytest.mark.parametrize("command", ["match-profiles", "evaluate-profiles"])
+def test_official_commands_default_to_current_policy(command, tmp_path, capsys):
+    args, _ = arguments(tmp_path, command)
+    idx = args.index("--policy")
+    del args[idx : idx + 2]
+    output = tmp_path / "current.json"
+    invoke([*args, "--output", output], capsys)
+    result = json.loads(output.read_text())
+    assert result["policy"]["policy_version"] == "1.2.0"
+    assert result["policy"]["gates"]["maximum_best_distance"] == 0.4
+    assert result["policy"]["gates"]["minimum_absolute_margin"] == 0.2
+    assert result["policy"]["gates"]["minimum_common_features"] == 0
+    assert result["policy"]["gates"]["minimum_common_coverage"] == {
+        "denominator": 1,
+        "numerator": 0,
+    }

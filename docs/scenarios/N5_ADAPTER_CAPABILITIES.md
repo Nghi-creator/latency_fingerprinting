@@ -33,7 +33,7 @@ not establish Linux availability or a verified live effect on this host.
   not export tokens, ICE credentials, addresses or raw session identifiers.
 - `scripts/shared/smokeCleanup.mjs` attempts all registered cleanup actions and
   records failures. It does not itself impose deadlines or verify restoration.
-- `experiments/bounded_cpu_pressure.py` in the core has 30–300 s and 1–8 worker
+- `experiments/runners/bounded_cpu_pressure.py` in the core has 30–300 s and 1–8 worker
   limits and an experiment-only acknowledgement. Its joins are not bounded and
   it lacks crash recovery or phase worker-CPU measurement. Do not directly launch
   it and claim N5 cleanup/effect verification; reuse/adapt the approach under

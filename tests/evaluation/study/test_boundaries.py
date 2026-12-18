@@ -22,9 +22,10 @@ def test_all_forty_old_schema_bytes_remain_pinned():
         if p.parent.name != "evaluation"
     }
     assert len(old) == 40
+    # Includes the three N8 schemas with the additive policy 1.2.0 enum.
     assert (
         hashlib.sha256(json.dumps(old, sort_keys=True).encode()).hexdigest()
-        == "ac428fe73226bf8a3e27f2b32cd6d7b05dc56e9efc699a62b7b9a0a7319ecb87"
+        == "87a86d19db9ed8dd3c657c6bca13782f90aa93c58972767ab9ad4aeee60d7c54"
     )
 
 

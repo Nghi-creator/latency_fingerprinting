@@ -1,5 +1,6 @@
 """Pure label-blind scoring and exact reconstruction from retained declared values."""
 
+from ..passive_distance import acceptance_failures
 from ..profiles.arithmetic import ratio
 from ..profiles.policy_release import FEATURE_NAMES
 from .arithmetic import deviation, margin, mean, standardize
@@ -31,6 +32,7 @@ def reconstruct_decision(
     excluded_group_id=None,
     refit_id=None,
     maximum_feature_rows=5632,
+    policy=None,
 ):
     declaration, entry = evidence.entry(query.query_entry_id)
     if mode == "leave_training_group_out" and (
@@ -116,9 +118,16 @@ def reconstruct_decision(
         if not prequalified:
             reasons = ["no_compatible_profiles"]
         else:
-            if len(common) < 17:
+            gates = policy.gates if policy is not None else None
+            minimum_count = gates.minimum_common_features if gates is not None else 17
+            fraction = gates.minimum_common_coverage if gates is not None else None
+            numerator, denominator = (
+                (fraction.numerator, fraction.denominator) if fraction else (3, 4)
+            )
+            # A distance is undefined on an empty shared-feature set.
+            if len(common) < max(1, minimum_count):
                 reasons.append("insufficient_common_features")
-            if len(common) * 4 < 22 * 3:
+            if len(common) * denominator < len(FEATURE_NAMES) * numerator:
                 reasons.append("insufficient_common_coverage")
             if not reasons and len(prequalified) * 22 > maximum_feature_rows:
                 raise ValueError("N8 actual feature work exceeds global budget")
@@ -167,12 +176,14 @@ def reconstruct_decision(
     runner = ranked[1] if len(ranked) > 1 else None
     gap = margin(runner["distance"], best["distance"]) if runner else None
     if ranked:
-        if len(ranked) < 2:
-            reasons.append("no_competing_label")
-        if best["distance"] > 3.0:
-            reasons.append("distance_exceeded")
-        if runner and gap < 0.25:
-            reasons.append("ambiguous_labels")
+        reasons.extend(
+            acceptance_failures(
+                best["distance"],
+                gap,
+                max_fit=policy.gates.maximum_best_distance if policy is not None else 3.0,
+                min_margin=policy.gates.minimum_absolute_margin if policy is not None else 0.25,
+            )
+        )
     return dict(
         query_entry_id=entry.entry_id,
         query_artifact_id=declaration.artifact_id,

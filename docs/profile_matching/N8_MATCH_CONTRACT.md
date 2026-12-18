@@ -230,6 +230,14 @@ A single label is always unknown, even at zero distance. Ties are always unknown
 An unknown may have a best label for inspection but never a chosen label. No other
 reason, state, score normalization or hidden gate is part of this release.
 
+### Current command policy
+
+New runs default to policy 1.2.0, which has no minimum count or percentage
+beyond requiring a nonempty common mask for a defined score. The fit limit
+is 0.40 and the minimum runner-up gap is 0.20. The decision steps above
+describe the frozen 1.0.0 release; 1.1.0 applies the 0.40/0.20 limits but keeps
+the historical coverage gate. N6 and N7 eligibility are independent.
+
 ## Frozen interfaces and output bounds
 
 ```python
