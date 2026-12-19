@@ -6,7 +6,8 @@ from typing import Literal
 
 from pydantic import FieldSerializationInfo, field_serializer, field_validator, model_validator
 
-from ..analytical.policy_release import approved_policy_payload, payload_hash
+from ..json_io import payload_hash
+from .analytical_policy_release import approved_policy_payload
 from .common import FiniteFloat, PositiveFiniteFloat, PositiveInt, UnitInterval
 from .measurement import AggregationKind, MetricName, MetricSource, MetricUnit, SemanticVersion
 from .v2_common import ContentHash, RegistryReference, V2Model

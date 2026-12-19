@@ -6,10 +6,10 @@ import pytest
 from jsonschema import Draft202012Validator
 from pydantic import ValidationError
 
-from latency_fingerprinting.analytical import policy_release
 from latency_fingerprinting.cli import main
 from latency_fingerprinting.json_io import canonical_json
 from latency_fingerprinting.models import FeaturePolicyV1
+from latency_fingerprinting.models import analytical_policy_release as policy_release
 
 from .cases import POLICY_SPEC, canonical, policy_payload
 

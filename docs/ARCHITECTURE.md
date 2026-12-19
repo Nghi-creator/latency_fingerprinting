@@ -41,8 +41,10 @@ feature policy. Neither path silently changes the other's metric meanings.
 - `models/` contains shared foundations and current strict versioned records,
   and re-exports supported P0 models for public import compatibility. Generated JSON Schemas check shape;
   Python validators also enforce cross-field and numerical consistency.
-- `analytical/` derives v2 responses, validates stored fingerprints, checks
-  compatibility and computes conservative similarity decisions.
+- `legacy/src/latency_fingerprinting/probe/analytical/` contains the retired v2
+  probe analyzer. Its historical import path and replay commands remain supported.
+  The frozen policy required by calibration validation lives in
+  `models/analytical_policy_release.py`; passive matching lives in `profile_matching/`.
 - `legacy/src/latency_fingerprinting/p0/` contains the original comparability,
   normalization, repository, pipeline and matcher. The main package's `p0/` holds
   only a source-checkout import bridge; wheels ship the implementation under its

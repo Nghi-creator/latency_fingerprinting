@@ -24,3 +24,15 @@ def test_canonical_schemas_are_split_without_losing_portable_exports(tmp_path):
     assert {p.relative_to(tmp_path).as_posix() for p in paths} == set(SCHEMA_MODELS)
     assert len(paths) == 42
     assert schema_drift(tmp_path) == {}
+
+
+def test_probe_analyzer_is_archived_without_changing_legacy_imports():
+    from latency_fingerprinting.analytical import matching, policy_release
+    from latency_fingerprinting.models import analytical_policy_release
+
+    assert not (ROOT / "src/latency_fingerprinting/analytical").exists()
+    assert Path(matching.__file__).is_relative_to(
+        ROOT / "legacy/src/latency_fingerprinting/probe/analytical"
+    )
+    archived_release = policy_release.approved_policy_payload
+    assert archived_release is analytical_policy_release.approved_policy_payload
