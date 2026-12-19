@@ -36,3 +36,13 @@ def test_probe_analyzer_is_archived_without_changing_legacy_imports():
     )
     archived_release = policy_release.approved_policy_payload
     assert archived_release is analytical_policy_release.approved_policy_payload
+
+
+def test_live_probes_are_archived_without_changing_evidence_model_identity():
+    from latency_fingerprinting.live_probes import LiveProbeEvidence, inspection
+
+    assert not (ROOT / "src/latency_fingerprinting/live_probes").exists()
+    assert Path(inspection.__file__).is_relative_to(
+        ROOT / "legacy/src/latency_fingerprinting/probe/live_probes"
+    )
+    assert SCHEMA_MODELS["live_probes/live-probe-evidence-v1.schema.json"] is LiveProbeEvidence

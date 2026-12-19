@@ -45,6 +45,9 @@ feature policy. Neither path silently changes the other's metric meanings.
   probe analyzer. Its historical import path and replay commands remain supported.
   The frozen policy required by calibration validation lives in
   `models/analytical_policy_release.py`; passive matching lives in `profile_matching/`.
+- `legacy/src/latency_fingerprinting/probe/live_probes/` preserves the historical
+  live-probe evidence models, inspection commands, and study replay. It retains
+  its original import path for CLI and schema compatibility.
 - `legacy/src/latency_fingerprinting/p0/` contains the original comparability,
   normalization, repository, pipeline and matcher. The main package's `p0/` holds
   only a source-checkout import bridge; wheels ship the implementation under its

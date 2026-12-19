@@ -12,8 +12,8 @@ if _package_dir.parent.name == "src" and not (_package_dir / "p0").is_dir():
     if (_legacy_dir / "p0" / "__init__.py").is_file():
         __path__.append(str(_legacy_dir))
 
-# Preserve the historical analyzer import path in source and editable installs.
-if _package_dir.parent.name == "src" and not (_package_dir / "analytical").is_dir():
+# Preserve historical analyzer and live-probe imports in source and editable installs.
+if _package_dir.parent.name == "src":
     _probe_archive = _package_dir.parent.parent / "legacy" / "src" / _package_dir.name / "probe"
     if (_probe_archive / "analytical" / "__init__.py").is_file():
         __path__.append(str(_probe_archive))
