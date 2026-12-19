@@ -7,7 +7,12 @@ from pydantic import Field, StrictBool, model_validator
 from ..calibration.contracts import check_json_size
 from ..profiles.contracts import FeatureName, Finite
 from .contracts import MatchModel
-from .policy_release import approved_policy_payload, current_policy_payload, passive_policy_payload
+from .policy_release import (
+    approved_policy_payload,
+    current_policy_payload,
+    full_registry_passive_policy_payload,
+    passive_policy_payload,
+)
 
 
 class ProfileMatchPolicyEvaluation(MatchModel):
@@ -104,7 +109,13 @@ class ProfileMatchPolicy(MatchModel):
     operating_mode: Literal["offline_provisional"]
     parameter_provenance: Literal["software_provisional"]
     policy_id: str
-    policy_version: Literal["1.0.0", "1.1.0", "1.2.0"]
+    policy_version: Literal["1.0.0", "1.1.0", "1.2.0", "1.3.0"]
+    scoring_feature_names: (
+        Annotated[tuple[FeatureName, ...], Field(min_length=12, max_length=12)] | None
+    ) = Field(default=None, exclude_if=lambda value: value is None)
+    diagnostic_feature_names: (
+        Annotated[tuple[FeatureName, ...], Field(min_length=10, max_length=10)] | None
+    ) = Field(default=None, exclude_if=lambda value: value is None)
     profile_method_release: Literal["n7-profile-statistics-v1"]
     profile_policy_hash: Literal[
         "sha256:8e805ffb205e7808559c0eac30d286f3395f006c358b100aef1e95fc705ec641"
@@ -122,6 +133,7 @@ class ProfileMatchPolicy(MatchModel):
         if self.model_dump(mode="json") not in (
             approved_policy_payload(),
             passive_policy_payload(),
+            full_registry_passive_policy_payload(),
             current_policy_payload(),
         ):
             raise ValueError("profile match policy is not an approved release")

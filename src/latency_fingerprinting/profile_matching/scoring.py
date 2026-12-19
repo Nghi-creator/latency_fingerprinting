@@ -100,11 +100,16 @@ def reconstruct_decision(
         rows.append(row)
         if not codes:
             prequalified.append((profile, row))
+    scoring_features = (
+        policy.scoring_feature_names
+        if policy is not None and policy.scoring_feature_names is not None
+        else FEATURE_NAMES
+    )
     common = []
     if not reasons and prequalified:
         common = [
             name
-            for name in FEATURE_NAMES
+            for name in scoring_features
             if values[name] is not None
             and all(
                 p.features[name].state == "supported"
@@ -113,7 +118,7 @@ def reconstruct_decision(
                 for p, _ in prequalified
             )
         ]
-    coverage = ratio(len(common), 22)
+    coverage = ratio(len(common), len(scoring_features))
     if not reasons:
         if not prequalified:
             reasons = ["no_compatible_profiles"]
@@ -127,7 +132,7 @@ def reconstruct_decision(
             # A distance is undefined on an empty shared-feature set.
             if len(common) < max(1, minimum_count):
                 reasons.append("insufficient_common_features")
-            if len(common) * denominator < len(FEATURE_NAMES) * numerator:
+            if len(common) * denominator < len(scoring_features) * numerator:
                 reasons.append("insufficient_common_coverage")
             if not reasons and len(prequalified) * 22 > maximum_feature_rows:
                 raise ValueError("N8 actual feature work exceeds global budget")
@@ -139,12 +144,15 @@ def reconstruct_decision(
                 for name in FEATURE_NAMES:
                     feature = profile.features[name]
                     codes = []
-                    if values[name] is None:
-                        codes.append("query_feature_missing")
-                    if feature.state != "supported":
-                        codes.append("profile_feature_excluded")
-                    if not codes and name not in common:
-                        codes.append("not_common_feature")
+                    if name not in scoring_features:
+                        codes.append("diagnostic_only")
+                    else:
+                        if values[name] is None:
+                            codes.append("query_feature_missing")
+                        if feature.state != "supported":
+                            codes.append("profile_feature_excluded")
+                        if not codes and name not in common:
+                            codes.append("not_common_feature")
                     absolute = standardized = None
                     if not codes:
                         absolute = deviation(values[name], feature.center)

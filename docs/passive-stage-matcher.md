@@ -21,13 +21,18 @@ the same 0.4 fit limit and 0.2 runner-up margin with no distance clipping.
 They consume different feature schemas.
 
 The general `match-profiles` and `evaluate-profiles` commands default to profile
-policy 1.2.0. Once evidence and profiles qualify, they score any nonempty
-intersection of shared supported features, with no 17-of-22 or 75% matching
-gate. They retain the 0.4 fit limit, 0.2 runner-up margin, and profile
-normalization. No shared measurements or no competing label still yields
-unknown. N6 evidence and N7 profile eligibility are unchanged.
+policy 1.3.0. It exports all 22 registry features and explicitly lists the 12
+`scoring_feature_names` and 10 `diagnostic_feature_names`. Diagnostic metrics
+remain in the query and candidate audit rows, but never contribute to distance
+or replace a missing scoring metric. Once evidence and profiles qualify, the
+matcher scores the nonempty shared supported subset of the 12 scoring metrics.
+The 0.4 fit limit, 0.2 runner-up margin, normalization, N6 evidence and N7 profile
+eligibility are unchanged. No shared scoring measurements or no competing
+label still yields unknown. N7 may still require more than 12 supported
+measurements at build time; this policy changes scoring, not training eligibility.
 Use `show-passive-profile-policy` to export the current policy. Explicit
-historical policies 1.0.0 and 1.1.0 retain their original coverage gates.
+historical policy 1.2.0 still scores the entire shared registry, and 1.0.0/1.1.0
+retain their original coverage gates.
 
 An experiment-only timing vector is not a general matcher input. Evidence must
 meet the general matcher's measurement and coverage contract before a result can

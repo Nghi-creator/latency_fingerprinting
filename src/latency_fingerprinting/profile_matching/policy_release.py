@@ -142,12 +142,45 @@ def passive_policy_payload():
     return value
 
 
-def current_policy_payload():
-    """Score any nonempty shared feature set, preserving older releases for replay."""
+def full_registry_passive_policy_payload():
+    """Frozen 1.2.0 full-registry replay policy."""
     value = passive_policy_payload()
     value["policy_version"] = "1.2.0"
     value["gates"]["minimum_common_features"] = 0
     value["gates"]["minimum_common_coverage"] = {"denominator": 1, "numerator": 0}
+    digest = payload_hash(
+        {k: v for k, v in value.items() if k not in ("policy_id", "content_hash")}
+    )
+    value.update(content_hash=digest, policy_id="profile-match-policy-" + digest[7:])
+    return value
+
+
+# A fixed policy-wide list, not a per-label mask. Registry order is deliberate.
+SCORING_FEATURES = (
+    "client.decode_time_mean_ms",
+    "client.frames_dropped_rate_fps",
+    "client.jitter_buffer_delay_mean_ms",
+    "client.received_bitrate_kbps",
+    "encoder.frames_dropped_rate_fps",
+    "encoder.queue_level_buffers",
+    "host.camera_cpu_percent",
+    "host.game_cpu_percent",
+    "host.node_cpu_percent",
+    "transport.jitter_ms",
+    "transport.packets_lost_rate_per_s",
+    "transport.round_trip_time_ms",
+)
+DIAGNOSTIC_FEATURES = tuple(
+    name for name in _APPROVED["feature_names"] if name not in SCORING_FEATURES
+)
+
+
+def current_policy_payload():
+    """Score only the selected metrics; retain the rest for diagnostics."""
+    value = full_registry_passive_policy_payload()
+    value["policy_version"] = "1.3.0"
+    value["scoring_feature_names"] = list(SCORING_FEATURES)
+    value["diagnostic_feature_names"] = list(DIAGNOSTIC_FEATURES)
     digest = payload_hash(
         {k: v for k, v in value.items() if k not in ("policy_id", "content_hash")}
     )

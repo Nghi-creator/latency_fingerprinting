@@ -173,10 +173,12 @@ def test_supported_candidates_share_one_mask_in_full_roots(asymmetric):
     assert actual.decision.common_feature_names == tuple(common)
     if asymmetric:
         from latency_fingerprinting.profile_matching.policy import ProfileMatchPolicy
-        from latency_fingerprinting.profile_matching.policy_release import current_policy_payload
+        from latency_fingerprinting.profile_matching.policy_release import (
+            full_registry_passive_policy_payload,
+        )
         from latency_fingerprinting.profile_matching.scoring import reconstruct_decision
 
-        current = ProfileMatchPolicy.model_validate(current_policy_payload())
+        current = ProfileMatchPolicy.model_validate(full_registry_passive_policy_payload())
         result = reconstruct_decision(actual.evidence, actual.decision, policy=current)
         assert result["common_feature_names"] == common
         assert len(result["ranked_profile_ids"]) == 2
@@ -368,3 +370,62 @@ def test_one_supported_label_remains_unknown_even_at_zero_distance():
         reason_codes=["no_competing_label"],
     )
     assert ProfileMatchResult.model_validate(root_seal(p)).decision.best_distance == 0.0
+
+
+def test_selected_policy_keeps_diagnostics_out_of_distances_and_ranking():
+    from latency_fingerprinting.profile_matching.policy import ProfileMatchPolicy
+    from latency_fingerprinting.profile_matching.policy_release import (
+        DIAGNOSTIC_FEATURES,
+        SCORING_FEATURES,
+        current_policy_payload,
+        full_registry_passive_policy_payload,
+    )
+    from latency_fingerprinting.profile_matching.scoring import reconstruct_decision
+
+    actual = ProfileMatchResult.model_validate(match())
+    current = ProfileMatchPolicy.model_validate(current_policy_payload())
+    historical = ProfileMatchPolicy.model_validate(full_registry_passive_policy_payload())
+    assert "scoring_feature_names" not in historical.model_dump(mode="json")
+    legacy = reconstruct_decision(actual.evidence, actual.decision, policy=historical)
+    assert tuple(legacy["common_feature_names"]) == tuple(NAMES)
+
+    decision = reconstruct_decision(actual.evidence, actual.decision, policy=current)
+    assert tuple(decision["common_feature_names"]) == SCORING_FEATURES
+    assert decision["common_coverage"]["denominator"] == 12
+    assert set(decision["query_feature_values"]) == set(NAMES)
+    for row in decision["candidates"]:
+        assert row["weight_sum"] == 12
+        for name in DIAGNOSTIC_FEATURES:
+            feature = row["features"][name]
+            assert feature["reason_codes"] == ["diagnostic_only"]
+            assert feature["applied_weight"] == 0
+            assert feature["standardized_deviation"] is None
+
+    values = dict(actual.decision.query_feature_values)
+    for name in DIAGNOSTIC_FEATURES:
+        values[name] += 10_000
+    changed_query = actual.decision.model_copy(update={"query_feature_values": values})
+    changed = reconstruct_decision(actual.evidence, changed_query, policy=current)
+    for key in ("best_distance", "runner_up_distance", "ranked_profile_ids", "chosen_label"):
+        assert changed[key] == decision[key]
+    assert changed["query_feature_values"] == values
+
+    diagnostic_only = [
+        p.model_copy(
+            update={
+                "features": {
+                    name: feature.model_copy(update={"state": "excluded", "weight": 0.0})
+                    if name in SCORING_FEATURES
+                    else feature
+                    for name, feature in p.features.items()
+                }
+            }
+        )
+        for p in actual.evidence.snapshot.profiles
+    ]
+    missing = reconstruct_decision(
+        actual.evidence, actual.decision, profiles=diagnostic_only, policy=current
+    )
+    assert missing["state"] == "unknown"
+    assert missing["common_feature_names"] == []
+    assert missing["reason_codes"] == ["insufficient_common_features"]

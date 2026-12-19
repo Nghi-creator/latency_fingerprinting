@@ -1199,7 +1199,8 @@
             "enum": [
               "query_feature_missing",
               "profile_feature_excluded",
-              "not_common_feature"
+              "not_common_feature",
+              "diagnostic_only"
             ],
             "type": "string"
           },
@@ -2053,6 +2054,47 @@
           "title": "Content Hash",
           "type": "string"
         },
+        "diagnostic_feature_names": {
+          "anyOf": [
+            {
+              "items": {
+                "enum": [
+                  "client.available_incoming_bitrate_kbps",
+                  "client.decode_time_mean_ms",
+                  "client.frames_decoded_rate_fps",
+                  "client.frames_dropped_rate_fps",
+                  "client.freeze_count_rate_per_min",
+                  "client.freeze_duration_rate_ms_per_s",
+                  "client.jitter_buffer_delay_mean_ms",
+                  "client.received_bitrate_kbps",
+                  "client.received_fps",
+                  "encoder.frames_dropped_rate_fps",
+                  "encoder.frames_in_rate_fps",
+                  "encoder.frames_out_rate_fps",
+                  "encoder.queue_level_buffers",
+                  "host.camera_cpu_percent",
+                  "host.camera_rss_mib",
+                  "host.game_cpu_percent",
+                  "host.game_rss_mib",
+                  "host.node_cpu_percent",
+                  "host.node_rss_mib",
+                  "transport.jitter_ms",
+                  "transport.packets_lost_rate_per_s",
+                  "transport.round_trip_time_ms"
+                ],
+                "type": "string"
+              },
+              "maxItems": 10,
+              "minItems": 10,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Diagnostic Feature Names"
+        },
         "evaluation": {
           "$ref": "#/$defs/ProfileMatchPolicyEvaluation"
         },
@@ -2118,7 +2160,8 @@
           "enum": [
             "1.0.0",
             "1.1.0",
-            "1.2.0"
+            "1.2.0",
+            "1.3.0"
           ],
           "title": "Policy Version",
           "type": "string"
@@ -2148,6 +2191,47 @@
         },
         "scoring": {
           "$ref": "#/$defs/ProfileMatchPolicyScoring"
+        },
+        "scoring_feature_names": {
+          "anyOf": [
+            {
+              "items": {
+                "enum": [
+                  "client.available_incoming_bitrate_kbps",
+                  "client.decode_time_mean_ms",
+                  "client.frames_decoded_rate_fps",
+                  "client.frames_dropped_rate_fps",
+                  "client.freeze_count_rate_per_min",
+                  "client.freeze_duration_rate_ms_per_s",
+                  "client.jitter_buffer_delay_mean_ms",
+                  "client.received_bitrate_kbps",
+                  "client.received_fps",
+                  "encoder.frames_dropped_rate_fps",
+                  "encoder.frames_in_rate_fps",
+                  "encoder.frames_out_rate_fps",
+                  "encoder.queue_level_buffers",
+                  "host.camera_cpu_percent",
+                  "host.camera_rss_mib",
+                  "host.game_cpu_percent",
+                  "host.game_rss_mib",
+                  "host.node_cpu_percent",
+                  "host.node_rss_mib",
+                  "transport.jitter_ms",
+                  "transport.packets_lost_rate_per_s",
+                  "transport.round_trip_time_ms"
+                ],
+                "type": "string"
+              },
+              "maxItems": 12,
+              "minItems": 12,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Scoring Feature Names"
         },
         "source": {
           "$ref": "#/$defs/ProfileMatchPolicySource"

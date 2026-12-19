@@ -40,7 +40,12 @@ CANDIDATE_REASONS = (
     "insufficient_common_features",
     "insufficient_common_coverage",
 )
-FEATURE_REASONS = ("query_feature_missing", "profile_feature_excluded", "not_common_feature")
+FEATURE_REASONS = (
+    "query_feature_missing",
+    "profile_feature_excluded",
+    "not_common_feature",
+    "diagnostic_only",
+)
 Nonnegative = Annotated[float, Field(strict=True, allow_inf_nan=False, ge=0)]
 
 
