@@ -8,7 +8,7 @@ import zlib
 from dataclasses import dataclass
 from pathlib import Path
 
-from ..analytical.policy_release import canonical_payload_bytes, payload_hash
+from ..json_io import canonical_payload_bytes, payload_hash
 from ..models.analytical_response_v2 import AnalyticalResponseV2
 from ..models.observation_v2 import ObservationWindowV2
 from ..observability.json import decode_trace_json

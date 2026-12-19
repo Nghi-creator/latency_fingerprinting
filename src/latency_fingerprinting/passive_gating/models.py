@@ -4,7 +4,6 @@ from typing import Annotated, Literal
 
 from pydantic import Field, StrictBool, field_validator, model_validator
 
-from ..analytical.policy_release import canonical_payload_bytes, payload_hash
 from ..calibration.contracts import (
     Alias,
     Count,
@@ -17,6 +16,7 @@ from ..calibration.contracts import (
     exact_string,
     unique_order,
 )
+from ..json_io import canonical_payload_bytes, payload_hash
 from ..models.common import ProvenanceKind
 from ..models.observation_v2 import ObservationWindowV2
 from ..models.v2_common import CaptureMethodReference, ImmutableJSONMap, RegistryReference

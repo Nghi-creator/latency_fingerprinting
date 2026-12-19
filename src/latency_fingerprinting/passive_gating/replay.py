@@ -1,6 +1,6 @@
 """Deterministic bounded replay of declared elapsed evidence; no timers or effects."""
 
-from ..analytical.policy_release import payload_hash
+from ..json_io import payload_hash
 from .arithmetic import classify, ratio
 from .baseline import stratum_id
 from .contracts import METRIC, RELEASE

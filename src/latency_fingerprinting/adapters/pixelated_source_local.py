@@ -2,7 +2,7 @@
 
 from typing import Literal
 
-from ..analytical.policy_release import payload_hash
+from ..json_io import payload_hash
 from ..models import ContextKey, ProvenanceKind, V2ContextSnapshot, WindowPhase
 from ..models.common import NonEmptyStr, NonNegativeFiniteFloat
 from ..models.v2_common import ContentHash, V2Model

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import os
@@ -22,6 +23,16 @@ def canonical_json(model: BaseModel) -> str:
 
     payload = model.model_dump(mode="json", by_alias=True)
     return json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
+
+
+def canonical_payload_bytes(payload: dict) -> bytes:
+    return (
+        json.dumps(payload, sort_keys=True, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
+    ).encode("utf-8")
+
+
+def payload_hash(payload: dict) -> str:
+    return "sha256:" + hashlib.sha256(canonical_payload_bytes(payload)).hexdigest()
 
 
 def _reject_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
@@ -129,6 +140,8 @@ def load_model_file(path: Path, model: type[ModelT]) -> ModelT:
 
 __all__ = [
     "canonical_json",
+    "canonical_payload_bytes",
+    "payload_hash",
     "MAX_CONTRACT_JSON_BYTES",
     "MAX_JSON_NESTING_DEPTH",
     "load_json_file",

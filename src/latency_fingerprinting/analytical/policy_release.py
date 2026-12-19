@@ -1,19 +1,9 @@
 """Trusted provisional feature-policy release, independent of supplied JSON paths."""
 
-import hashlib
-import json
+from ..json_io import canonical_payload_bytes as canonical_payload_bytes
+from ..json_io import payload_hash as payload_hash
 
 POLICY_CONTENT_HASH = "sha256:96457b318cc714f3d9d0d63a35b12548f6e030b10057b2c8e5a3a77e352fe1af"
-
-
-def canonical_payload_bytes(payload: dict) -> bytes:
-    return (
-        json.dumps(payload, sort_keys=True, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
-    ).encode("utf-8")
-
-
-def payload_hash(payload: dict) -> str:
-    return "sha256:" + hashlib.sha256(canonical_payload_bytes(payload)).hexdigest()
 
 
 def approved_policy_payload() -> dict:

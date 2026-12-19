@@ -2,7 +2,7 @@
 
 from collections.abc import Mapping
 
-from ..analytical.policy_release import payload_hash
+from ..json_io import payload_hash
 from ..models.observation_v2 import ObservationWindowV2
 from .baseline import reconstruct_baseline, stratum_id
 from .contracts import ASSURANCE, RELEASE, sequence, tree_budget

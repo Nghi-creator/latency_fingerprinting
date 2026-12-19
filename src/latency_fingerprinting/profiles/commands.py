@@ -4,8 +4,7 @@ import os
 from pathlib import Path
 
 from ..adapters.pixelated_bundle_io import _open_bundle
-from ..analytical.policy_release import canonical_payload_bytes
-from ..json_io import MAX_CONTRACT_JSON_BYTES
+from ..json_io import MAX_CONTRACT_JSON_BYTES, canonical_payload_bytes
 from ..observability.bundle import _read_file
 from ..observability.output import write_trace_output
 from .lifecycle import LifecycleReview

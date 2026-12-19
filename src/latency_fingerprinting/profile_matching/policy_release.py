@@ -2,7 +2,7 @@
 
 from copy import deepcopy
 
-from ..analytical.policy_release import payload_hash
+from ..json_io import payload_hash
 from ..passive_distance import MAX_BEST_DISTANCE, MIN_RUNNER_UP_MARGIN
 
 POLICY_HASH = "sha256:b296df5c172d19e9470f64b3546fcb7af54c6623dd5951bc0c652a94e87b95db"

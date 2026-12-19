@@ -1,6 +1,6 @@
 """Pure baseline reconstruction from explicit N6 declarations and retained N2 inputs."""
 
-from ..analytical.policy_release import payload_hash
+from ..json_io import payload_hash
 from .arithmetic import median, statistics
 from .contracts import METRIC, RELEASE
 from .evidence import metadata_reasons, quality_reasons, scope

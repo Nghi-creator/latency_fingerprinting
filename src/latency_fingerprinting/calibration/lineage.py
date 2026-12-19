@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from ..analytical.policy_release import payload_hash
+from ..json_io import payload_hash
 from .contracts import ReviewState, Role, SplitMode
 from .dataset import CalibrationDataset
 from .report import GroupInspection

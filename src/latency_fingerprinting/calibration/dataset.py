@@ -4,7 +4,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field, model_validator
 
-from ..analytical.policy_release import canonical_payload_bytes
+from ..json_io import canonical_payload_bytes
 from .contracts import (
     AGGREGATE_BYTES,
     CalibrationModel,

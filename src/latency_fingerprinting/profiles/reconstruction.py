@@ -1,6 +1,6 @@
 """Reconstruct every profile and denominator from selected immutable input values."""
 
-from ..analytical.policy_release import payload_hash
+from ..json_io import payload_hash
 from .arithmetic import candidate_support, feature_statistics, median
 from .policy_release import FEATURE_NAMES
 from .selection import selection_reasons

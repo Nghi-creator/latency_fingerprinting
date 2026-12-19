@@ -4,8 +4,8 @@ from typing import Annotated, Literal
 
 from pydantic import Field, StrictBool, model_validator
 
-from ..analytical.policy_release import canonical_payload_bytes
 from ..calibration.contracts import check_json_size
+from ..json_io import canonical_payload_bytes
 from .contracts import GateModel, RootModel, Time
 from .policy_release import approved_policy_payload
 

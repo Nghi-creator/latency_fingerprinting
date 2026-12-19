@@ -2,7 +2,7 @@
 
 from copy import deepcopy
 
-from ..analytical.policy_release import payload_hash
+from ..json_io import payload_hash
 
 POLICY_HASH = "sha256:8e805ffb205e7808559c0eac30d286f3395f006c358b100aef1e95fc705ec641"
 FEATURE_NAMES = (

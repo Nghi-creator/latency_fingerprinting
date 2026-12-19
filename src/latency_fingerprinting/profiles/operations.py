@@ -1,6 +1,6 @@
 """Explicit immutable N7 revisions; linked fitting always inspects actual N6 files."""
 
-from ..analytical.policy_release import payload_hash
+from ..json_io import payload_hash
 from .evidence import InputSelection, SelectionCounts
 from .lifecycle import LifecycleReview
 from .policy import ProfilePolicy

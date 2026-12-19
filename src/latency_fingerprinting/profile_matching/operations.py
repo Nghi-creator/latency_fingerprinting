@@ -2,8 +2,8 @@
 
 from types import SimpleNamespace
 
-from ..analytical.policy_release import payload_hash
 from ..calibration.inspection import _inspect_calibration_snapshot
+from ..json_io import payload_hash
 from ..profiles.operations import _fit_inspected_profile_snapshot
 from ..profiles.snapshot import ProfileSnapshot
 from .contracts import ASSURANCE, RELEASE

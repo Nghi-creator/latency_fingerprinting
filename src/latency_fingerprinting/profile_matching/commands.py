@@ -3,7 +3,7 @@
 import sys
 from pathlib import Path
 
-from ..analytical.policy_release import canonical_payload_bytes
+from ..json_io import canonical_payload_bytes
 from ..observability.output import write_trace_output
 from ..profiles.commands import _Operands
 from ..profiles.snapshot import ProfileSnapshot

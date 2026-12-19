@@ -1,6 +1,6 @@
 """Whole-component refits and total group-level outcomes from declared evidence."""
 
-from ..analytical.policy_release import payload_hash
+from ..json_io import payload_hash
 from ..profiles.arithmetic import ratio
 from ..profiles.reconstruction import fit_profiles
 from .contracts import LABELS

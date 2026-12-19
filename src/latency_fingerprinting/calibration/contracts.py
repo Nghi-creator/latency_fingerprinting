@@ -5,7 +5,7 @@ from typing import Annotated, Literal
 
 from pydantic import AfterValidator, Field
 
-from ..analytical.policy_release import canonical_payload_bytes, payload_hash
+from ..json_io import canonical_payload_bytes, payload_hash
 from ..observability.contracts import TraceModel, ordered
 
 RELEASE = "n6-calibration-evidence-v1"

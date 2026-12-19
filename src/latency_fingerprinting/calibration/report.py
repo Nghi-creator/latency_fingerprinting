@@ -4,7 +4,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field, StrictBool, model_validator
 
-from ..analytical.policy_release import payload_hash
+from ..json_io import payload_hash
 from .contracts import (
     REASONS,
     Alias,

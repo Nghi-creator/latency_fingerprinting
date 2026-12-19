@@ -7,7 +7,7 @@ from typing import Annotated
 
 from pydantic import Field, model_validator
 
-from ..analytical.policy_release import payload_hash
+from ..json_io import payload_hash
 from ..models import ContextKey, MetricSource, ProvenanceKind, SourceSupport, V2ContextSnapshot
 from ..models.common import WindowPhase
 from ..models.v2_common import V2Model

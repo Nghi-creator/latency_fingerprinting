@@ -5,7 +5,6 @@ from typing import Annotated, Literal
 
 from pydantic import Field, field_validator, model_validator
 
-from ..analytical.policy_release import canonical_payload_bytes
 from ..calibration.contracts import (
     Alias,
     Count,
@@ -18,6 +17,7 @@ from ..calibration.contracts import (
     check_json_size,
     exact_string,
 )
+from ..json_io import canonical_payload_bytes
 from ..profiles.contracts import SELECTION_REASONS, FeatureName, Finite
 from ..profiles.evidence import Candidate, Ratio
 from .contracts import (
