@@ -1,4 +1,6 @@
-"""Offline linked N8 operations over one freshly inspected N6 source snapshot."""
+"""Offline linked profile matching operations over one freshly inspected calibration source
+snapshot.
+"""
 
 from types import SimpleNamespace
 
@@ -103,7 +105,7 @@ def match_profile_snapshot(
     expected_split_id=None,
     expected_dataset_content_hash=None,
 ):
-    """Inspect one N6 directory, verify the supplied fit, then score one held-out entry."""
+    """Inspect one calibration directory, verify the supplied fit, then score one held-out entry."""
     try:
         return _match_profile_snapshot(
             directory,
@@ -127,11 +129,11 @@ def _evaluate_profile_snapshot(directory, snapshot, policy, *, mode, **anchors):
     policy, evidence, records, origin, files = _inspect(directory, snapshot, policy, **anchors)
     entries = evaluation_inventory(evidence, mode)
     if len(entries) * len(evidence.snapshot.profiles) > 4096:
-        raise ValueError("N8 actual candidate work exceeds global budget")
+        raise ValueError("profile matching actual candidate work exceeds global budget")
     fold = mode == "leave_training_group_out"
     groups = sorted({e.group_id for e in entries if e.input_kind == "response"}) if fold else []
     if len(groups) > 64:
-        raise ValueError("N8 refit inventory exceeds global budget")
+        raise ValueError("profile matching refit inventory exceeds global budget")
     refit_work_budget(evidence, groups)
     refits = [
         Refit.model_validate(refit_profiles(evidence, group, policy.content_hash))

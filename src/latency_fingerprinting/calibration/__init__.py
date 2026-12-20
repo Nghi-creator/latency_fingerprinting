@@ -1,4 +1,4 @@
-"""N6 declarations and pure lineage checks; linked file inspection is separate."""
+"""Calibration declarations and pure lineage checks; linked file inspection is separate."""
 
 from .dataset import CalibrationDataset
 from .evidence import (

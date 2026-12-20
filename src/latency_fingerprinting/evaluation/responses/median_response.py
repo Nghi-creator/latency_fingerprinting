@@ -1,4 +1,6 @@
-"""Opt-in, label-free median-response experiment; no N6/N7/N8 trust or decisions."""
+"""Opt-in, label-free median-response experiment; no calibration, profile fitting, or matching trust
+or decisions.
+"""
 
 import math
 import re
@@ -144,9 +146,9 @@ def _summarize(prepared, origins, partition, input_rows):
 
 
 def summarize_engineering_responses(groups):
-    """Rebuild descriptive centers from declared groups of validated N3 responses.
+    """Rebuild descriptive centers from declared groups of validated response records.
 
-    Group declarations are not authenticated independence/labels or accepted N6
+    Group declarations are not authenticated independence/labels or accepted calibration
     selections. Known source/case/run aliases cannot be split across groups.
     Repeated responses within one group collapse before its single median vote.
     """
@@ -172,7 +174,7 @@ def _rms(query, center, names):
 def compare_engineering_responses(query, candidates):
     """Return label-free distances, rebuilding every candidate from its responses.
 
-    This is deliberately not a classifier. No match, label, confidence, N6 trust,
+    This is deliberately not a classifier. No match, label, confidence, calibration trust,
     or final-study acceptance can be emitted by this experimental function.
     """
     try:

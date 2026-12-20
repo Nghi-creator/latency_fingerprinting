@@ -1,4 +1,6 @@
-"""Closed vocabulary and strict primitives for N4, independent of N2/N3."""
+"""Closed vocabulary and strict primitives for stage traces, independent of observation and
+response.
+"""
 
 from typing import Annotated, ClassVar, Literal
 

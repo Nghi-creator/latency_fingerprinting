@@ -1,4 +1,4 @@
-"""Immutable N8 roots reconstruct every decision, refit, identity and denominator."""
+"""Immutable profile matching roots reconstruct every decision, refit, identity and denominator."""
 
 from collections.abc import Mapping
 from typing import Annotated, Literal
@@ -42,7 +42,7 @@ from .scoring import reconstruct_decision
 def same(actual, expected):
     payload = actual.model_dump(mode="json") if hasattr(actual, "model_dump") else actual
     if canonical_payload_bytes(payload) != canonical_payload_bytes(expected):
-        raise ValueError("N8 result does not reconstruct")
+        raise ValueError("profile matching result does not reconstruct")
 
 
 class FeatureScore(MatchModel):
@@ -193,7 +193,7 @@ class ResultBase(MatchModel):
     def identity(self, prefix):
         digest = check_identity(self, "result_id", prefix, ("result_id", "content_hash"))
         if self.content_hash != digest:
-            raise ValueError("N8 content hash mismatch")
+            raise ValueError("profile matching content hash mismatch")
         check_json_size(self)
 
 
@@ -243,13 +243,13 @@ class ProfileEvaluationResult(ResultBase):
     def reconstruct(self):
         entries = evaluation_inventory(self.evidence, self.mode)
         if tuple(d.query_entry_id for d in self.decisions) != tuple(e.entry_id for e in entries):
-            raise ValueError("N8 evaluation query inventory mismatch")
+            raise ValueError("profile matching evaluation query inventory mismatch")
         if len(entries) * len(self.evidence.snapshot.profiles) > 4096:
-            raise ValueError("N8 actual candidate work exceeds global budget")
+            raise ValueError("profile matching actual candidate work exceeds global budget")
         fold = self.mode == "leave_training_group_out"
         groups = sorted({e.group_id for e in entries if e.input_kind == "response"}) if fold else []
         if tuple(r.excluded_group_id for r in self.refits) != tuple(groups):
-            raise ValueError("N8 refit inventory mismatch")
+            raise ValueError("profile matching refit inventory mismatch")
         refit_work_budget(self.evidence, groups)
         for refit, group in zip(self.refits, groups, strict=True):
             same(refit, refit_profiles(self.evidence, group, self.policy.content_hash))

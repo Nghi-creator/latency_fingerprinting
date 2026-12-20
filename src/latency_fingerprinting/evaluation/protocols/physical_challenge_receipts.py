@@ -1,4 +1,6 @@
-"""Strict lifecycle transcript reconstruction, explicitly without media/N2 admission."""
+"""Strict lifecycle transcript reconstruction, explicitly without admitting media or passive
+observations.
+"""
 
 import hashlib
 import json

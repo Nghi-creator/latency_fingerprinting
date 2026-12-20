@@ -1,6 +1,6 @@
 # Linked calibration inspection
 
-`inspect_calibration_dataset` verifies an N6 dataset directory, reconstructs its
+`inspect_calibration_dataset` verifies a calibration dataset directory, reconstructs its
 lineage/split and produces a deterministic eligibility report. It reads local
 files and does not execute experiments. The [evidence contract](N6_EVIDENCE_CONTRACT.md)
 defines bounds, labels and exclusion reasons; [declaration validation](N6_MODELS.md)
@@ -19,15 +19,15 @@ result.artifacts  # tuple of artifact_id/validated record pairs
 The directory must contain exactly `calibration-dataset.json` and the declared
 flat JSON or gzip USTAR files. The reader pins the directory and its ancestors,
 rejects symlinks/special files, bounds raw and decoded bytes, and hashes and
-validates the same snapshots. Nested experiment bundles pass the existing N5
+validates the same snapshots. Nested experiment bundles pass the existing scenario experiments
 version-dispatched inspector, including effect recomputation. Inputs are read-only;
 bounded experiment snapshots may be staged privately in a temporary directory.
 Malformed inputs produce `ValueError("invalid_calibration_dataset")` with no
 partial result or input content in the error.
 
 Each entry's run, original source identity, window and phase must agree with its
-actual validated response/window. N6's `healthy` binding maps explicitly to N2's
-`baseline` phase; response bindings retain N2's `degraded`/`relief` phases.
+actual validated response/window. calibration's `healthy` binding maps explicitly to passive observations's
+`baseline` phase; response bindings retain passive observations's `degraded`/`relief` phases.
 Controlled labels require the fixed scenario mapping, compatible workload/revision
 and settings, recomputed effect and a confirmed label-binding review. Known
 contradictions reject the dataset. Valid failed or missing support stays visible
@@ -53,7 +53,7 @@ serialization (sorted keys, two-space indentation, trailing LF):
 - `probe`: response intervention `probe_type`, `probe_version`,
   `application_method`, `intensity`, `requested_settings`, `observed_settings`;
   null for baseline.
-- `effective_settings`: each actual N2 phase name mapped to its full settings.
+- `effective_settings`: each actual passive observations phase name mapped to its full settings.
 
 Booleans remain distinct from numbers. Local acquisition aliases cannot manufacture
 compatibility or independence; changed producer versions, observed settings or

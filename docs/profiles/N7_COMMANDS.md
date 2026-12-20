@@ -1,6 +1,6 @@
 # Building and revising profile snapshots
 
-The N7 builder calls the actual [N6 inspector](../calibration/N6_INSPECTION.md)
+The profile builder calls the [calibration inspector](../calibration/N6_INSPECTION.md)
 before selecting training responses. Supply the explicit approved
 [profile policy](N7_PROFILE_POLICY_SPEC.json). Standalone reports and declared
 feature maps are not substitutes for the linked dataset directory.
@@ -35,15 +35,15 @@ optional. Each call returns a new immutable `ProfileSnapshot`. Create and
 transition failures raise `ValueError("invalid_profile_snapshot")`; build failures
 raise `ValueError("invalid_profile_build")`.
 
-Build reconstructs selection from N6 metadata before accessing feature values.
+Build reconstructs selection from calibration metadata before accessing feature values.
 Only selected training responses contribute; validation/final-test entries,
-baselines, missing records, duplicates, mixed-label groups and N6 exclusions
-retain their reasons with null feature maps. Selected N3 records must match the
+baselines, missing records, duplicates, mixed-label groups and calibration exclusions
+retain their reasons with null feature maps. Selected analytical response records must match the
 approved response policy and metric registry. Missing/excluded features remain
 null. The [contract](N7_PROFILE_CONTRACT.md) defines group medians, centers, raw
 MAD, exact arithmetic and support gates. Rebuild always inspects fresh inputs;
 it does not inherit a parent's statistics. A build with no supported candidate
-returns a valid rejected snapshot, not a CLI error. Existing synthetic N6 fixtures
+returns a valid rejected snapshot, not a CLI error. Existing synthetic calibration fixtures
 are excluded evidence and produce rejected snapshots.
 
 ## Local commands
@@ -98,10 +98,10 @@ Successful commands write canonical JSON silently and return 0. Invalid inputs o
 output targets return 1, empty stdout and exactly
 `error: <command>: invalid_input_or_output` on stderr. Argument errors return 2.
 Readers enforce bounded regular files, reject symlinks including ancestors, and
-reuse N6's linked evidence and inventory checks. Output parents must exist.
+reuse the calibration dataset's linked evidence and inventory checks. Output parents must exist.
 Atomic output uses private mode 0600 and pinned no-follow directory descriptors.
 It cannot replace an input operand (including hard-link aliases) or write any
-member of the inspected N6 directory. An explicitly selected unrelated existing
+member of the inspected calibration directory. An explicitly selected unrelated existing
 regular output may be replaced; failures before replacement preserve it and clean
 temporary files. Commands run locally without contacting or executing a producer.
 

@@ -1,4 +1,4 @@
-"""Bounded no-follow reading of standalone validated N4 trace JSON."""
+"""Bounded no-follow reading of standalone validated stage trace JSON."""
 
 import os
 from pathlib import Path

@@ -1,4 +1,4 @@
-"""Minimal typed N2 metadata from the same validated envelope as N1 samples."""
+"""Typed observation metadata from the same validated envelope as the raw samples."""
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass

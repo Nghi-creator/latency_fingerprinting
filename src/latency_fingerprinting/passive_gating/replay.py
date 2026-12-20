@@ -64,7 +64,7 @@ def query_inventory(baseline, replay):
         baseline.evidence.dataset.dataset_id,
         baseline.policy.content_hash,
     ):
-        raise ValueError("N9 replay/baseline binding mismatch")
+        raise ValueError("passive gating replay/baseline binding mismatch")
     evidence = baseline.evidence
     pool = {row.artifact_id: row.window for row in replay.windows}
     sources = {s.source_id: s for s in evidence.dataset.sources}
@@ -79,19 +79,19 @@ def query_inventory(baseline, replay):
             continue
         window = pool.get(declaration.artifact_id)
         if window is None:
-            raise ValueError("N9 original query window missing")
+            raise ValueError("passive gating original query window missing")
         evidence.bind_window(declaration, entry, window)
         if event.at_ms != bounds(window)[1]:
-            raise ValueError("N9 event time differs from original window end")
+            raise ValueError("passive gating event time differs from original window end")
         used.add(declaration.artifact_id)
         namespace = sources[declaration.source_bindings[0].source_id].acquisition_namespace
         semantic = payload_hash(window.model_dump(mode="json", by_alias=True))
         previous = semantics.setdefault(semantic, entry.representative_entry_id)
         if previous != entry.representative_entry_id:
-            raise ValueError("N9 semantic query duplicate contradicts report")
+            raise ValueError("passive gating semantic query duplicate contradicts report")
         queries.append((declaration, entry, window, namespace))
     if used != set(pool):
-        raise ValueError("N9 replay contains unreferenced windows")
+        raise ValueError("passive gating replay contains unreferenced windows")
     return queries
 
 

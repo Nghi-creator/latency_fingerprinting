@@ -1,4 +1,4 @@
-"""Frozen N4 overhead arithmetic from raw process counters and hash-bound traces."""
+"""Frozen stage trace overhead arithmetic from raw process counters and hash-bound traces."""
 
 import hashlib
 import json

@@ -1,4 +1,6 @@
-"""Immutable N6 declarations and exact N2 bindings, without filesystem authority."""
+"""Immutable calibration declarations and exact passive observation bindings, without filesystem
+authority.
+"""
 
 from pydantic import model_validator
 
@@ -11,11 +13,11 @@ from .contracts import MAX_TIME, METRIC, GateModel
 
 def bounds(window):
     if window.capture_method.method_version == "1.2.0":
-        raise ValueError("N9 does not accept source-local phase windows")
+        raise ValueError("passive gating does not accept source-local phase windows")
     clock = window.clock
     values = (clock.elapsed_start_ms, clock.elapsed_end_ms, clock.duration_ms)
     if any(not value.is_integer() or not 0 <= value <= MAX_TIME for value in values):
-        raise ValueError("N9 clock requires bounded integral milliseconds")
+        raise ValueError("passive gating clock requires bounded integral milliseconds")
     return tuple(int(value) for value in values)
 
 
@@ -69,7 +71,7 @@ class Evidence(GateModel):
             or r.groups != lineage.groups
             or len(d.entries) != len(r.entries)
         ):
-            raise ValueError("N9 dataset/report binding mismatch")
+            raise ValueError("passive gating dataset/report binding mismatch")
         reports = {e.entry_id: e for e in r.entries}
         reviews = {review.review_id: review for review in d.reviews}
         for declared, actual, link in zip(d.entries, r.entries, lineage.entries, strict=True):
@@ -84,7 +86,7 @@ class Evidence(GateModel):
                 and actual.representative_entry_id
                 != reports[link.representative_entry_id].representative_entry_id
             ):
-                raise ValueError("N9 entry/lineage binding mismatch")
+                raise ValueError("passive gating entry/lineage binding mismatch")
             if actual.input_kind != "missing":
                 review = reviews.get(declared.label_review_id)
                 unverified = (
@@ -99,14 +101,14 @@ class Evidence(GateModel):
                 if ("label_unverified" in actual.reason_codes) != unverified or (
                     "split_unverified" in actual.reason_codes
                 ) != split_unverified:
-                    raise ValueError("N9 review declarations disagree")
+                    raise ValueError("passive gating review declarations disagree")
         return self
 
     def entry(self, identifier):
         for declaration, entry in zip(self.dataset.entries, self.report.entries, strict=True):
             if entry.entry_id == identifier:
                 return declaration, entry
-        raise ValueError("unknown N9 entry")
+        raise ValueError("unknown passive gating entry")
 
     def footprint(self, group_ids):
         sources = {s for g in self.report.groups if g.group_id in group_ids for s in g.source_ids}
@@ -126,17 +128,17 @@ class Evidence(GateModel):
         return sources, receipts
 
     def bind_window(self, declaration, entry, window):
-        """Check all N6 facts derivable from this retained original passive window."""
+        """Check all calibration facts derivable from this retained original passive window."""
         bounds(window)
         if any(
             not s.strip() or len(s.encode("utf-8")) > 256
             for s in (window.run_id, window.window_id, window.clock.domain_id)
         ):
-            raise ValueError("N9 original identifier exceeds bound")
+            raise ValueError("passive gating original identifier exceeds bound")
         sources = {s.source_id: s for s in self.dataset.sources}
         verify_bindings(declaration, window, sources)
         if entry.partition_id != partition_id(window, "healthy_window"):
-            raise ValueError("N9 passive partition binding mismatch")
+            raise ValueError("passive gating partition binding mismatch")
         invalid = (
             not window.validity.is_valid
             or bool(window.confounder_codes)
@@ -150,7 +152,9 @@ class Evidence(GateModel):
         if ("synthetic_only" in entry.reason_codes) != (window.provenance.value == "synthetic") or (
             "baseline_invalid" in entry.reason_codes
         ) != invalid:
-            raise ValueError("N9 original window contradicts N6 quality declarations")
+            raise ValueError(
+                "passive gating original window contradicts calibration quality declarations"
+            )
 
 
 def metadata_reasons(evidence, declaration, entry):
@@ -188,7 +192,7 @@ def validate_context(value):
         "node_id",
         "network_scenario",
     }:
-        raise ValueError("N9 scope context inventory mismatch")
+        raise ValueError("passive gating scope context inventory mismatch")
     V2ContextSnapshot.model_validate(
         dict(thaw_json(value), context_id="scope", node_id="scope", network_scenario=None)
     )

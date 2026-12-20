@@ -1,4 +1,6 @@
-"""Linked N5 validation, separate from standalone shape validation and N3 matching."""
+"""Linked scenario validation, separate from standalone shape validation and response analysis
+matching.
+"""
 
 import hashlib
 import tarfile

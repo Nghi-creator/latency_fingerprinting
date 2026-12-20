@@ -1,4 +1,5 @@
-"""Linked offline N9 operations over one freshly inspected N6 source snapshot."""
+"""Linked offline passive gating operations over one freshly inspected calibration source snapshot.
+"""
 
 from ..calibration.inspection import _inspect_calibration_snapshot
 from .contracts import tree_budget
@@ -38,7 +39,7 @@ def build_passive_baseline(
     expected_split_id=None,
     expected_dataset_content_hash=None,
 ):
-    """Inspect N6 bytes once and fit only confirmed healthy training evidence."""
+    """Inspect calibration dataset bytes once and fit only confirmed healthy training evidence."""
     try:
         return _build_passive_baseline(
             directory,
@@ -56,7 +57,7 @@ def _replay_passive_gate(directory, baseline, replay, policy, **anchors):
     replay = PassiveReplay.model_validate(replay)
     inspected, origin = _inspect_calibration_snapshot(directory, **anchors)
     fitted = _fit_inspected_passive_baseline(inspected, policy)
-    # Compare the whole retained fit, including the original N2 training windows,
+    # Compare the whole retained fit, including the original passive observations training windows,
     # full dataset/report and exclusions. A self-consistent stale fit is insufficient.
     same(baseline, fitted.model_dump(mode="json"))
     records = {artifact.artifact_id: artifact.record for artifact in inspected.artifacts}
@@ -93,7 +94,7 @@ def replay_passive_gate(
     expected_split_id=None,
     expected_dataset_content_hash=None,
 ):
-    """Verify a fresh fit and all query windows through the same N6 inspection."""
+    """Verify a fresh fit and all query windows through the same calibration inspection."""
     try:
         return _replay_passive_gate(
             directory,

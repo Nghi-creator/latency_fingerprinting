@@ -28,7 +28,7 @@ def _parse(raw, limit):
 
 
 def inspect_challenge_raw_export(acquisition_bytes, plan_bytes, export_bytes, exclusion_bytes):
-    """Reconcile four original operands; the unqualified raw capture is never N2.
+    """Reconcile four original operands; the unqualified raw capture is never passive observations.
 
     The caller pins these original files externally. Hash/metadata consistency
     cannot authenticate execution, media semantics, source files or fault labels.

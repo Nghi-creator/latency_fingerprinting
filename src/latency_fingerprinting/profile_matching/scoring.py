@@ -135,7 +135,7 @@ def reconstruct_decision(
             if len(common) * denominator < len(scoring_features) * numerator:
                 reasons.append("insufficient_common_coverage")
             if not reasons and len(prequalified) * 22 > maximum_feature_rows:
-                raise ValueError("N8 actual feature work exceeds global budget")
+                raise ValueError("profile matching actual feature work exceeds global budget")
             for profile, row in prequalified:
                 if reasons:
                     row["reason_codes"] = list(reasons)

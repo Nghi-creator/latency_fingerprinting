@@ -1,4 +1,4 @@
-"""Closed N9 vocabulary and pre-validation resource limits; no live authority."""
+"""Closed passive gating vocabulary and pre-validation resource limits; no live authority."""
 
 import json
 import math
@@ -86,7 +86,7 @@ def field(value, name, default=None):
 
 def sequence(value, maximum=256):
     if not isinstance(value, (list, tuple)) or len(value) > maximum:
-        raise ValueError("N9 collection exceeds bound")
+        raise ValueError("passive gating collection exceeds bound")
     return value
 
 
@@ -104,7 +104,7 @@ def tree_budget(value):
         nonlocal total
         total += size
         if total > MAX_BYTES:
-            raise ValueError("N9 JSON exceeds byte limit")
+            raise ValueError("passive gating JSON exceeds byte limit")
 
     def scalar(item):
         if isinstance(item, Enum):
@@ -112,13 +112,13 @@ def tree_budget(value):
         if isinstance(item, datetime):
             item = item.isoformat().replace("+00:00", "Z")
         if not isinstance(item, (str, int, float, bool, type(None))):
-            raise ValueError("N9 requires JSON values")
+            raise ValueError("passive gating requires JSON values")
         if isinstance(item, str) and len(item) > MAX_BYTES:
-            raise ValueError("N9 JSON exceeds byte limit")
+            raise ValueError("passive gating JSON exceeds byte limit")
         if type(item) is int and item.bit_length() > 1024:
-            raise ValueError("N9 integer exceeds numeric bound")
+            raise ValueError("passive gating integer exceeds numeric bound")
         if isinstance(item, float) and not math.isfinite(item):
-            raise ValueError("N9 requires finite numbers")
+            raise ValueError("passive gating requires finite numbers")
         charge(len(json.dumps(item, ensure_ascii=False, allow_nan=False).encode("utf-8")))
 
     def walk(item, depth):
@@ -128,7 +128,7 @@ def tree_budget(value):
             scalar(item)
             return
         if depth >= 32 or id(item) in ancestors:
-            raise ValueError("N9 JSON exceeds depth or contains a cycle")
+            raise ValueError("passive gating JSON exceeds depth or contains a cycle")
         ancestors.add(id(item))
         size = len(type(item).model_fields) if model else len(item)
         charge(2 if not size else 3 + 2 * depth)
@@ -143,7 +143,7 @@ def tree_budget(value):
                 charge(2 * (depth + 1) + 1 + (index < size - 1))
             if model or mapping:
                 if not isinstance(key, str):
-                    raise ValueError("N9 JSON requires string keys")
+                    raise ValueError("passive gating JSON requires string keys")
                 scalar(key)
                 charge(2)
             walk(child, depth + 1)
@@ -162,12 +162,12 @@ def root_budget(value):
         rows = sequence(field(stratum, "groups", ()))
         groups += len(rows)
         if groups > 256:
-            raise ValueError("N9 global group budget exceeded")
+            raise ValueError("passive gating global group budget exceeded")
         for row in rows:
             references += len(sequence(field(row, "entry_ids", ())))
             selected_references += len(sequence(field(row, "selected_entry_ids", ())))
             if references > 256 or selected_references > 256:
-                raise ValueError("N9 global reference budget exceeded")
+                raise ValueError("passive gating global reference budget exceeded")
     baseline = field(value, "baseline")
     if baseline is not None:
         root_budget(baseline)

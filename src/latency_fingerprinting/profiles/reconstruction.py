@@ -10,7 +10,7 @@ def reconstruct(report, inputs, policy_hash):
     entries = report.entries
     reasons, mixed = selection_reasons(entries)
     if tuple(item.entry_id for item in inputs) != tuple(entry.entry_id for entry in entries):
-        raise ValueError("profile input inventory disagrees with N6 report")
+        raise ValueError("profile input inventory disagrees with calibration report")
     vectors, selected = {}, []
     for entry, item in zip(entries, inputs, strict=True):
         if list(item.reason_codes) != reasons[entry.entry_id]:
@@ -20,7 +20,7 @@ def reconstruct(report, inputs, policy_hash):
                 sum(value is not None for value in item.feature_values.values())
                 != entry.eligible_feature_count
             ):
-                raise ValueError("selected feature count disagrees with N6")
+                raise ValueError("selected feature count disagrees with the calibration report")
             vectors[entry.entry_id] = item.feature_values
             selected.append(entry)
     profiles = fit_profiles(report, selected, vectors, policy_hash)
@@ -40,7 +40,7 @@ def reconstruct(report, inputs, policy_hash):
 
 
 def fit_profiles(report, selected, vectors, policy_hash):
-    """Shared internal N7 fitting over already selected bounded entries and vectors."""
+    """Shared internal profile fitting over already selected bounded entries and vectors."""
     entries = report.entries
     profiles = []
     keys = sorted(

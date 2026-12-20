@@ -1,7 +1,7 @@
 # Linked passive baseline and replay
 
-N9 links its [immutable models and pure operations](N9_MODELS.md) to actual N6
-source files. Each operation performs one fresh N6 inspection. It does not start
+Passive gating links its [immutable models and pure operations](N9_MODELS.md) to actual calibration
+source files. Each operation performs one fresh calibration inspection. It does not start
 timers, contact the producer, execute probes or persist mutable detector state.
 
 ## Python API
@@ -28,22 +28,22 @@ result = replay_passive_gate(
 )
 ```
 
-`directory` is a flat N6 calibration directory containing its manifest and exactly
+`directory` is a flat calibration dataset directory containing its manifest and exactly
 the declared artifacts. `policy` is the approved PassiveGatePolicy model or its
 JSON data. The optional split/dataset anchors default to None and are checked by
-the N6 inspector. `baseline` and `replay` accept their immutable models or JSON
+the calibration inspector. `baseline` and `replay` accept their immutable models or JSON
 data; copied instances revalidate.
 
-The builder extracts original N2 windows for exactly the metadata-eligible
+The builder extracts original passive observation windows for exactly the metadata-eligible
 healthy training entries. Other entries retain exclusions. A valid dataset with
 insufficient or synthetic evidence can produce a rejected baseline; the builder
-does not manufacture healthy groups or bypass N6 exclusions.
+does not manufacture healthy groups or bypass calibration exclusions.
 
 The replay operation rebuilds the entire baseline from its one inspected object
 and compares it with the supplied baseline, including all retained windows,
 exclusions, statistics, dataset/report declarations and identities. It extracts
 every referenced passive query from that same object's verified records and
-compares the complete N2 window with the retained replay operand. Query pools are
+compares the complete passive observation window with the retained replay operand. Query pools are
 bounded before serialization. Only then does it evaluate a result using those
 source-extracted windows. Missing and response entries supply no passive window;
 response relief is never substituted for a passive observation.

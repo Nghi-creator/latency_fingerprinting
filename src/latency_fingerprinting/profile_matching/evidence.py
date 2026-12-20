@@ -29,9 +29,9 @@ class Evidence(MatchModel):
             or report.artifact_receipts != dataset.artifacts
             or report.groups != lineage.groups
         ):
-            raise ValueError("N8 dataset/report binding mismatch")
+            raise ValueError("profile matching dataset/report binding mismatch")
         if len(dataset.entries) != len(report.entries):
-            raise ValueError("N8 entry inventory mismatch")
+            raise ValueError("profile matching entry inventory mismatch")
         report_entries = {entry.entry_id: entry for entry in report.entries}
         reviews = {review.review_id: review for review in dataset.reviews}
         for declared, actual, link in zip(
@@ -48,7 +48,7 @@ class Evidence(MatchModel):
                 and actual.representative_entry_id
                 != report_entries[link.representative_entry_id].representative_entry_id
             ):
-                raise ValueError("N8 entry/lineage binding mismatch")
+                raise ValueError("profile matching entry/lineage binding mismatch")
             if actual.input_kind != "missing":
                 review = reviews.get(declared.label_review_id)
                 label_unverified = (
@@ -63,18 +63,18 @@ class Evidence(MatchModel):
                 if ("label_unverified" in actual.reason_codes) != label_unverified or (
                     "split_unverified" in actual.reason_codes
                 ) != split_unverified:
-                    raise ValueError("N8 declared review reasons disagree")
+                    raise ValueError("profile matching declared review reasons disagree")
         if self.snapshot.source_report is not None and self.snapshot.source_report != report:
-            raise ValueError("N8 snapshot/report mismatch")
+            raise ValueError("profile matching snapshot/report mismatch")
         if self.snapshot.policy.content_hash != approved_policy_payload()["profile_policy_hash"]:
-            raise ValueError("N8 profile policy mismatch")
+            raise ValueError("profile matching profile policy mismatch")
         return self
 
     def entry(self, identifier):
         for declaration, entry in zip(self.dataset.entries, self.report.entries, strict=True):
             if entry.entry_id == identifier:
                 return declaration, entry
-        raise ValueError("unknown N8 query entry")
+        raise ValueError("unknown profile matching query entry")
 
     def footprint(self, group_ids):
         sources = {s for g in self.report.groups if g.group_id in group_ids for s in g.source_ids}

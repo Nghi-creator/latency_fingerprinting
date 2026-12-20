@@ -1,4 +1,4 @@
-"""Bounded duplicate-safe N4 text decoding; file adoption uses bundle.py."""
+"""Bounded duplicate-safe stage trace text decoding; file adoption uses bundle.py."""
 
 from ..json_io import MAX_CONTRACT_JSON_BYTES, strict_json_loads
 

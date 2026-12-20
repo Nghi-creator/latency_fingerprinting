@@ -1,7 +1,7 @@
 # Linked profile matching and evaluation
 
-The N8 operations inspect one explicit [N6 dataset directory](../calibration/N6_INSPECTION.md)
-and verify one supplied [N7 snapshot](../profiles/N7_COMMANDS.md) against those
+Profile matching inspect one explicit [calibration dataset directory](../calibration/N6_INSPECTION.md)
+and verify one supplied [profile fitting snapshot](../profiles/N7_COMMANDS.md) against those
 actual records. Training reconstruction and query extraction share the same
 inspection; neither reads a second copy of the directory. A built snapshot must
 match the fresh policy, source report, selected values, profiles and counts.
@@ -72,7 +72,7 @@ Failed writes preserve prior output and clean temporary files.
 Results retain the complete dataset, inspection report and original snapshot once,
 plus every candidate and score exclusion. Evaluation retains every measured entry
 in the selected role. Missing records stay in global evidence/counts. Training
-refits remove an entire connected source group, recompute N7 statistics and retain
+refits remove an entire connected source group, recompute profile fitting statistics and retain
 unsupported candidates. Unknown predictions remain in accuracy denominators;
 zero-denominator metrics are null. Resource limits fail the request rather than
 truncating a cohort or silently skipping folds.
@@ -81,7 +81,7 @@ The [matching contract](N8_MATCH_CONTRACT.md),
 [evaluation contract](N8_EVALUATION_CONTRACT.md) and
 [standalone model guide](N8_MODELS.md) define the exact gates and retained fields.
 Linked operations verify source bytes and bindings, not physical independence or
-external review authenticity. Scores remain software-provisional. Synthetic N6
+external review authenticity. Scores remain software-provisional. Synthetic calibration
 fixtures remain excluded and produce unknown outcomes; positive model-only tests
 do not establish real acquisition quality, calibration or diagnostic accuracy.
 

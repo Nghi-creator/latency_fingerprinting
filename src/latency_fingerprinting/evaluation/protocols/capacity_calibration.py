@@ -219,7 +219,7 @@ def inspect_capacity_confirmation(cases, selection, confirmation):
     """Recompute selection, exclude calibration identities and inspect one new run.
 
     The caller separately binds the original selection-file bytes to the plan and
-    checks independent N3. This result alone cannot establish combined contrast.
+    checks independent response analysis. This result alone cannot establish combined contrast.
     """
     expected = select_capacity_calibration(cases)
     _require(selection == expected and expected["selection_state"] == "candidate_for_confirmation")

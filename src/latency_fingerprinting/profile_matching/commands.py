@@ -1,11 +1,12 @@
-"""Bounded linked N8 commands with pinned input protection and private atomic output."""
+"""Bounded linked profile matching commands with pinned input protection and private atomic output.
+"""
 
 import sys
 from pathlib import Path
 
+from ..commands.profile_commands import _Operands
 from ..json_io import canonical_payload_bytes
 from ..observability.output import write_trace_output
-from ..commands.profile_commands import _Operands
 from ..profiles.snapshot import ProfileSnapshot
 from .operations import _evaluate_profile_snapshot, _match_profile_snapshot
 from .policy import ProfileMatchPolicy
@@ -19,7 +20,12 @@ def register_profile_matching_commands(subparsers):
     policy_export.set_defaults(handler=_show_passive_policy)
     for name in ("match-profiles", "evaluate-profiles"):
         parser = subparsers.add_parser(
-            name, help="inspect N6 evidence for provisional profile comparison"
+            name,
+            help=(
+                "compare a held-out run with fitted profiles"
+                if name == "match-profiles"
+                else "evaluate fitted profiles against calibration runs"
+            ),
         )
         for argument in ("directory", "snapshot", "output"):
             parser.add_argument("--" + argument, type=Path, required=True)

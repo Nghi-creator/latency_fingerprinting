@@ -1,4 +1,4 @@
-"""Study-wide alias and role checks across actual N6 inspected snapshots."""
+"""Study-wide alias and role checks across inspected calibration datasets."""
 
 
 def verify_study_groups(manifest, inspections):
@@ -8,13 +8,13 @@ def verify_study_groups(manifest, inspections):
         (key, g.group_id) for key, inspected in inspections.items() for g in inspected.report.groups
     }
     if set(bindings) != actual:
-        raise ValueError("every actual N6 group must be bound exactly once")
+        raise ValueError("every actual calibration group must be bound exactly once")
     identities, declarations = {}, {}
     for key, inspected in inspections.items():
         for group in inspected.report.groups:
             study = bindings[key, group.group_id]
             if slots[study].role != group.role:
-                raise ValueError("study role contradicts actual N6 group role")
+                raise ValueError("study role contradicts actual calibration group role")
             sources = [s for s in inspected.dataset.sources if s.source_id in group.source_ids]
             for source in sources:
                 original = (

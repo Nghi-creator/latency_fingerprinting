@@ -1,4 +1,4 @@
-"""N9 immutable models, pure replay and read-only linked source verification."""
+"""Passive gating immutable models, pure replay and read-only linked source verification."""
 
 from .models import PassiveBaseline, PassiveGateResult, PassiveReplay
 from .policy import PassiveGatePolicy

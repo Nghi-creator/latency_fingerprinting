@@ -1,4 +1,5 @@
-"""Bounded N5 vocabulary; reuse strict N4 primitives without changing N4."""
+"""Bounded scenario vocabulary; reuse strict stage trace primitives without changing stage traces.
+"""
 
 from typing import Annotated, Literal
 

@@ -1,4 +1,4 @@
-"""Pinned approved N8 policy, independent of ambient files."""
+"""Pinned approved profile matching policy, independent of ambient files."""
 
 from copy import deepcopy
 

@@ -1,10 +1,10 @@
-"""Protected private N9 commands; reuse pinned operands and atomic output."""
+"""Protected private passive gating commands; reuse pinned operands and atomic output."""
 
 from pathlib import Path
 
+from ..commands.profile_commands import _Operands
 from ..json_io import canonical_payload_bytes
 from ..observability.output import write_trace_output
-from ..commands.profile_commands import _Operands
 from .models import PassiveBaseline, PassiveReplay
 from .operations import _build_passive_baseline, _replay_passive_gate
 from .policy import PassiveGatePolicy
@@ -12,7 +12,7 @@ from .policy import PassiveGatePolicy
 
 def register_passive_commands(subparsers):
     for name in ("build-passive-baseline", "replay-passive-gate"):
-        parser = subparsers.add_parser(name, help="inspect N6 evidence for offline passive gating")
+        parser = subparsers.add_parser(name, help="inspect calibration data for passive gating")
         for argument in ("directory", "policy", "output"):
             parser.add_argument("--" + argument, type=Path, required=True)
         if name == "replay-passive-gate":

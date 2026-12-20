@@ -1,4 +1,4 @@
-"""Immutable N3 policy with exact approved content and registry binding."""
+"""Immutable response analysis policy with exact approved content and registry binding."""
 
 from collections.abc import Mapping
 from types import MappingProxyType

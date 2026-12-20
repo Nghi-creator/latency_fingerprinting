@@ -1,4 +1,6 @@
-"""Explicit immutable N7 revisions; linked fitting always inspects actual N6 files."""
+"""Explicit immutable profile snapshot revisions; linked fitting always inspects the calibration
+dataset files.
+"""
 
 from ..json_io import payload_hash
 from .evidence import InputSelection, SelectionCounts
@@ -48,7 +50,7 @@ def create_profile_snapshot(policy):
 
 
 def _inspect_dataset(directory, **anchors):
-    # Lazy to keep importing models independent of N2/N3 inspector import cycles.
+    # Lazy to keep importing models independent of observation and response inspector import cycles.
     from ..calibration.inspection import _inspect_calibration_snapshot
 
     return _inspect_calibration_snapshot(directory, **anchors)
@@ -57,7 +59,7 @@ def _inspect_dataset(directory, **anchors):
 def _build_profile_snapshot(
     directory, policy, *, parent=None, expected_split_id=None, expected_dataset_content_hash=None
 ):
-    """Return snapshot plus the actual pinned N6 root identity for output protection."""
+    """Return snapshot plus the actual pinned calibration root identity for output protection."""
     policy = ProfilePolicy.model_validate(policy)
     if parent is not None:
         parent = ProfileSnapshot.model_validate(parent)
@@ -74,7 +76,7 @@ def _build_profile_snapshot(
 
 
 def _fit_inspected_profile_snapshot(inspected, policy, *, parent=None):
-    """Fit from one already inspected N6 object; never reopen its source directory."""
+    """Fit from one already inspected dataset; never reopen its source directory."""
     reasons, _ = selection_reasons(inspected.report.entries)
     declarations = {e.entry_id: e for e in inspected.dataset.entries}
     records = {a.artifact_id: a.record for a in inspected.artifacts}
@@ -130,7 +132,7 @@ def _fit_inspected_profile_snapshot(inspected, policy, *, parent=None):
 def build_profile_snapshot(
     directory, policy, *, parent=None, expected_split_id=None, expected_dataset_content_hash=None
 ):
-    """Inspect bounded N6 artifacts; fit only selected training source-group votes."""
+    """Inspect bounded calibration artifacts; fit only selected training source-group votes."""
     try:
         return _build_profile_snapshot(
             directory,

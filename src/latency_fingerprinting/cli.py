@@ -19,6 +19,8 @@ from .calibration.inspection import register_calibration_command
 from .commands.cli_experiment import register_experiment_commands
 from .commands.cli_trace import register_trace_commands
 from .commands.cli_v2 import register_v2_commands
+from .commands.passive_queue_commands import register_passive_queue_commands
+from .commands.profile_commands import register_profile_commands
 from .evaluation import EvaluationManifest, EvaluationReport
 from .json_io import canonical_json, load_model_file, read_bounded_text, strict_json_loads
 from .live_probes import (
@@ -76,12 +78,10 @@ from .p0.matcher import match_observation
 from .p0.pipeline import build_observation_record
 from .passive_gating import PassiveBaseline, PassiveGatePolicy, PassiveGateResult, PassiveReplay
 from .passive_gating.commands import register_passive_commands
-from .commands.passive_queue_commands import register_passive_queue_commands
 from .passive_stages import register_passive_stage_commands
 from .profile_matching import ProfileEvaluationResult, ProfileMatchPolicy, ProfileMatchResult
 from .profile_matching.commands import register_profile_matching_commands
 from .profiles import ProfilePolicy, ProfileSnapshot
-from .commands.profile_commands import register_profile_commands
 from .scenarios import ExperimentManifest, ExperimentPhaseEvidence, ExperimentResult
 from .scenarios.campaign import (
     CampaignIndex,
@@ -366,14 +366,14 @@ def build_parser() -> argparse.ArgumentParser:
     schemas.set_defaults(handler=_export_schemas)
 
     registry = subparsers.add_parser(
-        "export-metric-registry", help="write or check the canonical N1 metric registry"
+        "export-metric-registry", help="write or check the canonical measurement metric registry"
     )
     registry.add_argument("--output", type=Path, default=DEFAULT_METRIC_REGISTRY_PATH)
     registry.add_argument("--check", action="store_true", help="report drift without writing files")
     registry.set_defaults(handler=_export_metric_registry)
 
     inspection = subparsers.add_parser(
-        "inspect-measurements", help="compare P0 and N1 measurements in an offline shadow report"
+        "inspect-measurements", help="compare legacy and instrumented measurements offline"
     )
     inspection.add_argument("bundle", type=Path)
     inspection.add_argument("--context", type=Path, required=True)

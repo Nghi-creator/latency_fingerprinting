@@ -1,4 +1,4 @@
-"""Additive N4 contracts and pure offline timing reconstruction."""
+"""Additive stage trace contracts and pure offline timing reconstruction."""
 
 from .browser_v2 import StageTraceRecordV2, StageTraceSummaryV2
 from .reconstruct import reconstruct_trace

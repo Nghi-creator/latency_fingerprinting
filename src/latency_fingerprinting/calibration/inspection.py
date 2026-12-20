@@ -91,7 +91,7 @@ def _records(snapshot):
         remaining = AGGREGATE_BYTES - snapshot.decoded_bytes
         if artifact.kind == "experiment_bundle":
             # Existing USTAR reader/validator, on the exact pinned bytes just hashed.
-            with tempfile.TemporaryDirectory(prefix="n6-") as temporary:
+            with tempfile.TemporaryDirectory(prefix="calibration-") as temporary:
                 staged = Path(temporary).resolve() / "experiment.tar.gz"
                 descriptor = os.open(
                     staged, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600

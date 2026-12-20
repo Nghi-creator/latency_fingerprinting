@@ -1,4 +1,4 @@
-"""Strict approved N9 policy; changed parameters cannot approve themselves."""
+"""Strict approved passive gating policy; changed parameters cannot approve themselves."""
 
 from typing import Annotated, Literal
 

@@ -10,12 +10,12 @@ from latency_fingerprinting.adapters.pixelated_source_local import ingest_pixela
 from latency_fingerprinting.adapters.pixelated_windows import WindowBounds, ingest_pixelated_windows
 from latency_fingerprinting.analytical.policy_release import canonical_payload_bytes
 from latency_fingerprinting.calibration.contracts import Alias
+from latency_fingerprinting.commands.profile_commands import _Operands
 from latency_fingerprinting.evaluation.study.contracts import EvaluationManifest, EvaluationReport
 from latency_fingerprinting.evaluation.study.runner import _run_evaluation
 from latency_fingerprinting.models import ContextKey
 from latency_fingerprinting.observability.json import decode_trace_json
 from latency_fingerprinting.observability.output import write_trace_output
-from latency_fingerprinting.commands.profile_commands import _Operands
 
 
 class _PathMap(BaseModel):

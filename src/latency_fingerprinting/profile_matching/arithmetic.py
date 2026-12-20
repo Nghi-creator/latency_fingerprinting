@@ -1,4 +1,4 @@
-"""Exact bounded binary64 N8 arithmetic; each declared stage rounds once."""
+"""Exact bounded binary64 profile matching arithmetic; each declared stage rounds once."""
 
 import math
 from fractions import Fraction

@@ -1,4 +1,6 @@
-"""Verified N2/N3 bindings, compatibility projections and controlled label support."""
+"""Verified observation and response bindings, compatibility projections and controlled label
+support.
+"""
 
 from ..json_io import payload_hash
 from ..models.v2_common import json_equal, thaw_json

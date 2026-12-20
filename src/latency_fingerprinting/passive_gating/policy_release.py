@@ -1,4 +1,4 @@
-"""Frozen approved N9 release, independent of docs paths and caller mutation."""
+"""Frozen approved passive gating release, independent of docs paths and caller mutation."""
 
 from copy import deepcopy
 

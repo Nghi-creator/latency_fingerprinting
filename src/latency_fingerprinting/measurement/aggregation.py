@@ -1,4 +1,4 @@
-"""Pure, definition-driven finite aggregation for N1's shadow measurement path."""
+"""Pure, definition-driven finite aggregation for the instrumented measurement path."""
 
 from __future__ import annotations
 

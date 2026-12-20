@@ -1,4 +1,4 @@
-"""Repository-approved provisional N7 policy, independent of file paths and model imports."""
+"""Repository-approved provisional profile policy, independent of file paths and model imports."""
 
 from copy import deepcopy
 

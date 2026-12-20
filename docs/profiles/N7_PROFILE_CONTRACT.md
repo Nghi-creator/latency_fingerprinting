@@ -88,7 +88,7 @@ candidates; a healthy-labelled *response* may form a healthy response candidate.
 
 Before extracting any feature values, find `(partition_id, group_id)` pairs with
 more than one label among otherwise selectable entries. Exclude every otherwise
-selectable entry in that pair as `mixed_group_labels`. Labels from N6-excluded,
+selectable entry in that pair as `mixed_group_labels`. Labels from calibration-excluded,
 duplicate or nontraining entries cannot poison a selectable group. Preserve all
 such exclusions and candidate keys; do not silently delete conflicting evidence.
 
@@ -104,7 +104,7 @@ N7 selection reasons have this closed order; retain all applicable reasons:
 1. `missing_measurements`: missing input; its sole N7 reason, values null.
 2. `baseline_only`: healthy-window input; never a response vector.
 3. `not_training`: measured entry's role is not training.
-4. `n6_excluded`: measured entry is not N6-eligible; N6's exact reasons remain in the source report.
+4. `n6_excluded`: the calibration dataset marked the measured entry ineligible. The detailed reasons are in the source report. The code is retained for compatibility with existing snapshots.
 5. `duplicate_evidence`: measured entry has another representative.
 6. `unknown_label`: response label is null.
 7. `mixed_group_labels`: otherwise selectable training group/partition has conflicting labels.

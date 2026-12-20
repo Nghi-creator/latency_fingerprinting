@@ -180,7 +180,7 @@ def inspect_native_counter_reads(acquisition):
     """Extract only versioned worker read evidence, never substitute parent times.
 
     This checks declared internal consistency, not authenticity of raw execution,
-    controller qualification, underlying counter update times, or N9 latency.
+    controller qualification, underlying counter update times, or passive gating latency.
     """
     return _inspect_native_counter_reads(acquisition, "n11-contained-pacing-contrast-v1")
 

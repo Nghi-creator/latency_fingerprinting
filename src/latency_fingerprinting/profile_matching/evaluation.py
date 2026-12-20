@@ -199,4 +199,4 @@ def refit_work_budget(evidence, group_ids):
                     groups.add((entry.partition_id, entry.label, entry.group_id, name))
         group_rows += len(groups)
         if candidate_count > 256 or group_rows > 32768 or references > 32768:
-            raise ValueError("N8 actual refit work exceeds global budget")
+            raise ValueError("profile matching actual refit work exceeds global budget")

@@ -1,4 +1,4 @@
-"""Exact bounded N9 level arithmetic; zero spread is diagnostic, never a divisor."""
+"""Exact bounded passive gating level arithmetic; zero spread is diagnostic, never a divisor."""
 
 from fractions import Fraction
 

@@ -63,7 +63,7 @@ entry inventory, including excluded entries. Baseline metadata reasons, in order
 3. `not_training`: group role is not `training` (including absent role).
 4. `not_confirmed_healthy`: label is not healthy, label basis is unknown or
    declared-only, or its label-binding review is not confirmed.
-5. `n6_excluded`: any N6 exclusion other than `duplicate_evidence`.
+5. `n6_excluded`: any calibration exclusion other than `duplicate_evidence`.
 6. `duplicate_evidence`: entry is not its N6 canonical representative.
 7. `group_not_explicitly_healthy`: any measured entry in its connected group has
    a label other than healthy, including a missing label.

@@ -1,4 +1,4 @@
-"""Bounded offline N11 declarations; no scientific acceptance or live authority."""
+"""Bounded offline evaluation declarations; no scientific acceptance or live authority."""
 
 from typing import Annotated, Literal
 

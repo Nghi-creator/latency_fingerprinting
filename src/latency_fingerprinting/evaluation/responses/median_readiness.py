@@ -1,4 +1,4 @@
-"""Pinned N6-to-median readiness inspection, without classification or trust."""
+"""Pinned calibration-to-median readiness inspection, without classification or trust."""
 
 import re
 from collections import defaultdict
@@ -35,7 +35,7 @@ _METHOD = dict(
 def inspect_reviewed_median_readiness(
     directory, *, expected_dataset_content_hash, expected_split_id
 ):
-    """Inspect actual pinned N6 files; never accept a detached supplied report.
+    """Inspect actual pinned calibration dataset files; never accept a detached supplied report.
 
     External review declarations are not authenticated. Eligibility and numeric
     summaries cannot establish cause truth, class separation, decision thresholds

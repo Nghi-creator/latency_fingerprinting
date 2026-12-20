@@ -1,4 +1,4 @@
-"""Immutable JSON, context and registry identity for additive N2 contracts."""
+"""Immutable JSON, context and registry identity for additive passive observation contracts."""
 
 from __future__ import annotations
 

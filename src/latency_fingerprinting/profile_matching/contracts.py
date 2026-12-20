@@ -1,4 +1,4 @@
-"""Closed N8 vocabularies, immutable maps and pre-validation aggregate budgets."""
+"""Closed profile matching vocabularies, immutable maps and pre-validation aggregate budgets."""
 
 from collections.abc import Mapping
 from types import MappingProxyType
@@ -118,19 +118,20 @@ def field(value, name, default=None):
 
 def sequence(value, maximum):
     if not isinstance(value, (list, tuple)) or len(value) > maximum:
-        raise ValueError("N8 collection exceeds bound")
+        raise ValueError("profile matching collection exceeds bound")
     return value
 
 
 def result_budget(value):
-    """Bound all additive N8 trees before nested models or arithmetic are constructed."""
+    """Bound all additive profile matching trees before nested models or arithmetic are constructed.
+    """
     matrix = field(value, "confusion_matrix")
     if matrix is not None and (
         not isinstance(matrix, Mapping)
         or len(matrix) > 4
         or any(not isinstance(row, Mapping) or len(row) > 4 for row in matrix.values())
     ):
-        raise ValueError("N8 confusion matrix exceeds bound")
+        raise ValueError("profile matching confusion matrix exceeds bound")
     decisions = field(value, "decisions", None)
     decisions = [field(value, "decision")] if decisions is None else sequence(decisions, 256)
     candidates = feature_rows = 0
@@ -138,15 +139,15 @@ def result_budget(value):
         rows = sequence(field(decision, "candidates", ()), 256)
         candidates += len(rows)
         if candidates > 4096:
-            raise ValueError("N8 global candidate budget exceeded")
+            raise ValueError("profile matching global candidate budget exceeded")
         for row in rows:
             features = field(row, "features")
             if features is not None:
                 if not isinstance(features, Mapping) or len(features) > 22:
-                    raise ValueError("N8 feature map exceeds bound")
+                    raise ValueError("profile matching feature map exceeds bound")
                 feature_rows += len(features)
                 if feature_rows > 5632:
-                    raise ValueError("N8 global feature budget exceeded")
+                    raise ValueError("profile matching global feature budget exceeded")
     refit_candidates = group_rows = references = 0
     for refit in sequence(field(value, "refits", ()), 64):
         inputs = field(refit, "inputs")
@@ -156,17 +157,17 @@ def result_budget(value):
         for profile in sequence(() if profiles is None else profiles, 256):
             refit_candidates += 1
             if refit_candidates > 256:
-                raise ValueError("N8 global refit candidate budget exceeded")
+                raise ValueError("profile matching global refit candidate budget exceeded")
             features = field(profile, "features", {})
             if not isinstance(features, Mapping) or len(features) > 22:
-                raise ValueError("N8 refit feature map exceeds bound")
+                raise ValueError("profile matching refit feature map exceeds bound")
             for feature in features.values():
                 rows = sequence(field(feature, "group_values", ()), 256)
                 group_rows += len(rows)
                 if group_rows > 32768:
-                    raise ValueError("N8 global refit group budget exceeded")
+                    raise ValueError("profile matching global refit group budget exceeded")
                 for row in rows:
                     references += len(sequence(field(row, "entry_ids", ()), 256))
                     if references > 32768:
-                        raise ValueError("N8 global refit reference budget exceeded")
+                        raise ValueError("profile matching global refit reference budget exceeded")
     return value

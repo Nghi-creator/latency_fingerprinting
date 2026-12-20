@@ -7,7 +7,7 @@ abstain when the evidence is too close. It does not change bitrate, frame rate,
 or the network. Scores are similarities, not probabilities or causal proof.
 
 Earlier perturbation-response contracts and evidence readers remain available to
-reproduce historical work. The active N11 runners are separate in the
+reproduce historical work. The active offline evaluation runners are separate in the
 [probe archive](experiments/n11/archived_probes/README.md), not part of the
 installed matcher or the primary workflow.
 
@@ -58,9 +58,9 @@ The [frozen-fit later-session experiment](experiments/n11/physical-transfer-pxt1
 completed all 18 queries: **13 correct, 5 abstentions, 0 incorrect**. It reused the
 unchanged mxs3 fit across three same-day sleep/wake resumptions on one host/boot.
 The scoped transfer experiment is complete; independently validated support and
-broad N11 diagnosis acceptance remain open.
+broad diagnosis acceptance remain open.
 
-The [mixed/changing N11 fixture experiment](experiments/n11/mixed-changing-mxs3/README.md)
+The [mixed/changing fixture experiment](experiments/n11/mixed-changing-mxs3/README.md)
 completed all 30 captures: calibration passed, the three held-out controls were
 correct, mixtures yielded two CPU-pressure predictions and one abstention, and
 six changing pairs structurally rejected before numerical comparison. The bundle
@@ -68,10 +68,10 @@ retains all twelve query outcomes, earlier failures and public consistency check
 This is one correlated session; later-session transfer is reported separately above. Mixture
 decisions and structural rejections do not establish general fault diagnosis.
 
-The [completed N11 fixture study](experiments/n11/receiver-ack-baseline-v1/README.md)
+The [completed offline fixture study](experiments/n11/receiver-ack-baseline-v1/README.md)
 records 36 acquisitions and 18 held-out decisions: **15 correct, 3 abstentions,
 0 incorrect**. It is a single correlated host session, with raw evidence retained
-privately and broader N11 acceptance still open. The sanitized bundle includes
+privately and broader evaluation acceptance still open. The sanitized bundle includes
 all query outcomes, limitations, relevant earlier failures and a public verifier.
 
 ## Documentation

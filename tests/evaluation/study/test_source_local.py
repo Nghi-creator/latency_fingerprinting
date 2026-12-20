@@ -177,7 +177,7 @@ def test_method_marker_and_common_window_contract_cannot_be_swapped(tmp_path):
     )
     with pytest.raises(ValueError, match="identical local bounds"):
         ObservationWindowV2.model_validate(payload)
-    with pytest.raises(ValueError, match="N9 does not accept"):
+    with pytest.raises(ValueError, match="passive gating does not accept"):
         ReplayWindow(artifact_id="phase-only", window=window)
 
 

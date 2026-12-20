@@ -1,4 +1,4 @@
-"""Offline N11 evaluation, retaining missing slots and original evidence gates."""
+"""Offline evaluation, retaining missing slots and original evidence gates."""
 
 from latency_fingerprinting.evaluation.study.contracts import (
     EvaluationManifest,

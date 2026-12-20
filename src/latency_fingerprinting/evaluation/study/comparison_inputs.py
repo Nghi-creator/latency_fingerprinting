@@ -1,4 +1,6 @@
-"""Read-only N2-to-N3 bridge; diagnostic labels and passive clocks stay unavailable."""
+"""Read-only bridge from observations to response analysis; diagnostic labels and passive clocks
+stay unavailable.
+"""
 
 import hashlib
 import tempfile
@@ -66,10 +68,10 @@ def inspect_comparison_pair(
     *,
     expected_raw_sha256: Mapping[str, str],
 ):
-    """Reproduce both source-local windows and derive the unchanged approved N3 response.
+    """Reproduce both source-local windows and derive the unchanged approved analytical response.
 
     Callers supply original observation JSON bytes and exactly two original TAR
-    byte strings with separately pinned original TAR hashes. The N2 bundle
+    byte strings with separately pinned original TAR hashes. The passive observations bundle
     content hash is distinct from a TAR file hash. Only capture method 1.2.0 is
     supported here. No paths, condition
     names, candidate coordinates, fitting values or predictions are accepted as

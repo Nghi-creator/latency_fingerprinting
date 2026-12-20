@@ -1,4 +1,4 @@
-"""Strict recorded intervention and comparability of two additive N2 windows."""
+"""Strict recorded intervention and comparability of two additive passive observation windows."""
 
 from __future__ import annotations
 

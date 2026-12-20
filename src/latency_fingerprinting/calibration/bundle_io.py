@@ -1,4 +1,4 @@
-"""Pinned flat-directory snapshots for N6; reuse existing no-follow file readers."""
+"""Pinned flat-directory snapshots for calibration; reuse existing no-follow file readers."""
 
 import os
 import re

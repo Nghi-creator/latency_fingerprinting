@@ -1,4 +1,4 @@
-"""Strict, immutable registry contracts for N1's offline measurement path."""
+"""Strict, immutable registry contracts for offline measurement."""
 
 from __future__ import annotations
 
@@ -193,7 +193,9 @@ class MetricDefinition(ContractModel):
         elif self.kind is MetricKind.CUMULATIVE_COUNTER:
             self._validate_counter()
         else:
-            raise ValueError("event_count and derived definitions are reserved beyond N1")
+            raise ValueError(
+                "event_count and derived definitions are not supported by this measurement version"
+            )
         object.__setattr__(self, "raw_fields", tuple(sorted(self.raw_fields)))
         object.__setattr__(
             self, "available_aggregations", tuple(sorted(self.available_aggregations))
@@ -386,7 +388,9 @@ class MetricSeriesSummary(ContractModel):
     @model_validator(mode="after")
     def validate_summary(self) -> MetricSeriesSummary:
         if self.kind not in {MetricKind.GAUGE, MetricKind.CUMULATIVE_COUNTER}:
-            raise ValueError("event_count and derived summaries are reserved beyond N1")
+            raise ValueError(
+                "event_count and derived summaries are not supported by this measurement version"
+            )
         if self.kind is MetricKind.GAUGE and (
             self.canonical_unit not in GAUGE_UNITS
             or not set(self.available_aggregations) <= GAUGE_AGGREGATIONS

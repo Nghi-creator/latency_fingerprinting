@@ -252,7 +252,9 @@ def test_aggregate_budgets_precede_invalid_child_models(kind):
             {"candidates": [{"features": dict.fromkeys(NAMES)}] * 256},
             {"candidates": [{"features": dict.fromkeys(NAMES)}]},
         ]
-    with pytest.raises(ValueError, match="N8 (global|collection|feature|refit|confusion)"):
+    with pytest.raises(
+        ValueError, match="profile matching (global|collection|feature|refit|confusion)"
+    ):
         ProfileEvaluationResult.model_validate(p)
 
 

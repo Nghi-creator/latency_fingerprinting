@@ -22,7 +22,8 @@ from .models import (
 from .p0.adapters.pixelated_bundle import ingest_pixelated_bundle
 from .p0.feature_config import P0_FEATURE_CONFIG
 
-# Reviewed P0-to-N1 naming decisions; neither suffix heuristics nor a new matcher config.
+# Reviewed mapping from legacy to instrumented metric names; neither suffix heuristics nor a new
+# matcher config.
 P0_TO_N1 = MappingProxyType(
     {
         **{
@@ -245,10 +246,11 @@ def _report(
 def inspect_measurements(
     bundle_path: Path, *, context: ContextKey, phase: WindowPhase, comparison_case_id: str
 ) -> dict:
-    """Inspect an existing bounded bundle through the unchanged P0 and N1 paths.
+    """Inspect an existing bounded bundle through the unchanged legacy and instrumented measurement
+    paths.
 
     Each path reads the bundle independently; checksum agreement is required for
-    comparison. Source-contract errors in N1 fail closed. P0-only rejection is
+    comparison. Instrumented measurement input errors fail closed. P0-only rejection is
     reported without echoing private producer values or raw exception text.
     """
     raw = load_pixelated_measurement_samples(
@@ -261,7 +263,7 @@ def inspect_measurements(
     except ValueError:
         window = None
     if window is not None and window.source_artifact.checksum != f"sha256:{raw.checksum}":
-        raise ValueError("bundle changed between N1 extraction and P0 ingestion")
+        raise ValueError("bundle changed between instrumented extraction and legacy ingestion")
     summaries = {}
     for definition in CANONICAL_METRIC_REGISTRY.definitions:
         series = raw.series[definition.name]

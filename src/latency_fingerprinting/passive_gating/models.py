@@ -1,4 +1,4 @@
-"""Immutable N9 roots reconstruct every retained statistic and replay transition."""
+"""Immutable passive gating roots reconstruct every retained statistic and replay transition."""
 
 from typing import Annotated, Literal
 
@@ -47,13 +47,13 @@ def same(actual, expected):
     if hasattr(actual, "model_dump"):
         actual = actual.model_dump(mode="json")
     if canonical_payload_bytes(actual) != canonical_payload_bytes(expected):
-        raise ValueError("N9 retained evidence does not reconstruct")
+        raise ValueError("passive gating retained evidence does not reconstruct")
 
 
 def identity(model, name, prefix):
     digest = check_identity(model, name, prefix, (name, "content_hash"))
     if model.content_hash != digest:
-        raise ValueError("N9 content hash mismatch")
+        raise ValueError("passive gating content hash mismatch")
     check_json_size(model)
 
 
@@ -69,7 +69,7 @@ class SourceFormat(GateModel):
     @model_validator(mode="after")
     def source_type_binding(self):
         if (self.source_type == "pixelated_bundle") != (self.bundle_schema_version is not None):
-            raise ValueError("N9 source format mismatch")
+            raise ValueError("passive gating source format mismatch")
         return self
 
 
@@ -146,7 +146,7 @@ class PassiveBaseline(RootModel):
         same([s.model_dump(mode="json") for s in self.strata], strata)
         same(self.counts, counts)
         if self.state != state:
-            raise ValueError("N9 baseline state does not reconstruct")
+            raise ValueError("passive gating baseline state does not reconstruct")
         identity(self, "baseline_id", "passive-baseline-")
         return self
 
@@ -192,13 +192,13 @@ class PassiveEvent(GateModel):
         if (self.kind == "window") != (self.entry_id is not None) or (
             (self.kind == "reset") != (self.reset_reason is not None)
         ):
-            raise ValueError("N9 event fields disagree")
+            raise ValueError("passive gating event fields disagree")
         body = self.model_dump(mode="json", exclude={"event_id"})
         if (
             self.event_id
             != "passive-event-" + payload_hash(dict(method_release=RELEASE, event=body))[7:]
         ):
-            raise ValueError("N9 event identity mismatch")
+            raise ValueError("passive gating event identity mismatch")
         return self
 
 
@@ -222,7 +222,7 @@ class PassiveReplay(RootModel):
         from .policy_release import POLICY_HASH
 
         if self.policy_content_hash != POLICY_HASH:
-            raise ValueError("N9 replay policy mismatch")
+            raise ValueError("passive gating replay policy mismatch")
         unique_order(self.windows, lambda row: row.artifact_id)
         body = self.stream.model_dump(mode="json", exclude={"stream_id"})
         expected = payload_hash(
@@ -234,7 +234,7 @@ class PassiveReplay(RootModel):
             )
         )
         if self.stream.stream_id != "passive-stream-" + expected[7:]:
-            raise ValueError("N9 stream identity mismatch")
+            raise ValueError("passive gating stream identity mismatch")
         identity(self, "replay_id", "passive-replay-")
         return self
 
@@ -304,7 +304,7 @@ class PassiveGateResult(RootModel):
         from .replay import reconstruct_replay
 
         if self.policy != self.baseline.policy:
-            raise ValueError("N9 result policy mismatch")
+            raise ValueError("passive gating result policy mismatch")
         rows, final, counts = reconstruct_replay(self.baseline, self.replay)
         same([r.model_dump(mode="json") for r in self.rows], rows)
         same(self.final_state, final)

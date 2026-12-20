@@ -1,4 +1,4 @@
-"""Bounded immutable primitives for additive N7 policy/snapshot models."""
+"""Bounded immutable primitives for additive profile policy/snapshot models."""
 
 from collections.abc import Mapping
 from types import MappingProxyType
@@ -17,11 +17,14 @@ PolicyID = exact_string(r"profile-policy-[a-f0-9]{64}")
 SnapshotID = exact_string(r"profile-snapshot-[a-f0-9]{64}")
 Finite = Annotated[float, Field(strict=True, allow_inf_nan=False)]
 FeatureCount = Annotated[int, Field(strict=True, ge=0, le=22)]
+# Stored verbatim in versioned snapshots. Rename only in a new format.
+CALIBRATION_EXCLUDED_REASON = "n6_excluded"
+
 SELECTION_REASONS = (
     "missing_measurements",
     "baseline_only",
     "not_training",
-    "n6_excluded",
+    CALIBRATION_EXCLUDED_REASON,
     "duplicate_evidence",
     "unknown_label",
     "mixed_group_labels",

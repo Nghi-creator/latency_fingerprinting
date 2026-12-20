@@ -1,4 +1,6 @@
-"""Deterministic N6/N7/N8/N9/N10 replay; missing planned slots never disappear."""
+"""Deterministic calibration, profile fitting, matching, passive gating, and live evidence replay;
+missing planned slots never disappear.
+"""
 
 import tempfile
 from collections.abc import Mapping
@@ -100,7 +102,7 @@ def _raw_proofs(manifest, inspected, inputs, temporary):
                 else:
                     rebuilt = ingest_pixelated_v2(staged[raw_id], **arguments)
                 if rebuilt.model_dump(mode="json") != window.model_dump(mode="json"):
-                    raise ValueError("raw derivation does not reproduce actual N6 window")
+                    raise ValueError("raw derivation does not reproduce actual calibration window")
                 matched.append(True)
             if all(matched):
                 verified.add((key, entry.entry_id))
@@ -143,7 +145,7 @@ def _point_evaluation(result, inspection, snapshot, policy, retain, job_id):
             retain(job_id, scored, scored.match_id)
             chosen = scored.accepted_label
         decisions.append(SimpleNamespace(query_entry_id=entry.entry_id, chosen_label=chosen))
-    # Reuse N8's exact group voting, truth and denominator semantics.
+    # Reuse profile matching's exact group voting, truth and denominator semantics.
     return summarize(result.evidence, result.mode, decisions, [])
 
 
@@ -276,7 +278,7 @@ def _execute(manifest, inputs):
                         and outcome.truth_label is not None
                         and slot.truth_label != outcome.truth_label
                     ):
-                        raise ValueError("slot truth contradicts reviewed N6 truth")
+                        raise ValueError("slot truth contradicts reviewed calibration truth")
                     row["truth_label"] = (
                         outcome.truth_label if slot.truth_label is not None else None
                     )

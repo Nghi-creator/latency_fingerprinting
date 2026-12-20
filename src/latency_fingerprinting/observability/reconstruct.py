@@ -1,4 +1,4 @@
-"""Pure same-lifetime timing reconstruction from revalidated N4 evidence."""
+"""Pure same-lifetime timing reconstruction from revalidated stage trace evidence."""
 
 import hashlib
 

@@ -1,4 +1,4 @@
-"""Explicit bounded local N7 CLI with protected inputs and pinned atomic output."""
+"""Explicit bounded local profile CLI with protected inputs and pinned atomic output."""
 
 import os
 from pathlib import Path
@@ -62,7 +62,7 @@ def register_profile_commands(subparsers):
     create.set_defaults(profile_operation="create", handler=_run)
 
     build = subparsers.add_parser(
-        "build-profiles", help="inspect N6 evidence and fit training-only profiles"
+        "build-profiles", help="build profiles from training runs in a saved calibration dataset"
     )
     build.add_argument("--directory", type=Path, required=True)
     build.add_argument("--policy", type=Path, required=True)

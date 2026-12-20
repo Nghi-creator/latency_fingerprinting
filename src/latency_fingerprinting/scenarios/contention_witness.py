@@ -1,4 +1,4 @@
-"""Independent matched-control witness; never rewrites a legacy N5 effect."""
+"""Independent matched-control witness; never rewrites a legacy scenario effect."""
 
 import hashlib
 from fractions import Fraction

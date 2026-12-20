@@ -1,4 +1,4 @@
-"""Additive standalone N4 trace commands, with atomic output and fixed errors."""
+"""Additive standalone stage trace commands, with atomic output and fixed errors."""
 
 from pathlib import Path
 

@@ -1,4 +1,4 @@
-"""Canonical N1 definitions and deterministic offline registry export/check."""
+"""Canonical metric definitions and deterministic offline registry export/check."""
 
 from __future__ import annotations
 

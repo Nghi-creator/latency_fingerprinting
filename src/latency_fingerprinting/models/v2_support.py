@@ -127,7 +127,9 @@ class StageTiming(V2Model):
     @model_validator(mode="after")
     def validate_timing(self):
         if self.state != "unavailable":
-            raise ValueError("no measured/estimated stage methods are approved in N2")
+            raise ValueError(
+                "no measured/estimated stage methods are approved in passive observations"
+            )
         if (
             any(
                 value is not None

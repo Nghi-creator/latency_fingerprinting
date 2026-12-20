@@ -1,4 +1,4 @@
-"""Strict auditable N3 analytical records, separate from frozen observation roots."""
+"""Strict auditable analytical response records, separate from frozen observation roots."""
 
 import math
 from collections.abc import Mapping

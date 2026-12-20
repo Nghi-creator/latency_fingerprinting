@@ -1,4 +1,6 @@
-"""Pure baseline reconstruction from explicit N6 declarations and retained N2 inputs."""
+"""Pure baseline reconstruction from explicit calibration declarations and retained passive
+observation inputs.
+"""
 
 from ..json_io import payload_hash
 from .arithmetic import median, statistics
@@ -14,7 +16,7 @@ def reconstruct_baseline(evidence, inputs):
     from .models import same
 
     if tuple(i.entry_id for i in inputs) != tuple(e.entry_id for e in evidence.report.entries):
-        raise ValueError("N9 baseline entry inventory mismatch")
+        raise ValueError("passive gating baseline entry inventory mismatch")
     scope_members = {}
     for item in inputs:
         declaration, entry = evidence.entry(item.entry_id)
@@ -22,10 +24,12 @@ def reconstruct_baseline(evidence, inputs):
         sid = None
         if reasons:
             if item.window is not None:
-                raise ValueError("N9 metadata exclusion cannot retain a baseline window")
+                raise ValueError(
+                    "passive gating metadata exclusion cannot retain a baseline window"
+                )
         else:
             if item.window is None:
-                raise ValueError("N9 baseline original window missing")
+                raise ValueError("passive gating baseline original window missing")
             evidence.bind_window(declaration, entry, item.window)
             projection = scope(item.window)
             sid = stratum_id(projection)

@@ -1,4 +1,4 @@
-"""Deterministic JSON Schemas for frozen P0/N1 roots and additive N2–N11 roots."""
+"""Deterministic JSON Schemas for legacy and versioned data contracts."""
 
 from __future__ import annotations
 

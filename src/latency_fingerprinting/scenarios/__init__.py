@@ -1,4 +1,4 @@
-"""Strict detached N5 records; no runtime access or import-time filesystem side effects."""
+"""Strict detached scenario records; no runtime access or import-time filesystem side effects."""
 
 from .evidence import ExperimentPhaseEvidence
 from .manifest import ExperimentManifest

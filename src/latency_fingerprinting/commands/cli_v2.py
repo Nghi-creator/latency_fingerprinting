@@ -1,4 +1,4 @@
-"""Additive bounded, read-only N3 commands with privacy-limited failures."""
+"""Additive bounded, read-only response analysis commands with privacy-limited failures."""
 
 import os
 import stat

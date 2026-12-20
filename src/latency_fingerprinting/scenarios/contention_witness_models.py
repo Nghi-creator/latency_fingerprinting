@@ -1,4 +1,4 @@
-"""Experimental prospective sidecar; no changes to legacy N5 models."""
+"""Experimental prospective sidecar; no changes to legacy scenario models."""
 
 from typing import Annotated, Literal
 
