@@ -16,9 +16,9 @@ from latency_fingerprinting.evaluation.study.commands import register_evaluation
 from .adapters.pixelated_observation_v2 import ingest_pixelated_v2
 from .calibration import CalibrationDataset, CalibrationReport
 from .calibration.inspection import register_calibration_command
-from .cli_experiment import register_experiment_commands
-from .cli_trace import register_trace_commands
-from .cli_v2 import register_v2_commands
+from .commands.cli_experiment import register_experiment_commands
+from .commands.cli_trace import register_trace_commands
+from .commands.cli_v2 import register_v2_commands
 from .evaluation import EvaluationManifest, EvaluationReport
 from .json_io import canonical_json, load_model_file, read_bounded_text, strict_json_loads
 from .live_probes import (
@@ -76,7 +76,7 @@ from .p0.matcher import match_observation
 from .p0.pipeline import build_observation_record
 from .passive_gating import PassiveBaseline, PassiveGatePolicy, PassiveGateResult, PassiveReplay
 from .passive_gating.commands import register_passive_commands
-from .passive_queue_commands import register_passive_queue_commands
+from .commands.passive_queue_commands import register_passive_queue_commands
 from .passive_stages import register_passive_stage_commands
 from .profile_matching import ProfileEvaluationResult, ProfileMatchPolicy, ProfileMatchResult
 from .profile_matching.commands import register_profile_matching_commands

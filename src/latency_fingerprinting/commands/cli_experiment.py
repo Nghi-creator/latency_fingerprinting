@@ -3,9 +3,9 @@
 import json
 from pathlib import Path
 
-from .json_io import canonical_json
-from .observability.output import write_trace_output
-from .scenarios.inspect import inspect_experiment_bundle
+from ..json_io import canonical_json
+from ..observability.output import write_trace_output
+from ..scenarios.inspect import inspect_experiment_bundle
 
 
 def _inspect(args):
@@ -65,7 +65,7 @@ def register_experiment_commands(subparsers):
 
 
 def _inspect_witness(args):
-    from .scenarios.contention_witness import inspect_contention_witness
+    from ..scenarios.contention_witness import inspect_contention_witness
 
     try:
         report = inspect_contention_witness(args.directory)
@@ -77,9 +77,9 @@ def _inspect_witness(args):
 
 
 def _inspect_compatibility(args):
-    from .live_probes.cadence_compatibility import inspect_cadence_compatibility
-    from .observability.json import decode_trace_json
-    from .scenarios.campaign import _snapshot
+    from ..live_probes.cadence_compatibility import inspect_cadence_compatibility
+    from ..observability.json import decode_trace_json
+    from ..scenarios.campaign import _snapshot
 
     try:
         if args.report.resolve() == args.output.resolve():
@@ -95,9 +95,9 @@ def _inspect_compatibility(args):
 
 
 def _inspect_observer(args):
-    from .live_probes.stage_observer_contrast import inspect_observer_case, inspect_observer_study
-    from .observability.json import decode_trace_json
-    from .scenarios.campaign import _snapshot
+    from ..live_probes.stage_observer_contrast import inspect_observer_case, inspect_observer_study
+    from ..observability.json import decode_trace_json
+    from ..scenarios.campaign import _snapshot
 
     try:
         if args.observer_study:
@@ -131,9 +131,9 @@ def _inspect_observer(args):
 
 
 def _inspect_fault_cadence(args):
-    from .live_probes.fault_cadence import inspect_fault_cadence
-    from .observability.json import decode_trace_json
-    from .scenarios.campaign import _snapshot
+    from ..live_probes.fault_cadence import inspect_fault_cadence
+    from ..observability.json import decode_trace_json
+    from ..scenarios.campaign import _snapshot
 
     try:
         if args.report.resolve() == args.output.resolve():
@@ -147,9 +147,9 @@ def _inspect_fault_cadence(args):
 
 
 def _inspect_short_effect(args):
-    from .live_probes.short_effect import inspect_short_case, inspect_short_study
-    from .observability.json import decode_trace_json
-    from .scenarios.campaign import _snapshot
+    from ..live_probes.short_effect import inspect_short_case, inspect_short_study
+    from ..observability.json import decode_trace_json
+    from ..scenarios.campaign import _snapshot
 
     try:
         if args.short_study:

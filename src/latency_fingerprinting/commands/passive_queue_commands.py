@@ -4,8 +4,8 @@ import json
 import sys
 from pathlib import Path
 
-from .json_io import read_bounded_text, strict_json_loads
-from .passive_queue import (
+from ..json_io import read_bounded_text, strict_json_loads
+from ..passive_queue import (
     CAUSES,
     FEATURE_FLOORS,
     baseline_features,

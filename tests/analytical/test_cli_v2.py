@@ -7,7 +7,7 @@ import sys
 
 import pytest
 
-from latency_fingerprinting import cli_v2
+from latency_fingerprinting.commands import cli_v2
 from latency_fingerprinting.analytical.fingerprints import create_fingerprint_v2
 from latency_fingerprinting.analytical.matching import match_response_v2
 from latency_fingerprinting.analytical.repository import FingerprintRepositoryV2
