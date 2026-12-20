@@ -7,7 +7,8 @@ import stat
 import pytest
 
 from latency_fingerprinting.cli import main
-from latency_fingerprinting.profiles import ProfileSnapshot, commands
+from latency_fingerprinting.commands import profile_commands as commands
+from latency_fingerprinting.profiles import ProfileSnapshot
 from tests.calibration.check_reproduction import FIXTURES
 
 from .cases import canonical, draft, excluded, policy, reviewed, supported

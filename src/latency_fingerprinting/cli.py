@@ -81,7 +81,7 @@ from .passive_stages import register_passive_stage_commands
 from .profile_matching import ProfileEvaluationResult, ProfileMatchPolicy, ProfileMatchResult
 from .profile_matching.commands import register_profile_matching_commands
 from .profiles import ProfilePolicy, ProfileSnapshot
-from .profiles.commands import register_profile_commands
+from .commands.profile_commands import register_profile_commands
 from .scenarios import ExperimentManifest, ExperimentPhaseEvidence, ExperimentResult
 from .scenarios.campaign import (
     CampaignIndex,

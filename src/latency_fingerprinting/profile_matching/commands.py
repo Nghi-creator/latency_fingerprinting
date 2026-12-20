@@ -5,7 +5,7 @@ from pathlib import Path
 
 from ..json_io import canonical_payload_bytes
 from ..observability.output import write_trace_output
-from ..profiles.commands import _Operands
+from ..commands.profile_commands import _Operands
 from ..profiles.snapshot import ProfileSnapshot
 from .operations import _evaluate_profile_snapshot, _match_profile_snapshot
 from .policy import ProfileMatchPolicy

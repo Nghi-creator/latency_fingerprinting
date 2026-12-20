@@ -6,7 +6,7 @@ from pathlib import Path
 
 from ..analytical.policy_release import canonical_payload_bytes
 from ..observability.output import write_trace_output
-from ..profiles.commands import _Operands
+from ..commands.profile_commands import _Operands
 from .integrated_game import (
     IntegratedGameRecord,
     import_integrated_game_cohort,

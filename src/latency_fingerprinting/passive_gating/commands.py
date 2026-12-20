@@ -4,7 +4,7 @@ from pathlib import Path
 
 from ..json_io import canonical_payload_bytes
 from ..observability.output import write_trace_output
-from ..profiles.commands import _Operands
+from ..commands.profile_commands import _Operands
 from .models import PassiveBaseline, PassiveReplay
 from .operations import _build_passive_baseline, _replay_passive_gate
 from .policy import PassiveGatePolicy

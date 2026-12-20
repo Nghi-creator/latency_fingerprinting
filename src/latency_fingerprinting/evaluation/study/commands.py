@@ -15,7 +15,7 @@ from latency_fingerprinting.evaluation.study.runner import _run_evaluation
 from latency_fingerprinting.models import ContextKey
 from latency_fingerprinting.observability.json import decode_trace_json
 from latency_fingerprinting.observability.output import write_trace_output
-from latency_fingerprinting.profiles.commands import _Operands
+from latency_fingerprinting.commands.profile_commands import _Operands
 
 
 class _PathMap(BaseModel):

@@ -7,14 +7,14 @@ from ..adapters.pixelated_bundle_io import _open_bundle
 from ..json_io import MAX_CONTRACT_JSON_BYTES, canonical_payload_bytes
 from ..observability.bundle import _read_file
 from ..observability.output import write_trace_output
-from .lifecycle import LifecycleReview
-from .operations import (
+from ..profiles.lifecycle import LifecycleReview
+from ..profiles.operations import (
     _build_profile_snapshot,
     create_profile_snapshot,
     transition_profile_snapshot,
 )
-from .policy import ProfilePolicy
-from .snapshot import ProfileSnapshot
+from ..profiles.policy import ProfilePolicy
+from ..profiles.snapshot import ProfileSnapshot
 
 
 def _identity(metadata):

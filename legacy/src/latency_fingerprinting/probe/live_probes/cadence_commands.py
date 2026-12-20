@@ -4,7 +4,7 @@ from pathlib import Path
 
 from ..analytical.policy_release import canonical_payload_bytes
 from ..observability.output import write_trace_output
-from ..profiles.commands import _Operands
+from ..commands.profile_commands import _Operands
 from .cadence import CadenceWorkerReport, import_cadence_worker_report
 
 

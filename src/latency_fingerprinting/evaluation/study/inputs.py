@@ -7,7 +7,7 @@ from pathlib import Path
 from latency_fingerprinting.adapters.pixelated_archive import bounded_tar_bytes
 from latency_fingerprinting.calibration.bundle_io import MANIFEST, DatasetSnapshot, read_at
 from latency_fingerprinting.evaluation.study.contracts import MAX_INPUT_BYTES
-from latency_fingerprinting.profiles.commands import _Operands
+from latency_fingerprinting.commands.profile_commands import _Operands
 
 
 class _Bytes:
