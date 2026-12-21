@@ -4,7 +4,7 @@ from typing import Annotated, Literal
 
 from pydantic import BeforeValidator, Field, model_validator
 
-from ..observability.contracts import Count
+from ..contracts import Count
 from .contracts import strict_integer
 from .evidence import ExperimentPhaseEvidence
 from .manifest import Adapter, ExperimentManifest, RequestedAction

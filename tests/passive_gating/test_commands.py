@@ -207,7 +207,7 @@ def test_pinned_source_directory_is_protected_after_rename(tmp_path, capsys, mon
 def test_atomic_writer_failure_leaves_old_output_and_no_temp(
     tmp_path, capsys, monkeypatch, command
 ):
-    import latency_fingerprinting.observability.output as output_io
+    import latency_fingerprinting.output as output_io
 
     args, _, _, _ = arguments(tmp_path, command)
     output = tmp_path / "out.json"

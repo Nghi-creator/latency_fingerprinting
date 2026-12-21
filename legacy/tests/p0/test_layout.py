@@ -25,7 +25,7 @@ def test_public_model_facade_keeps_the_same_p0_classes():
         assert model.__module__.startswith("latency_fingerprinting.p0.models.")
     assert models.ContextKey is p0_models.ContextKey
     assert models.ContextKey.__module__ == "latency_fingerprinting.models.context"
-    assert models.ObservationWindowV2.__module__ == "latency_fingerprinting.models.observation_v2"
+    assert models.Observation.__module__ == "latency_fingerprinting.models.observation"
 
 
 def test_shared_imports_do_not_load_the_p0_pipeline_or_matcher():

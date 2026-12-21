@@ -99,3 +99,15 @@ def test_feature_config_is_archived_but_measurement_keeps_the_number_checker():
     assert measurement.FeatureNormalizationConfig is feature_config.FeatureNormalizationConfig
     assert measurement.normalize_feature_value is feature_config.normalize_feature_value
     assert aggregation._finite_number is feature_config._finite_number
+
+
+def test_standalone_trace_tools_are_archived_but_still_registered():
+    from latency_fingerprinting import trace_tools
+    from latency_fingerprinting.trace_tools import bundle, cli_trace, input, reconstruct
+
+    archive = ROOT / "legacy/src/latency_fingerprinting/trace_tools"
+    for module in (bundle, cli_trace, input, reconstruct):
+        assert Path(module.__file__).is_relative_to(archive)
+    assert trace_tools.reconstruct_trace is reconstruct.reconstruct_trace
+    assert not (ROOT / "src/latency_fingerprinting/observability").exists()
+    assert not (ROOT / "src/latency_fingerprinting/commands/cli_trace.py").exists()

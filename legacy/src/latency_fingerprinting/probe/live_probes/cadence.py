@@ -6,7 +6,7 @@ from pydantic import Field, StrictBool, field_validator, model_validator
 
 from ..analytical.policy_release import payload_hash
 from ..calibration.contracts import Alias, Hash, check_identity, check_json_size, exact_string
-from ..observability.contracts import TraceModel
+from ..contracts import ArtifactModel
 from .models import Time
 
 FPS = Annotated[int, Field(strict=True, ge=24, le=60)]
@@ -15,7 +15,7 @@ Phase = Literal["baseline", "during", "restoration"]
 SECOND = 1000000000
 
 
-class CadenceModel(TraceModel):
+class CadenceModel(ArtifactModel):
     collection_limits = {"receipts": 2, "observations": 512, "receiver_timeline": 1200}
 
     @field_validator("live_authority", mode="before", check_fields=False)

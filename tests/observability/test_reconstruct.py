@@ -11,9 +11,9 @@ import pytest
 
 from latency_fingerprinting.cli import main
 from latency_fingerprinting.json_io import canonical_json
-from latency_fingerprinting.observability import StageTraceRecord, reconstruct_trace
-from latency_fingerprinting.observability import input as trace_input
-from latency_fingerprinting.observability.input import read_trace_record
+from latency_fingerprinting.trace_tools import StageTraceRecord, reconstruct_trace
+from latency_fingerprinting.trace_tools import input as trace_input
+from latency_fingerprinting.trace_tools.input import read_trace_record
 from tests.observability.test_contracts import record, summary
 
 SAFE_MAX = 9007199254740991
@@ -401,7 +401,7 @@ def test_inspect_output_symlink_preserves_existing_and_privacy(tmp_path, capsys)
 
 
 @pytest.mark.parametrize(
-    "module", ["latency_fingerprinting.models", "latency_fingerprinting.observability"]
+    "module", ["latency_fingerprinting.models", "latency_fingerprinting.trace_tools"]
 )
 def test_fresh_public_imports_avoid_serialization_dependency_cycle(module):
     result = subprocess.run(  # noqa: S603 — module names are the closed parametrized literals above

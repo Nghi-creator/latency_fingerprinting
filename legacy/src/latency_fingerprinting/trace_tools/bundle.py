@@ -13,10 +13,14 @@ from typing import Annotated, Literal
 from pydantic import Field
 
 from ..adapters.pixelated_bundle_io import _open_bundle
-from ..json_io import MAX_CONTRACT_JSON_BYTES, canonical_json
-from .browser_v2 import parse_trace_record
+from ..json_io import (
+    MAX_CONTRACT_JSON_BYTES,
+    canonical_json,
+    decode_bounded_json,
+    read_bounded_file,
+)
+from .browser import parse_trace_record
 from .contracts import Count, TraceModel
-from .json import decode_trace_json
 from .trace import StageTraceRecord
 
 MAX_BUNDLE_BYTES = 32 * 1024 * 1024
@@ -36,16 +40,6 @@ class TraceManifestV2(TraceManifest):
     trace_schema_version: Literal["stage-trace-record-v2"]
 
 
-def _read_file(source, maximum):
-    metadata = os.fstat(source.fileno())
-    if not stat.S_ISREG(metadata.st_mode) or metadata.st_size > maximum:
-        raise ValueError("input must be a bounded regular file")
-    payload = source.read(maximum + 1)
-    if len(payload) > maximum:
-        raise ValueError("input exceeds byte limit")
-    return payload
-
-
 def _directory(descriptor):
     names = set()
     with os.scandir(descriptor) as entries:
@@ -60,7 +54,7 @@ def _directory(descriptor):
         fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=descriptor)
         try:
             with os.fdopen(fd, "rb", closefd=False) as source:
-                files[name] = _read_file(source, MAX_CONTRACT_JSON_BYTES)
+                files[name] = read_bounded_file(source, MAX_CONTRACT_JSON_BYTES)
         finally:
             os.close(fd)
     return files
@@ -89,7 +83,7 @@ def _check_headers(expanded):
 
 
 def _archive(source):
-    compressed = _read_file(source, MAX_BUNDLE_BYTES)
+    compressed = read_bounded_file(source, MAX_BUNDLE_BYTES)
     with gzip.GzipFile(fileobj=io.BytesIO(compressed)) as decoder:
         expanded = decoder.read(MAX_BUNDLE_BYTES + 1)
     if len(expanded) > MAX_BUNDLE_BYTES:
@@ -142,7 +136,7 @@ def ingest_trace_bundle(path: Path) -> StageTraceRecord:
                     files = _archive(source)
         finally:
             os.close(descriptor)
-        manifest_payload = decode_trace_json(files["trace-manifest.json"])
+        manifest_payload = decode_bounded_json(files["trace-manifest.json"])
         manifest_model = (
             (TraceManifestV2 if manifest_payload.get("schema_version") == 2 else TraceManifest)
             if isinstance(manifest_payload, dict)
@@ -155,7 +149,7 @@ def ingest_trace_bundle(path: Path) -> StageTraceRecord:
             or hashlib.sha256(payload).hexdigest() != manifest.trace_sha256
         ):
             raise ValueError("trace hash or byte count mismatch")
-        trace = parse_trace_record(decode_trace_json(payload))
+        trace = parse_trace_record(decode_bounded_json(payload))
         if trace.schema_version != manifest.trace_schema_version:
             raise ValueError("trace root differs from manifest")
         if canonical_json(trace).encode("utf-8") != payload:

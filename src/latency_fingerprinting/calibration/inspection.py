@@ -8,10 +8,9 @@ import zlib
 from dataclasses import dataclass
 from pathlib import Path
 
-from ..json_io import canonical_payload_bytes, payload_hash
+from ..json_io import canonical_payload_bytes, decode_bounded_json, payload_hash
 from ..models.analytical_response import AnalyticalResponse
 from ..models.observation import Observation
-from ..observability.json import decode_trace_json
 from ..scenarios.bundle_io import read_members
 from ..scenarios.inspect import _inspect_experiment_members
 from .bundle_io import DatasetSnapshot
@@ -113,7 +112,7 @@ def _records(snapshot):
                 if artifact.kind == "analytical_response"
                 else Observation
             )
-            record = cls.model_validate(decode_trace_json(raw))
+            record = cls.model_validate(decode_bounded_json(raw))
         records[artifact.artifact_id] = record
     return records
 
@@ -258,7 +257,7 @@ def register_calibration_command(subparsers):
     parser.add_argument("--expected-dataset-content-hash")
 
     def run(args):
-        from ..observability.output import write_trace_output
+        from ..output import write_output
 
         try:
             _reject_input_output(args.directory, args.output)
@@ -267,7 +266,7 @@ def register_calibration_command(subparsers):
                 expected_split_id=args.expected_split_id,
                 expected_dataset_content_hash=args.expected_dataset_content_hash,
             )
-            write_trace_output(
+            write_output(
                 args.output, canonical_payload_bytes(result.report.model_dump(mode="json"))
             )
         except (OSError, ValueError):

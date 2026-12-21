@@ -6,7 +6,7 @@ from pydantic import Field, StrictBool, field_validator, model_validator
 
 from ..analytical.policy_release import payload_hash
 from ..calibration.contracts import Alias, Hash, check_identity, check_json_size, exact_string
-from ..observability.contracts import TraceModel
+from ..contracts import ArtifactModel
 
 RELEASE = "n10-live-evidence-v1"
 Time = Annotated[int, Field(strict=True, ge=0, le=2**53 - 1)]
@@ -29,7 +29,7 @@ MissingReason = Literal[
 ]
 
 
-class EvidenceModel(TraceModel):
+class EvidenceModel(ArtifactModel):
     collection_limits = {"windows": 3, "receipts": 3, "samples": 64, "reason_codes": 12}
 
 

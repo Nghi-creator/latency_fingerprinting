@@ -17,7 +17,6 @@ from .adapters.pixelated_observation_v2 import ingest_pixelated_v2
 from .calibration import CalibrationDataset, CalibrationReport
 from .calibration.inspection import register_calibration_command
 from .commands.cli_experiment import register_experiment_commands
-from .commands.cli_trace import register_trace_commands
 from .commands.cli_v2 import register_v2_commands
 from .commands.passive_queue_commands import register_passive_queue_commands
 from .commands.profile_commands import register_profile_commands
@@ -67,12 +66,6 @@ from .models import (
     ProvenanceKind,
     WindowPhase,
 )
-from .observability import (
-    StageTraceRecord,
-    StageTraceRecordV2,
-    StageTraceSummary,
-    StageTraceSummaryV2,
-)
 from .p0.adapters.pixelated_bundle import ingest_pixelated_bundle
 from .p0.fingerprints import load_fingerprint_repository
 from .p0.matcher import match_observation
@@ -92,6 +85,13 @@ from .scenarios.campaign import (
 from .scenarios.overhead import OverheadEvidence, OverheadReport, register_overhead_command
 from .scenarios.pacing import ExperimentManifestV2, ExperimentPhaseEvidenceV2, ExperimentResultV2
 from .schemas import DEFAULT_SCHEMA_DIRECTORY, SCHEMA_MODELS, export_schemas, schema_drift
+from .trace_tools import (
+    StageTraceRecord,
+    StageTraceRecordV2,
+    StageTraceSummary,
+    StageTraceSummaryV2,
+)
+from .trace_tools.cli_trace import register_trace_commands
 
 CommandHandler = Callable[[argparse.Namespace], None]
 ModelT = TypeVar("ModelT", bound=BaseModel)

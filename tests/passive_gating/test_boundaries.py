@@ -36,6 +36,7 @@ from .cases import (
 )
 
 ROOT = Path(__file__).resolve().parents[2]
+from tests.schema_history import before_metric_role_release
 
 
 def fit(ev, windows):
@@ -331,7 +332,7 @@ def test_additive_exports_keep_all_32_previous_schema_bytes():
     }
     # Includes the three N8 schemas with the additive policy 1.2.0 enum.
     assert (
-        hashlib.sha256(json.dumps(old, sort_keys=True).encode()).hexdigest()
+        hashlib.sha256(json.dumps(before_metric_role_release(old), sort_keys=True).encode()).hexdigest()
         == "b9bd9836beea81ecd4ec8eb836d6006e456ec00bd7acd4d0c96b5d1d50e7b650"
     )
     for name in additions:

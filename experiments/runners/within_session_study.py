@@ -17,7 +17,7 @@ from latency_fingerprinting.evaluation.responses.fixture_conditions import (
     declare_fixture_condition_binding,
 )
 from latency_fingerprinting.json_io import strict_json_loads
-from latency_fingerprinting.models import AnalyticalResponseV2
+from latency_fingerprinting.models import AnalyticalResponse
 
 
 def load(path):
@@ -59,7 +59,7 @@ def fit_allocation(path):
                 or (directory / "failure.json").exists()
             ):
                 raise ValueError("invalid training witness")
-            response = AnalyticalResponseV2.model_validate(load(directory / "response.json"))
+            response = AnalyticalResponse.model_validate(load(directory / "response.json"))
             if response.observation.comparison_case_id != plan["acquisition_id"]:
                 raise ValueError("wrong training response")
             binding = declare_fixture_condition_binding(

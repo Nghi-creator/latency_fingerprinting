@@ -5,7 +5,7 @@ import re
 from fractions import Fraction
 from pathlib import Path
 
-from ..observability.json import decode_trace_json
+from ..json_io import decode_bounded_json
 from ..scenarios.campaign import _snapshot
 from .cadence_compatibility import CONTRAST_METHOD as METHOD
 from .cadence_compatibility import PHASES, _inspect_binding, integer
@@ -142,10 +142,10 @@ def _unpack(value):
 def inspect_observer_study(directory):
     root = Path(directory)
     plan_raw = _snapshot(root / "plan.json", 65536)
-    plan = validate_plan(decode_trace_json(plan_raw))
+    plan = validate_plan(decode_bounded_json(plan_raw))
     review_raw = _snapshot(root / "review.json", 1024 * 1024)
-    review = decode_trace_json(review_raw)
-    index = decode_trace_json(_snapshot(root / "index.json", 1024 * 1024))
+    review = decode_bounded_json(review_raw)
+    index = decode_bounded_json(_snapshot(root / "index.json", 1024 * 1024))
     digest = hashlib.sha256(plan_raw).hexdigest()
     require(
         review["method"] == METHOD
@@ -186,7 +186,7 @@ def inspect_observer_study(directory):
         require(record["report"] == f"slot-{i}.json", "observer_report_name")
         raw = _snapshot(report_path, 16 * 1024 * 1024)
         require(record["raw_sha256"] == hashlib.sha256(raw).hexdigest(), "observer_report_hash")
-        run = decode_trace_json(raw)
+        run = decode_bounded_json(raw)
         case = inspect_observer_case(run)
         require(
             case["arm"] == slot["arm"]

@@ -15,6 +15,7 @@ from latency_fingerprinting.live_probes import (
     inspect_live_probe_evidence,
 )
 from latency_fingerprinting.schemas import render_schema
+from tests.schema_history import before_metric_role_release
 
 from .cases import canonical, payload, seal
 
@@ -299,6 +300,6 @@ def test_one_additive_schema_preserves_previous_36_schema_bytes():
     assert len(previous) == 36
     # Includes the three N8 schemas with the additive policy 1.2.0 enum.
     assert (
-        hashlib.sha256(json.dumps(previous, sort_keys=True).encode()).hexdigest()
+        hashlib.sha256(json.dumps(before_metric_role_release(previous), sort_keys=True).encode()).hexdigest()
         == "9a232d6666451ac96b1af308d6aa79cca3bd7bc10392f3ab1858b0d80acc87ff"
     )

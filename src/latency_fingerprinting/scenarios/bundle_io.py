@@ -9,7 +9,7 @@ import tarfile
 from pathlib import Path
 
 from ..adapters.pixelated_bundle_io import _open_bundle
-from ..observability.bundle import _read_file
+from ..json_io import read_bounded_file
 
 MAX_BUNDLE_BYTES = 64 * 1024 * 1024
 MAX_JSON_BYTES = 10 * 1024 * 1024
@@ -32,7 +32,7 @@ def _directory(fd, maximum=MAX_BUNDLE_BYTES):
         child = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=fd)
         try:
             with os.fdopen(child, "rb", closefd=False) as source:
-                payload = _read_file(source, min(MAX_JSON_BYTES, maximum - total))
+                payload = read_bounded_file(source, min(MAX_JSON_BYTES, maximum - total))
             total += len(payload)
             files[name] = payload
         finally:
@@ -41,7 +41,7 @@ def _directory(fd, maximum=MAX_BUNDLE_BYTES):
 
 
 def _archive(source, maximum=MAX_BUNDLE_BYTES):
-    compressed = _read_file(source, MAX_BUNDLE_BYTES)
+    compressed = read_bounded_file(source, MAX_BUNDLE_BYTES)
     with gzip.GzipFile(fileobj=io.BytesIO(compressed)) as decoder:
         expanded = decoder.read(maximum + 1)
     if len(expanded) > maximum:

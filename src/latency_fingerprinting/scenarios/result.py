@@ -4,7 +4,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field, model_validator
 
-from ..observability.contracts import Count, Hash, NonnegativeFloat, RunID, alias_number, ordered
+from ..contracts import Count, Hash, NonnegativeFloat, RunID, alias_number, ordered
 from .contracts import (
     MEASURED,
     SECOND,

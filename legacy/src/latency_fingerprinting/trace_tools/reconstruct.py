@@ -106,7 +106,12 @@ def reconstruct_trace(trace: StageTraceRecord) -> StageTraceSummary:
 
     if not isinstance(trace, StageTraceRecord):
         raise ValueError("reconstruction requires a StageTraceRecord")
-    from .browser_v2 import BROWSER_METHODS, BROWSER_PAIRS, StageTraceRecordV2, StageTraceSummaryV2
+    from .browser import (
+        BROWSER_METHODS,
+        BROWSER_PAIRS,
+        StageTraceRecordV2,
+        StageTraceSummaryV2,
+    )
 
     v2 = isinstance(trace, StageTraceRecordV2)
     record_model = StageTraceRecordV2 if v2 else StageTraceRecord

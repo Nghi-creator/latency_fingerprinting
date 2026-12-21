@@ -4,7 +4,7 @@ import hashlib
 from fractions import Fraction
 from pathlib import Path
 
-from ..observability.json import decode_trace_json
+from ..json_io import decode_bounded_json
 from .campaign import _snapshot, inspect_campaign
 from .contention_witness_models import METHOD, WitnessStudyPlan
 from .contracts import PHASES, SECOND
@@ -95,7 +95,7 @@ def evaluate_pair(control, load):
 
 
 def _json(path, bound=1024 * 1024):
-    return decode_trace_json(_snapshot(path, bound))
+    return decode_bounded_json(_snapshot(path, bound))
 
 
 def _budget(receipt):
@@ -135,9 +135,9 @@ def _budget(receipt):
 def inspect_contention_witness(directory):
     root = Path(directory)
     plan_bytes = _snapshot(root / "study-plan.json", 1024 * 1024)
-    plan = WitnessStudyPlan.model_validate(decode_trace_json(plan_bytes))
+    plan = WitnessStudyPlan.model_validate(decode_bounded_json(plan_bytes))
     review_bytes = _snapshot(root / "study-review.json", 1024 * 1024)
-    review = decode_trace_json(review_bytes)
+    review = decode_bounded_json(review_bytes)
     index = _json(root / "study-index.json")
     digest = "sha256:" + hashlib.sha256(plan_bytes).hexdigest()
     if (
@@ -201,7 +201,7 @@ def inspect_contention_witness(directory):
             raise ValueError("case execution/custody mismatch")
         submitted_bytes = _snapshot(case / "reviewed-plan.json", 65536)
         if (
-            decode_trace_json(submitted_bytes) != slot.campaign_plan.model_dump(mode="json")
+            decode_bounded_json(submitted_bytes) != slot.campaign_plan.model_dump(mode="json")
             or case_review.get("plan_sha256")
             != "sha256:" + hashlib.sha256(submitted_bytes).hexdigest()
         ):

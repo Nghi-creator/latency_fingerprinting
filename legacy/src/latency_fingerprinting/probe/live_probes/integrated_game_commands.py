@@ -5,8 +5,8 @@ import sys
 from pathlib import Path
 
 from ..analytical.policy_release import canonical_payload_bytes
-from ..observability.output import write_trace_output
 from ..commands.profile_commands import _Operands
+from ..output import write_output
 from .integrated_game import (
     IntegratedGameRecord,
     import_integrated_game_cohort,
@@ -54,7 +54,7 @@ def _import(args):
             acquisition_id=args.acquisition_id,
             producer_revision=args.producer_revision,
         )
-        write_trace_output(
+        write_output(
             args.output,
             canonical_payload_bytes(record.model_dump(mode="json")),
             target_guard=operands.protect_target,

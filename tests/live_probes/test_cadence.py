@@ -15,6 +15,7 @@ from latency_fingerprinting.live_probes import (
     inspect_cadence_probe_evidence,
 )
 from latency_fingerprinting.schemas import render_schema
+from tests.schema_history import before_metric_role_release
 
 from .cadence_cases import META, evidence, report
 
@@ -222,6 +223,6 @@ def test_one_additive_schema_keeps_previous_37_bytes():
     # Freeze the pre-cadence inventory, including bitrate-v1, independently.
     # Includes the three N8 schemas with the additive policy 1.2.0 enum.
     assert (
-        hashlib.sha256(json.dumps(previous, sort_keys=True).encode()).hexdigest()
+        hashlib.sha256(json.dumps(before_metric_role_release(previous), sort_keys=True).encode()).hexdigest()
         == "574705c40ec3207d80da260b3aa97707094fbacf5456ff0441e4e3fda1de516d"
     )

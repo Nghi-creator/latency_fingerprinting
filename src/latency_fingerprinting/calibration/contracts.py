@@ -5,8 +5,8 @@ from typing import Annotated, Literal
 
 from pydantic import AfterValidator, Field
 
+from ..contracts import ArtifactModel, ordered
 from ..json_io import canonical_payload_bytes, payload_hash
-from ..observability.contracts import TraceModel, ordered
 
 RELEASE = "n6-calibration-evidence-v1"
 DATASET_SCHEMA_VERSION = "calibration-dataset-v1"
@@ -71,7 +71,7 @@ OriginalID = Annotated[
 ]
 
 
-class CalibrationModel(TraceModel):
+class CalibrationModel(ArtifactModel):
     collection_limits = {
         "artifacts": 256,
         "sources": 256,

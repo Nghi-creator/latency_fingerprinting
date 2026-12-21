@@ -4,7 +4,7 @@ from pathlib import Path
 
 from ..commands.profile_commands import _Operands
 from ..json_io import canonical_payload_bytes
-from ..observability.output import write_trace_output
+from ..output import write_output
 from .models import PassiveBaseline, PassiveReplay
 from .operations import _build_passive_baseline, _replay_passive_gate
 from .policy import PassiveGatePolicy
@@ -43,7 +43,7 @@ def _run(args):
             )
         operands.directories.add(origin)
         operands.files.update(files)
-        write_trace_output(
+        write_output(
             args.output,
             canonical_payload_bytes(result.model_dump(mode="json")),
             target_guard=operands.protect_target,

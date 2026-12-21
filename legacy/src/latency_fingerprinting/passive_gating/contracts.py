@@ -10,7 +10,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, Field, field_validator, model_validator
 
 from ..calibration.contracts import exact_string
-from ..observability.contracts import TraceModel
+from ..contracts import ArtifactModel
 
 RELEASE = "n9-passive-gating-v1"
 ASSURANCE = "software_provisional_declared_elapsed_not_live_authority"
@@ -174,7 +174,7 @@ def root_budget(value):
     return value
 
 
-class GateModel(TraceModel):
+class GateModel(ArtifactModel):
     collection_limits = {
         "inputs": 256,
         "strata": 256,

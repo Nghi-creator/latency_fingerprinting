@@ -4,7 +4,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field, model_validator
 
-from ..observability.contracts import ClockID, Commit, Positive, Provenance, RunID
+from ..contracts import ClockID, Commit, Positive, Provenance, RunID
 from .contracts import (
     FPS,
     SECOND,

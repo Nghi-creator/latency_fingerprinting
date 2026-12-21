@@ -276,7 +276,7 @@ def test_renamed_operand_parent_is_still_protected(tmp_path, capsys, monkeypatch
 
 
 def test_write_failure_preserves_output_and_cleans_temporary(tmp_path, capsys, monkeypatch):
-    from latency_fingerprinting.observability import output as writer
+    from latency_fingerprinting import output as writer
 
     source = put(tmp_path, "policy.json", policy())
     output = tmp_path / "out.json"

@@ -4,7 +4,7 @@
 **Input:** [Standalone export and adoption](N4_TRACE_ADOPTION.md).
 
 The core now reconstructs a `StageTraceSummary` from a revalidated
-`StageTraceRecord` through `observability.reconstruct_trace`. The operation is
+`StageTraceRecord` through `trace_tools.reconstruct_trace`. The operation is
 pure: it changes neither the input nor producer state, runs no probes or network
 requests and does not feed N3 normalization, fingerprints or matching.
 It accepts a validated trace model; copied/forged nested instances are revalidated

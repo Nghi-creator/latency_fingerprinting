@@ -12,12 +12,6 @@ from pkgutil import extend_path as _extend_path
 __path__ = _extend_path(__path__, __name__)
 
 from ..calibration import CalibrationDataset, CalibrationReport
-from ..observability import (
-    StageTraceRecord,
-    StageTraceRecordV2,
-    StageTraceSummary,
-    StageTraceSummaryV2,
-)
 from ..p0.models.common import (
     CONTRACT_VERSION,
     FINGERPRINT_SCHEMA_VERSION,
@@ -33,6 +27,12 @@ from ..p0.models.common import (
 from ..profile_matching import ProfileEvaluationResult, ProfileMatchPolicy, ProfileMatchResult
 from ..profiles import ProfilePolicy, ProfileSnapshot
 from ..scenarios import ExperimentManifest, ExperimentPhaseEvidence, ExperimentResult
+from ..trace_tools import (
+    StageTraceRecord,
+    StageTraceRecordV2,
+    StageTraceSummary,
+    StageTraceSummaryV2,
+)
 from .validation_types import (
     ContractModel,
     FiniteFloat,

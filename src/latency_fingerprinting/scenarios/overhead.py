@@ -7,8 +7,7 @@ import tempfile
 from fractions import Fraction
 from pathlib import Path
 
-from ..observability.bundle import ingest_trace_bundle
-from ..observability.output import write_trace_output
+from ..output import write_output
 from .campaign import CampaignPlan, _snapshot
 from .contracts import SECOND
 from .overhead_models import OverheadEvidence, OverheadReport
@@ -27,6 +26,8 @@ def _usable_pair(endpoints, start, end):
 
 
 def inspect_overhead(directory):
+    from ..trace_tools.bundle import ingest_trace_bundle
+
     directory = Path(directory)
     try:
         raw_plan = _snapshot(directory / "overhead-plan.json", 65536)
@@ -75,7 +76,7 @@ def inspect_overhead(directory):
                 raise ValueError("enabled trace checksum drift")
             with tempfile.TemporaryDirectory() as temporary:
                 path = Path(temporary).resolve() / "trace.gz"
-                write_trace_output(path, data)
+                write_output(path, data)
                 trace = ingest_trace_bundle(path)
             if (
                 trace.producer != "pixelated_engine"
@@ -217,7 +218,7 @@ def register_overhead_command(subparsers):
     def run(args):
         try:
             report = inspect_overhead(args.directory)
-            write_trace_output(
+            write_output(
                 args.output, (json.dumps(report, sort_keys=True, indent=2) + "\n").encode()
             )
         except (OSError, ValueError):

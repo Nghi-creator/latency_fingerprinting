@@ -249,7 +249,7 @@ def test_fdopen_failure_closes_both_descriptors(tmp_path, monkeypatch):
 
 
 def test_cli_write_failure_preserves_output_and_private_error(tmp_path, monkeypatch, capsys):
-    from latency_fingerprinting.observability import output as output_module
+    from latency_fingerprinting import output as output_module
 
     p, files = case()
     path = write(tmp_path / "input", p, files)

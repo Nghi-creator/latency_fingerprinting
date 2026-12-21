@@ -4,7 +4,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field, model_validator
 
-from ..observability.contracts import Commit, Count, Float, Hash, NonnegativeFloat
+from ..contracts import Commit, Count, Float, Hash, NonnegativeFloat
 from .campaign_models import Alias
 from .contracts import SECOND, ExperimentModel
 from .manifest import Runtime

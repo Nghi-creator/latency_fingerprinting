@@ -4,8 +4,8 @@ import base64
 import hashlib
 from statistics import median_low
 
-from ..observability.json import decode_trace_json
-from ..observability.trace import StageTraceRecord
+from ..json_io import decode_bounded_json
+from ..trace_tools.trace import StageTraceRecord
 from .integrated_game_measurements import browser_window, digest, frame_trace, require
 
 METHOD = "n11-cadence-stage-compatibility-v1"
@@ -64,7 +64,7 @@ def decode_traces(events, *, method=METHOD, kind="n11_cadence_stage_chunk"):
             len(raw) <= 2 * 1024 * 1024 and hashlib.sha256(raw).hexdigest() == first["sha256"],
             "trace_hash",
         )
-        result[peer] = decode_trace_json(raw)
+        result[peer] = decode_bounded_json(raw)
     require(
         not any(e.get("peer") not in result for e in events if e.get("kind") == kind),
         "trace_peer",

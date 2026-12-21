@@ -6,7 +6,7 @@ import tempfile
 from pathlib import Path
 
 from ..adapters.pixelated_bundle_io import _open_bundle
-from ..observability.output import write_trace_output
+from ..output import write_output
 from .campaign_models import CampaignIndex, CampaignPlan, CampaignReport
 from .inspect import inspect_experiment_bundle
 
@@ -177,7 +177,7 @@ def register_campaign_command(subparsers):
     def run(args):
         try:
             report = inspect_campaign(args.directory)
-            write_trace_output(
+            write_output(
                 args.output, (json.dumps(report, sort_keys=True, indent=2) + "\n").encode()
             )
         except (OSError, ValueError):

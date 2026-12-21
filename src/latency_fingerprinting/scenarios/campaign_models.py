@@ -4,7 +4,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field, model_validator
 
-from ..observability.contracts import Commit, Count, Hash, RunID
+from ..contracts import Commit, Count, Hash, RunID
 from .contracts import ExperimentModel, Version
 from .pacing import PacingEffect
 from .result import Effect

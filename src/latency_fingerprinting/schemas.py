@@ -37,13 +37,13 @@ from .models import (
     StageTraceRecord,
     StageTraceSummary,
 )
-from .observability.browser_v2 import StageTraceRecordV2, StageTraceSummaryV2
 from .passive_gating import PassiveBaseline, PassiveGatePolicy, PassiveGateResult, PassiveReplay
 from .profile_matching import ProfileEvaluationResult, ProfileMatchPolicy, ProfileMatchResult
 from .profiles import ProfilePolicy, ProfileSnapshot
 from .scenarios.campaign_models import CampaignIndex, CampaignPlan, CampaignReport
 from .scenarios.overhead_models import OverheadEvidence, OverheadReport
 from .scenarios.pacing import ExperimentManifestV2, ExperimentPhaseEvidenceV2, ExperimentResultV2
+from .trace_tools.browser import StageTraceRecordV2, StageTraceSummaryV2
 
 SchemaModel: TypeAlias = type[BaseModel]
 PROJECT_ROOT = Path(__file__).resolve().parents[2]

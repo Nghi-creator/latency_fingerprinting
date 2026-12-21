@@ -5,7 +5,7 @@ from typing import Annotated, Literal
 
 from pydantic import BeforeValidator, Field, field_validator
 
-from ..observability.contracts import TraceModel, alias
+from ..contracts import ArtifactModel, alias
 
 SECOND = 1_000_000_000
 PHASES = ("warmup", "healthy", "degraded", "probe", "recovery", "cooldown")
@@ -40,7 +40,7 @@ Height = Annotated[Literal[720], BeforeValidator(strict_integer)]
 FPS = Annotated[Literal[30], BeforeValidator(strict_integer)]
 
 
-class ExperimentModel(TraceModel):
+class ExperimentModel(ArtifactModel):
     @field_validator("*", mode="before")
     @classmethod
     def bound_experiment_containers(cls, value, info):

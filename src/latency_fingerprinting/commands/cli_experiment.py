@@ -4,14 +4,14 @@ import json
 from pathlib import Path
 
 from ..json_io import canonical_json
-from ..observability.output import write_trace_output
+from ..output import write_output
 from ..scenarios.inspect import inspect_experiment_bundle
 
 
 def _inspect(args):
     try:
         inspected = inspect_experiment_bundle(args.bundle)
-        write_trace_output(args.output, canonical_json(inspected.result).encode("utf-8"))
+        write_output(args.output, canonical_json(inspected.result).encode("utf-8"))
     except (OSError, ValueError):
         raise ValueError("inspect-experiment: invalid_input_or_output") from None
 
@@ -69,7 +69,7 @@ def _inspect_witness(args):
 
     try:
         report = inspect_contention_witness(args.directory)
-        write_trace_output(
+        write_output(
             args.output, (json.dumps(report, sort_keys=True, indent=2) + "\n").encode("utf-8")
         )
     except (OSError, ValueError, KeyError, TypeError):
@@ -77,17 +77,17 @@ def _inspect_witness(args):
 
 
 def _inspect_compatibility(args):
+    from ..json_io import decode_bounded_json
     from ..live_probes.cadence_compatibility import inspect_cadence_compatibility
-    from ..observability.json import decode_trace_json
     from ..scenarios.campaign import _snapshot
 
     try:
         if args.report.resolve() == args.output.resolve():
             raise ValueError("separate output required")
         result = inspect_cadence_compatibility(
-            decode_trace_json(_snapshot(args.report, 16 * 1024 * 1024))
+            decode_bounded_json(_snapshot(args.report, 16 * 1024 * 1024))
         )
-        write_trace_output(
+        write_output(
             args.output, (json.dumps(result, sort_keys=True, indent=2) + "\n").encode()
         )
     except (OSError, ValueError, KeyError, TypeError, IndexError, OverflowError):
@@ -95,8 +95,8 @@ def _inspect_compatibility(args):
 
 
 def _inspect_observer(args):
+    from ..json_io import decode_bounded_json
     from ..live_probes.stage_observer_contrast import inspect_observer_case, inspect_observer_study
-    from ..observability.json import decode_trace_json
     from ..scenarios.campaign import _snapshot
 
     try:
@@ -121,9 +121,9 @@ def _inspect_observer(args):
             if args.output.resolve() == args.report.resolve():
                 raise ValueError("separate observer output required")
             result = inspect_observer_case(
-                decode_trace_json(_snapshot(args.report, 16 * 1024 * 1024))
+                decode_bounded_json(_snapshot(args.report, 16 * 1024 * 1024))
             )
-        write_trace_output(
+        write_output(
             args.output, (json.dumps(result, sort_keys=True, indent=2) + "\n").encode()
         )
     except (OSError, ValueError, KeyError, TypeError, IndexError, OverflowError):
@@ -131,15 +131,15 @@ def _inspect_observer(args):
 
 
 def _inspect_fault_cadence(args):
+    from ..json_io import decode_bounded_json
     from ..live_probes.fault_cadence import inspect_fault_cadence
-    from ..observability.json import decode_trace_json
     from ..scenarios.campaign import _snapshot
 
     try:
         if args.report.resolve() == args.output.resolve():
             raise ValueError("separate fault output required")
-        result = inspect_fault_cadence(decode_trace_json(_snapshot(args.report, 16 * 1024 * 1024)))
-        write_trace_output(
+        result = inspect_fault_cadence(decode_bounded_json(_snapshot(args.report, 16 * 1024 * 1024)))
+        write_output(
             args.output, (json.dumps(result, sort_keys=True, indent=2) + "\n").encode()
         )
     except (OSError, ValueError, KeyError, TypeError, IndexError, OverflowError):
@@ -147,8 +147,8 @@ def _inspect_fault_cadence(args):
 
 
 def _inspect_short_effect(args):
+    from ..json_io import decode_bounded_json
     from ..live_probes.short_effect import inspect_short_case, inspect_short_study
-    from ..observability.json import decode_trace_json
     from ..scenarios.campaign import _snapshot
 
     try:
@@ -172,8 +172,8 @@ def _inspect_short_effect(args):
         else:
             if args.output.resolve() == args.report.resolve():
                 raise ValueError("separate short output required")
-            result = inspect_short_case(decode_trace_json(_snapshot(args.report, 16 * 1024 * 1024)))
-        write_trace_output(
+            result = inspect_short_case(decode_bounded_json(_snapshot(args.report, 16 * 1024 * 1024)))
+        write_output(
             args.output, (json.dumps(result, sort_keys=True, indent=2) + "\n").encode()
         )
     except (OSError, ValueError, KeyError, TypeError, IndexError, OverflowError):

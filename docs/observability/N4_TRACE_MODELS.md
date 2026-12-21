@@ -6,20 +6,20 @@ See [host instrumentation](N4_HOST_INSTRUMENTATION.md),
 [adoption](N4_TRACE_ADOPTION.md) and [reconstruction](N4_TIMING_RECONSTRUCTION.md).
 
 `StageTraceRecord` and `StageTraceSummary` are available from
-`latency_fingerprinting.observability` and `latency_fingerprinting.models`.
+`latency_fingerprinting.trace_tools` and `latency_fingerprinting.models`.
 They use the specified snake_case JSON fields; legacy roots retain their existing
 camelCase aliases. Both roots and every nested model are frozen, forbid extra
 fields, snapshot list inputs into tuples and revalidate reused/copied instances.
 All required nullable keys remain required. No free-form metadata or diagnostics
 are accepted.
 
-Implementation is split into [closed vocabulary/shared constraints](../../src/latency_fingerprinting/observability/contracts.py),
-[record validation](../../src/latency_fingerprinting/observability/trace.py),
-[summary validation](../../src/latency_fingerprinting/observability/summary.py) and
-[bounded text decoding](../../src/latency_fingerprinting/observability/json.py).
+Implementation is split into [closed vocabulary/shared constraints](../../legacy/src/latency_fingerprinting/trace_tools/contracts.py),
+[record validation](../../legacy/src/latency_fingerprinting/trace_tools/trace.py),
+[summary validation](../../legacy/src/latency_fingerprinting/trace_tools/summary.py) and
+[bounded text decoding](../../src/latency_fingerprinting/json_io.py).
 
 ```python
-from latency_fingerprinting.observability import StageTraceRecord, StageTraceSummary
+from latency_fingerprinting.trace_tools import StageTraceRecord, StageTraceSummary
 
 trace = StageTraceRecord.model_validate(payload)  # detached structured input
 trace = StageTraceRecord.model_validate_json(json_text)  # bounded, duplicate-safe

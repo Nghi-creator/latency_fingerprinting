@@ -19,7 +19,7 @@ class _Bytes:
 class FileOperands(_Operands):
     def _archive(self, path, maximum):
         from latency_fingerprinting.adapters.pixelated_bundle_io import _open_bundle
-        from latency_fingerprinting.observability.bundle import _read_file
+        from latency_fingerprinting.json_io import read_bounded_file
 
         path = path.absolute()
         parent = _open_bundle(path.parent)
@@ -31,7 +31,7 @@ class FileOperands(_Operands):
                 self.names.add(((os.fstat(parent).st_dev, os.fstat(parent).st_ino), path.name))
                 self.files.add((os.fstat(descriptor).st_dev, os.fstat(descriptor).st_ino))
                 with os.fdopen(descriptor, "rb", closefd=False) as source:
-                    return _read_file(source, maximum)
+                    return read_bounded_file(source, maximum)
             finally:
                 os.close(descriptor)
         finally:

@@ -63,7 +63,7 @@ with one trailing LF and no stdout. Failures return exit 1 with the fixed
 TAR names, private supplied values or Pydantic inputs. Existing output is preserved
 until complete validation and successful atomic replacement.
 
-The Python API is `observability.bundle.ingest_trace_bundle(Path(...))`, returning
+The Python API is `trace_tools.bundle.ingest_trace_bundle(Path(...))`, returning
 an immutable, revalidated `StageTraceRecord`. The manifest must contain exactly
 schema_version=1 (strict integer), bundle_type=pixelated_stage_trace,
 trace_schema_version=stage-trace-record-v1, lowercase SHA-256 and a strict safe

@@ -16,6 +16,7 @@ from latency_fingerprinting.live_probes import (
 )
 from latency_fingerprinting.live_probes.integrated_game import MAX_REPORT_BYTES, MODES
 from latency_fingerprinting.schemas import render_schema
+from tests.schema_history import before_metric_role_release
 
 from .integrated_game_cases import META, cohort
 
@@ -220,6 +221,6 @@ def test_all_previous_39_schema_bytes_preserved():
     # Independently pinned before this root was added.
     # Includes the three N8 schemas with the additive policy 1.2.0 enum.
     assert (
-        hashlib.sha256(json.dumps(previous, sort_keys=True).encode()).hexdigest()
+        hashlib.sha256(json.dumps(before_metric_role_release(previous), sort_keys=True).encode()).hexdigest()
         == "8e5694ab5653d4952bd4d3c2394e64fc2f146d1eb79fc9a9795d84bc3637a9db"
     )

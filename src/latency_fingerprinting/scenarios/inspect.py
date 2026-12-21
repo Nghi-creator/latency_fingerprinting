@@ -8,9 +8,9 @@ import zlib
 from dataclasses import dataclass
 from pathlib import Path
 
+from ..json_io import decode_bounded_json
 from ..models.observation import Observation
-from ..observability.json import decode_trace_json
-from ..observability.trace import StageTraceRecord
+from ..trace_tools.trace import StageTraceRecord
 from .bundle_io import ROOTS, read_members
 from .contracts import SECOND
 from .effects import recompute_effect
@@ -137,7 +137,7 @@ def _inspect_experiment_members(files) -> InspectedExperiment:
     from .pacing import ExperimentManifestV2, ExperimentPhaseEvidenceV2, ExperimentResultV2
     from .pacing_effect import recompute_pacing
 
-    declaration = decode_trace_json(files["experiment-manifest.json"])
+    declaration = decode_bounded_json(files["experiment-manifest.json"])
     if not isinstance(declaration, dict):
         raise ValueError("experiment manifest must be an object")
     pacing = declaration.get("schema_version") == "experiment-manifest-v2"
@@ -159,7 +159,7 @@ def _inspect_experiment_members(files) -> InspectedExperiment:
         data = files[artifact.file_name]
         if len(data) != artifact.bytes or hashlib.sha256(data).hexdigest() != artifact.sha256:
             raise ValueError("artifact checksum mismatch")
-        models.append(classes[artifact.role].model_validate(decode_trace_json(data)))
+        models.append(classes[artifact.role].model_validate(decode_bounded_json(data)))
 
     def calculator(manifest, result, evidence):
         traces = {

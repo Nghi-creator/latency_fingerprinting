@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 from ..json_io import canonical_payload_bytes
-from ..observability.output import write_trace_output
+from ..output import write_output
 from ..profile_matching.operations import _evaluate_profile_snapshot, _match_profile_snapshot
 from ..profile_matching.policy import ProfileMatchPolicy
 from ..profile_matching.policy_release import current_policy_payload
@@ -68,7 +68,7 @@ def _run(args):
             )
         operands.directories.add(origin)
         operands.files.update(files)
-        write_trace_output(
+        write_output(
             args.output,
             canonical_payload_bytes(result.model_dump(mode="json")),
             target_guard=operands.protect_target,

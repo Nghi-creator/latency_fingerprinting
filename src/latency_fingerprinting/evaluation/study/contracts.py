@@ -14,8 +14,8 @@ from latency_fingerprinting.calibration.contracts import (
     SplitID,
     unique_order,
 )
+from latency_fingerprinting.contracts import ArtifactModel
 from latency_fingerprinting.json_io import MAX_CONTRACT_JSON_BYTES
-from latency_fingerprinting.observability.contracts import TraceModel
 from latency_fingerprinting.profiles.evidence import Ratio
 
 RELEASE = "n11-offline-evaluation-v1"
@@ -23,7 +23,7 @@ MAX_INPUT_BYTES = 1024 * 1024 * 1024
 MAX_RECEIPTS = 4096
 
 
-class EvaluationModel(TraceModel):
+class EvaluationModel(ArtifactModel):
     collection_limits = {
         "receipts": 4096,
         "datasets": 160,

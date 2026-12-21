@@ -18,7 +18,7 @@ from latency_fingerprinting.analytical.responses import derive_analytical_respon
 from latency_fingerprinting.calibration.records import partition_id
 from latency_fingerprinting.json_io import strict_json_loads
 from latency_fingerprinting.models import (
-    AnalyticalResponseV2,
+    AnalyticalResponse,
     ContextKey,
     FeaturePolicyV1,
     ObservationRecordV2,
@@ -269,7 +269,7 @@ def verify_case(case: Path, *, producer: Path, policy: Path, write_derived: bool
     response_file = case / "response.json"
     require(response.is_valid, "invalid analytical response")
     if response_file.exists():
-        stored = AnalyticalResponseV2.model_validate(load(response_file))
+        stored = AnalyticalResponse.model_validate(load(response_file))
         require(response == stored, "changed analytical response")
     else:
         require(write_derived, "missing analytical response")

@@ -10,6 +10,7 @@ from latency_fingerprinting.cli import main
 from latency_fingerprinting.evaluation import run_evaluation, seal_manifest
 from latency_fingerprinting.evaluation.study import inputs
 from tests.evaluation.support.cases import base, canonical, slot
+from tests.schema_history import before_metric_role_release
 
 
 def test_all_forty_old_schema_bytes_remain_pinned():
@@ -22,9 +23,8 @@ def test_all_forty_old_schema_bytes_remain_pinned():
         if p.parent.name != "evaluation"
     }
     assert len(old) == 40
-    # Includes the three N8 schemas with the additive policy 1.2.0 enum.
     assert (
-        hashlib.sha256(json.dumps(old, sort_keys=True).encode()).hexdigest()
+        hashlib.sha256(json.dumps(before_metric_role_release(old), sort_keys=True).encode()).hexdigest()
         == "87a86d19db9ed8dd3c657c6bca13782f90aa93c58972767ab9ad4aeee60d7c54"
     )
 

@@ -4,7 +4,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field, model_validator
 
-from ..observability.contracts import Hash
+from ..contracts import Hash
 from .campaign_models import CampaignPlan, SourceID
 from .contracts import ExperimentModel
 

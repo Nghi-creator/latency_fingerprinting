@@ -8,9 +8,8 @@ import pytest
 from pydantic import ValidationError
 
 from latency_fingerprinting.cli import main
-from latency_fingerprinting.json_io import canonical_json
-from latency_fingerprinting.observability import StageTraceRecord, StageTraceSummary
-from latency_fingerprinting.observability.json import decode_trace_json
+from latency_fingerprinting.json_io import canonical_json, decode_bounded_json
+from latency_fingerprinting.trace_tools import StageTraceRecord, StageTraceSummary
 
 BOUNDARIES = [
     "render_ready",
@@ -388,9 +387,9 @@ def test_text_boundary_rejects_ambiguous_or_unbounded_json(data):
 
 def test_depth_scanner_understands_escaped_strings_and_bytes():
     data = json.dumps({"text": '\\"' + "[" * 40})
-    assert decode_trace_json(bytearray(data.encode())) == json.loads(data)
+    assert decode_bounded_json(bytearray(data.encode())) == json.loads(data)
     with pytest.raises(ValueError):
-        decode_trace_json(b" " * (10 * 1024 * 1024 + 1))
+        decode_bounded_json(b" " * (10 * 1024 * 1024 + 1))
 
 
 @pytest.mark.parametrize("builder", [record, summary])

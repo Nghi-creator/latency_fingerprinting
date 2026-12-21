@@ -5,7 +5,7 @@ import re
 from fractions import Fraction
 from pathlib import Path
 
-from ..observability.json import decode_trace_json
+from ..json_io import decode_bounded_json
 from ..scenarios.campaign import _snapshot
 from .cadence_compatibility import (
     ACCOUNTED_SHORT_METHOD,
@@ -415,13 +415,13 @@ def inspect_short_study(directory):
     root = Path(directory)
 
     def read(name, maximum=16 * 1024 * 1024):
-        return decode_trace_json(_snapshot(root / name, maximum))
+        return decode_bounded_json(_snapshot(root / name, maximum))
 
     raw_plan = _snapshot(root / "plan.json", 65536)
-    plan = decode_trace_json(raw_plan)
+    plan = decode_bounded_json(raw_plan)
     validate_plan(plan)
     raw_review = _snapshot(root / "review.json", 131072)
-    review = decode_trace_json(raw_review)
+    review = decode_bounded_json(raw_review)
     index = read("index.json", 65536)
     require(
         review["method"] == plan["method"]
@@ -454,7 +454,7 @@ def inspect_short_study(directory):
         require(record["report"] == name, "short_report_path")
         raw = _snapshot(root / name, 16 * 1024 * 1024)
         require(hashlib.sha256(raw).hexdigest() == record["raw_sha256"], "short_raw_hash")
-        run = decode_trace_json(raw)
+        run = decode_bounded_json(raw)
         case = inspect_short_case(run)
         require(
             case["method"] == plan["method"]

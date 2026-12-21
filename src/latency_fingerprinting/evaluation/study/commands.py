@@ -13,9 +13,9 @@ from latency_fingerprinting.calibration.contracts import Alias
 from latency_fingerprinting.commands.profile_commands import _Operands
 from latency_fingerprinting.evaluation.study.contracts import EvaluationManifest, EvaluationReport
 from latency_fingerprinting.evaluation.study.runner import _run_evaluation
+from latency_fingerprinting.json_io import decode_bounded_json
 from latency_fingerprinting.models import ContextKey
-from latency_fingerprinting.observability.json import decode_trace_json
-from latency_fingerprinting.observability.output import write_trace_output
+from latency_fingerprinting.output import write_output
 
 
 class _PathMap(BaseModel):
@@ -26,13 +26,13 @@ class _PathMap(BaseModel):
 
     @classmethod
     def model_validate_json(cls, raw, **kwargs):
-        return cls.model_validate(decode_trace_json(raw), **kwargs)
+        return cls.model_validate(decode_bounded_json(raw), **kwargs)
 
 
 class _Context:
     @staticmethod
     def model_validate_json(raw):
-        return ContextKey.model_validate(decode_trace_json(raw))
+        return ContextKey.model_validate(decode_bounded_json(raw))
 
 
 def register_evaluation_commands(subparsers):
@@ -105,7 +105,7 @@ def _evaluate(args):
             operands.protect_target(parent, name, metadata)
             inputs.protect_target(parent, name, metadata)
 
-        write_trace_output(
+        write_output(
             args.output,
             canonical_payload_bytes(execution.report.model_dump(mode="json")),
             target_guard=guard,
@@ -145,7 +145,7 @@ def _window(args):
                     windows=[WindowBounds(start_ms=args.start_ms, end_ms=args.end_ms)],
                     **arguments,
                 )[0]
-        write_trace_output(
+        write_output(
             args.output,
             canonical_payload_bytes(result.model_dump(mode="json", by_alias=True)),
             target_guard=operands.protect_target,

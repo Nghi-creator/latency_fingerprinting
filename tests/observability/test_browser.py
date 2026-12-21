@@ -12,14 +12,14 @@ from pydantic import ValidationError
 
 from latency_fingerprinting.cli import main
 from latency_fingerprinting.json_io import canonical_json
-from latency_fingerprinting.observability import StageTraceRecord, reconstruct_trace
-from latency_fingerprinting.observability.browser_v2 import (
+from latency_fingerprinting.schemas import SCHEMA_MODELS
+from latency_fingerprinting.trace_tools import StageTraceRecord, reconstruct_trace
+from latency_fingerprinting.trace_tools.browser import (
     StageTraceRecordV2,
     StageTraceSummaryV2,
     parse_trace_record,
 )
-from latency_fingerprinting.observability.bundle import ingest_trace_bundle
-from latency_fingerprinting.schemas import SCHEMA_MODELS
+from latency_fingerprinting.trace_tools.bundle import ingest_trace_bundle
 from tests.observability.check_browser_execution import FIXTURES, PINS, check_reproduction
 
 

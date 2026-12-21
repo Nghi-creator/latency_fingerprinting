@@ -9,9 +9,10 @@ import tarfile
 
 import pytest
 
+from latency_fingerprinting import output
 from latency_fingerprinting.cli import main
 from latency_fingerprinting.json_io import canonical_json
-from latency_fingerprinting.observability import StageTraceRecord, bundle, output
+from latency_fingerprinting.trace_tools import StageTraceRecord, bundle
 from tests.observability.test_contracts import record
 
 
@@ -257,7 +258,7 @@ def test_atomic_output_failure_leaves_target_and_no_temp(tmp_path, monkeypatch, 
     if case == "oversize":
         monkeypatch.setattr(output, "MAX_CONTRACT_JSON_BYTES", 1)
     with pytest.raises((OSError, ValueError)):
-        output.write_trace_output(target, payload)
+        output.write_output(target, payload)
     assert not list(tmp_path.glob(".n4-*.tmp"))
     if case not in {"directory", "fifo"}:
         assert target.read_bytes() == b"original"
@@ -320,7 +321,7 @@ def test_fdopen_failure_closes_all_pinned_descriptors(tmp_path, monkeypatch, ope
             if operation == "adoption":
                 bundle.ingest_trace_bundle(path)
             else:
-                output.write_trace_output(target, b"new")
+                output.write_output(target, b"new")
     assert opened
     for descriptor in opened:
         with pytest.raises(OSError):
@@ -348,7 +349,7 @@ def test_cleanup_failure_still_closes_output_directory(tmp_path, monkeypatch):
         patch.setattr(os, "replace", fail)
         patch.setattr(os, "unlink", fail)
         with pytest.raises(OSError):
-            output.write_trace_output(target, b"new")
+            output.write_output(target, b"new")
     for descriptor in descriptors:
         with pytest.raises(OSError):
             os.fstat(descriptor)

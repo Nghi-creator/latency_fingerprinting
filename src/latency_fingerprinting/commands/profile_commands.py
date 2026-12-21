@@ -4,9 +4,8 @@ import os
 from pathlib import Path
 
 from ..adapters.pixelated_bundle_io import _open_bundle
-from ..json_io import MAX_CONTRACT_JSON_BYTES, canonical_payload_bytes
-from ..observability.bundle import _read_file
-from ..observability.output import write_trace_output
+from ..json_io import MAX_CONTRACT_JSON_BYTES, canonical_payload_bytes, read_bounded_file
+from ..output import write_output
 from ..profiles.lifecycle import LifecycleReview
 from ..profiles.operations import (
     _build_profile_snapshot,
@@ -36,7 +35,7 @@ class _Operands:
                 self.names.add((_identity(os.fstat(parent)), path.name))
                 self.files.add(_identity(os.fstat(descriptor)))
                 with os.fdopen(descriptor, "rb", closefd=False) as source:
-                    raw = _read_file(source, MAX_CONTRACT_JSON_BYTES)
+                    raw = read_bounded_file(source, MAX_CONTRACT_JSON_BYTES)
             finally:
                 os.close(descriptor)
         finally:
@@ -121,7 +120,7 @@ def _run(args):
                 if args.replacement is not None
                 else None,
             )
-        write_trace_output(
+        write_output(
             args.output,
             canonical_payload_bytes(result.model_dump(mode="json")),
             target_guard=operands.protect_target,

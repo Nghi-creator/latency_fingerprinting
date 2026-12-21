@@ -5,11 +5,11 @@ import stat
 import uuid
 from pathlib import Path
 
-from ..adapters.pixelated_bundle_io import _open_bundle
-from ..json_io import MAX_CONTRACT_JSON_BYTES
+from .adapters.pixelated_bundle_io import _open_bundle
+from .json_io import MAX_CONTRACT_JSON_BYTES
 
 
-def write_trace_output(path: Path, payload: bytes, *, target_guard=None):
+def write_output(path: Path, payload: bytes, *, target_guard=None):
     if len(payload) > MAX_CONTRACT_JSON_BYTES:
         raise ValueError("trace output exceeds byte limit")
     path = Path(path).absolute()

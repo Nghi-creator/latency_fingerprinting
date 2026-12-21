@@ -7,7 +7,7 @@ from typing import Annotated, Literal
 from pydantic import Field, field_serializer, field_validator
 
 from ..calibration.contracts import exact_string
-from ..observability.contracts import TraceModel
+from ..contracts import ArtifactModel
 from .policy_release import FEATURE_NAMES
 
 RELEASE = "n7-profile-statistics-v1"
@@ -42,7 +42,7 @@ CANDIDATE_REASONS = (
 )
 
 
-class ProfileModel(TraceModel):
+class ProfileModel(ArtifactModel):
     collection_limits = {
         "feature_names": 22,
         "inputs": 256,
