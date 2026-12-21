@@ -1,6 +1,6 @@
 """Pure metadata selection; never touches held-out feature values or artifact files."""
 
-from .contracts import CALIBRATION_EXCLUDED_REASON
+from .contracts import calibration_excluded
 
 
 def selection_reasons(entries):
@@ -26,7 +26,7 @@ def selection_reasons(entries):
             if entry.role != "training":
                 codes.append("not_training")
             if not entry.eligible:
-                codes.append(CALIBRATION_EXCLUDED_REASON)
+                codes.append(calibration_excluded)
             if entry.representative_entry_id != entry.entry_id:
                 codes.append("duplicate_evidence")
             if entry.input_kind == "response" and entry.label is None:

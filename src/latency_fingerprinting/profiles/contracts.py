@@ -17,14 +17,14 @@ PolicyID = exact_string(r"profile-policy-[a-f0-9]{64}")
 SnapshotID = exact_string(r"profile-snapshot-[a-f0-9]{64}")
 Finite = Annotated[float, Field(strict=True, allow_inf_nan=False)]
 FeatureCount = Annotated[int, Field(strict=True, ge=0, le=22)]
-# Stored verbatim in versioned snapshots. Rename only in a new format.
-CALIBRATION_EXCLUDED_REASON = "n6_excluded"
+# Keep the serialized spelling for existing profile snapshots.
+calibration_excluded = "n6_excluded"
 
 SELECTION_REASONS = (
     "missing_measurements",
     "baseline_only",
     "not_training",
-    CALIBRATION_EXCLUDED_REASON,
+    calibration_excluded,
     "duplicate_evidence",
     "unknown_label",
     "mixed_group_labels",

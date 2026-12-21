@@ -7,7 +7,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, Field, field_serializer, field_validator
 
 from ..calibration.contracts import exact_string
-from ..profiles.contracts import ProfileModel
+from ..profiles.contracts import ProfileModel, calibration_excluded
 from ..profiles.policy_release import FEATURE_NAMES
 
 RELEASE = "n8-profile-matching-v1"
@@ -22,7 +22,7 @@ DECISION_REASONS = (
     "missing_measurements",
     "baseline_only",
     "not_held_out",
-    "n6_excluded",
+    calibration_excluded,
     "duplicate_evidence",
     "no_compatible_profiles",
     "insufficient_common_features",

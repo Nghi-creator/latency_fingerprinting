@@ -2,6 +2,7 @@
 
 from ..passive_distance import acceptance_failures
 from ..profiles.arithmetic import ratio
+from ..profiles.contracts import calibration_excluded
 from ..profiles.policy_release import FEATURE_NAMES
 from .arithmetic import deviation, margin, mean, standardize
 
@@ -17,7 +18,7 @@ def query_reasons(entry, mode):
     ):
         reasons.append("not_held_out")
     if not entry.eligible:
-        reasons.append("n6_excluded")
+        reasons.append(calibration_excluded)
     if entry.representative_entry_id != entry.entry_id:
         reasons.append("duplicate_evidence")
     return reasons
