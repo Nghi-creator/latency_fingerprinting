@@ -21,6 +21,7 @@ from .commands.cli_trace import register_trace_commands
 from .commands.cli_v2 import register_v2_commands
 from .commands.passive_queue_commands import register_passive_queue_commands
 from .commands.profile_commands import register_profile_commands
+from .commands.profile_matching_commands import register_profile_matching_commands
 from .evaluation import EvaluationManifest, EvaluationReport
 from .json_io import canonical_json, load_model_file, read_bounded_text, strict_json_loads
 from .live_probes import (
@@ -80,7 +81,6 @@ from .passive_gating import PassiveBaseline, PassiveGatePolicy, PassiveGateResul
 from .passive_gating.commands import register_passive_commands
 from .passive_stages import register_passive_stage_commands
 from .profile_matching import ProfileEvaluationResult, ProfileMatchPolicy, ProfileMatchResult
-from .profile_matching.commands import register_profile_matching_commands
 from .profiles import ProfilePolicy, ProfileSnapshot
 from .scenarios import ExperimentManifest, ExperimentPhaseEvidence, ExperimentResult
 from .scenarios.campaign import (

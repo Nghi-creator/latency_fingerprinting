@@ -8,8 +8,8 @@ import stat
 import pytest
 
 from latency_fingerprinting.cli import main
+from latency_fingerprinting.commands import profile_matching_commands as commands
 from latency_fingerprinting.profile_matching import (
-    commands,
     evaluate_profile_snapshot,
     match_profile_snapshot,
 )

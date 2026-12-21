@@ -4,13 +4,13 @@
 import sys
 from pathlib import Path
 
-from ..commands.profile_commands import _Operands
 from ..json_io import canonical_payload_bytes
 from ..observability.output import write_trace_output
+from ..profile_matching.operations import _evaluate_profile_snapshot, _match_profile_snapshot
+from ..profile_matching.policy import ProfileMatchPolicy
+from ..profile_matching.policy_release import current_policy_payload
 from ..profiles.snapshot import ProfileSnapshot
-from .operations import _evaluate_profile_snapshot, _match_profile_snapshot
-from .policy import ProfileMatchPolicy
-from .policy_release import current_policy_payload
+from .profile_commands import _Operands
 
 
 def register_profile_matching_commands(subparsers):
