@@ -88,3 +88,14 @@ def test_observation_pair_is_archived_but_single_windows_stay_active():
     assert observation.Observation.__name__ == "Observation"
     schema = SCHEMA_MODELS["measurement/observation-v2.schema.json"]
     assert schema is observation_pair_v2.ObservationRecordV2
+
+
+def test_feature_config_is_archived_but_measurement_keeps_the_number_checker():
+    from latency_fingerprinting import measurement
+    from latency_fingerprinting.measurement import aggregation, feature_config
+
+    assert not (ROOT / "src/latency_fingerprinting/measurement/feature_config.py").exists()
+    assert Path(feature_config.__file__).is_relative_to(ROOT / "legacy/src")
+    assert measurement.FeatureNormalizationConfig is feature_config.FeatureNormalizationConfig
+    assert measurement.normalize_feature_value is feature_config.normalize_feature_value
+    assert aggregation._finite_number is feature_config._finite_number

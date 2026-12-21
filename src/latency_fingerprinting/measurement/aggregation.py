@@ -18,7 +18,7 @@ from ..models import (
     MissingDataPolicy,
 )
 from ..models.measurement import _counter_rate
-from .feature_config import _finite_number
+from ._numeric import _finite_number
 
 
 def _median(ordered: Sequence[float]) -> float:
