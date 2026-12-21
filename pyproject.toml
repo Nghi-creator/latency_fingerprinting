@@ -27,6 +27,10 @@ dev = [
 packages = ["src/latency_fingerprinting"]
 
 [tool.hatch.build.targets.wheel.force-include]
+"legacy/src/latency_fingerprinting/models/fingerprint_v2.py" = "latency_fingerprinting/models/fingerprint_v2.py"
+"legacy/src/latency_fingerprinting/models/match_v2.py" = "latency_fingerprinting/models/match_v2.py"
+"legacy/src/latency_fingerprinting/models/observation_pair_v2.py" = "latency_fingerprinting/models/observation_pair_v2.py"
+"legacy/src/latency_fingerprinting/passive_gating" = "latency_fingerprinting/passive_gating"
 "legacy/src/latency_fingerprinting/p0" = "latency_fingerprinting/p0"
 "legacy/src/latency_fingerprinting/probe/analytical" = "latency_fingerprinting/analytical"
 "legacy/src/latency_fingerprinting/probe/live_probes" = "latency_fingerprinting/live_probes"

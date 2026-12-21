@@ -11,7 +11,7 @@ from latency_fingerprinting.analytical.responses import derive_analytical_respon
 from latency_fingerprinting.cli import main
 from latency_fingerprinting.json_io import canonical_json
 from latency_fingerprinting.models import (
-    AnalyticalResponseV2,
+    AnalyticalResponse,
     FeaturePolicyV1,
     FingerprintV2,
     ObservationRecordV2,
@@ -42,7 +42,7 @@ def test_independent_fingerprint_schema_creator_and_public_validation(tmp_path, 
     expected = fingerprint_payload()
     model = FingerprintV2.model_validate(expected)
     created = create_fingerprint_v2(
-        AnalyticalResponseV2.model_validate(expected["response"]),
+        AnalyticalResponse.model_validate(expected["response"]),
         bottleneck_label="network_pressure",
     )
     assert created.model_dump(mode="json", by_alias=True) == expected
@@ -86,7 +86,7 @@ def test_explicit_audit_status_retains_lesser_evidence(status):
 
 @pytest.mark.parametrize("status", ["unreviewed", "software_checked", "rejected"])
 def test_invalid_response_cannot_be_stored_even_with_audit_status(status):
-    response = AnalyticalResponseV2.model_validate(response_payload(confounder="intervention"))
+    response = AnalyticalResponse.model_validate(response_payload(confounder="intervention"))
     with pytest.raises(ValidationError, match="valid analytical response"):
         create_fingerprint_v2(response, bottleneck_label="declared", validation_status=status)
 
@@ -164,7 +164,7 @@ def test_deterministic_creation_detaches_inputs_and_revalidates_nested_copies():
 
 
 def test_declared_label_and_status_affect_identity():
-    response = AnalyticalResponseV2.model_validate(response_payload())
+    response = AnalyticalResponse.model_validate(response_payload())
     records = [
         create_fingerprint_v2(response, bottleneck_label=label, validation_status=status)
         for label, status in [

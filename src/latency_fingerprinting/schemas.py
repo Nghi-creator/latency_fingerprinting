@@ -21,7 +21,7 @@ from .live_probes import (
     LiveProbeEvidence,
 )
 from .models import (
-    AnalyticalResponseV2,
+    AnalyticalResponse,
     ExperimentManifest,
     ExperimentPhaseEvidence,
     ExperimentResult,
@@ -31,9 +31,9 @@ from .models import (
     MatchResult,
     MatchResultV2,
     MetricRegistry,
+    Observation,
     ObservationRecord,
     ObservationRecordV2,
-    ObservationWindowV2,
     StageTraceRecord,
     StageTraceSummary,
 )
@@ -86,19 +86,52 @@ SCHEMA_MODELS: Mapping[str, SchemaModel] = {
     "p0/fingerprint-v1.schema.json": Fingerprint,
     "p0/match-result-v1.schema.json": MatchResult,
     "measurement/metric-registry-v1.schema.json": MetricRegistry,
-    "measurement/observation-window-v2.schema.json": ObservationWindowV2,
+    "measurement/observation-window-v2.schema.json": Observation,
     "measurement/observation-v2.schema.json": ObservationRecordV2,
     "analytical/match-result-v2.schema.json": MatchResultV2,
     "analytical/fingerprint-v2.schema.json": FingerprintV2,
     "analytical/feature-policy-v1.schema.json": FeaturePolicyV1,
-    "analytical/analytical-response-v2.schema.json": AnalyticalResponseV2,
+    "analytical/analytical-response-v2.schema.json": AnalyticalResponse,
 }
+
+
+# Published titles and definition names outlive Python class renames.
+_PUBLISHED_SCHEMA_NAMES = {
+    "AnalyticalResponse": "AnalyticalResponseV2",
+    "Observation": "ObservationWindowV2",
+    "ObservationContext": "V2ContextSnapshot",
+    "SourceArtifactReference": "SourceArtifactV2",
+    "WindowValidity": "WindowValidityV2",
+}
+
+
+def _published_schema(value):
+    if isinstance(value, list):
+        return [_published_schema(item) for item in value]
+    if not isinstance(value, dict):
+        return value
+    result = {}
+    for key, item in value.items():
+        if key == "$defs":
+            item = {
+                _PUBLISHED_SCHEMA_NAMES.get(name, name): _published_schema(definition)
+                for name, definition in item.items()
+            }
+        elif key == "title":
+            item = _PUBLISHED_SCHEMA_NAMES.get(item, item)
+        elif key == "$ref" and item.startswith("#/$defs/"):
+            name = item.removeprefix("#/$defs/")
+            item = "#/$defs/" + _PUBLISHED_SCHEMA_NAMES.get(name, name)
+        else:
+            item = _published_schema(item)
+        result[key] = item
+    return result
 
 
 def render_schema(model: SchemaModel) -> str:
     """Return one canonical, newline-terminated JSON Schema document."""
 
-    schema = model.model_json_schema(by_alias=True)
+    schema = _published_schema(model.model_json_schema(by_alias=True))
     return json.dumps(schema, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
 
 

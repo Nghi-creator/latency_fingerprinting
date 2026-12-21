@@ -6,13 +6,19 @@ from typing import Literal
 
 from pydantic import model_validator
 
-from .common import NonEmptyStr, PositiveFiniteFloat, ProvenanceKind, RestorationStatus, WindowPhase
 from .measurement import SemanticVersion
-from .observation_v2 import ObservationWindowV2
-from .v2_common import ConfounderCode, ImmutableJSONMap, V2Model, json_equal
+from .observation import Observation
+from .support import ConfounderCode, ImmutableJSONMap, RecordModel, json_equal
+from .validation_types import (
+    NonEmptyStr,
+    PositiveFiniteFloat,
+    ProvenanceKind,
+    RestorationStatus,
+    WindowPhase,
+)
 
 
-class InterventionV2(V2Model):
+class InterventionV2(RecordModel):
     probe_id: NonEmptyStr
     probe_type: Literal["stream_profile_relief"]
     probe_version: SemanticVersion
@@ -58,13 +64,13 @@ class InterventionV2(V2Model):
         return self
 
 
-class ObservationRecordV2(V2Model):
+class ObservationRecordV2(RecordModel):
     schema_version: Literal["observation-v2"]
     contract_version: Literal["2.0.0"]
     observation_id: NonEmptyStr
     comparison_case_id: NonEmptyStr
-    degraded_window: ObservationWindowV2
-    relief_window: ObservationWindowV2
+    degraded_window: Observation
+    relief_window: Observation
     intervention: InterventionV2
 
     @model_validator(mode="after")

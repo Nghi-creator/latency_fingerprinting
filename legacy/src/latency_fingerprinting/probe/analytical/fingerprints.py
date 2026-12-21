@@ -1,18 +1,18 @@
 """Pure deterministic creation of declared v2 reference fingerprints."""
 
-from ..models.analytical_response_v2 import AnalyticalResponseV2
+from ..models.analytical_response import AnalyticalResponse
 from ..models.fingerprint_v2 import FingerprintV2, FingerprintValidationStatusV2
 from .policy_release import payload_hash
 
 
 def create_fingerprint_v2(
-    response: AnalyticalResponseV2,
+    response: AnalyticalResponse,
     *,
     bottleneck_label: str,
     validation_status: FingerprintValidationStatusV2 = "software_checked",
 ) -> FingerprintV2:
     """Retain valid response evidence with a caller-declared label and audit status."""
-    response = AnalyticalResponseV2.model_validate(response)
+    response = AnalyticalResponse.model_validate(response)
     digest = payload_hash(
         {
             "response": response.model_dump(mode="json", by_alias=True),

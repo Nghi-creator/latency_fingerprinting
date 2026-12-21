@@ -6,7 +6,7 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from latency_fingerprinting.models import MetricSeriesSummary, ObservationWindowV2
+from latency_fingerprinting.models import MetricSeriesSummary, Observation
 from tests.evaluation.study.test_windows import adopt
 from tests.pixelated.support import copy_v2_bundle
 
@@ -67,4 +67,4 @@ def test_source_local_summary_cannot_masquerade_as_an_old_common_window(tmp_path
     # illegal inside a common-window N2 root. An alternate method needs review.
     MetricSeriesSummary.model_validate(summary)
     with pytest.raises(ValueError, match="summary bounds/clock must match its window"):
-        ObservationWindowV2.model_validate(payload)
+        Observation.model_validate(payload)

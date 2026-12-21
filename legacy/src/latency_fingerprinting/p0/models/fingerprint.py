@@ -8,8 +8,13 @@ from typing import Annotated, Literal
 
 from pydantic import Field, model_validator
 
-from ...models.common import ContractModel, NonEmptyStr, NonNegativeFiniteFloat, ProvenanceKind
 from ...models.context import ContextKey
+from ...models.validation_types import (
+    ContractModel,
+    NonEmptyStr,
+    NonNegativeFiniteFloat,
+    ProvenanceKind,
+)
 from .common import CONTRACT_VERSION, FINGERPRINT_SCHEMA_VERSION, ValidationStatus
 from .response import NormalizedResponse, ResponseDelta, validate_canonical_normalization
 

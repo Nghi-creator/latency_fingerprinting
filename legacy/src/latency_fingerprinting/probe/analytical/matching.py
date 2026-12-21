@@ -1,6 +1,6 @@
 """Pure separate v2 matching and repository-backed result verification."""
 
-from ..models.analytical_response_v2 import AnalyticalResponseV2
+from ..models.analytical_response import AnalyticalResponse
 from ..models.feature_policy import FeaturePolicyV1
 from ..models.fingerprint_v2 import FingerprintV2
 from ..models.match_v2 import MatchResultV2
@@ -12,10 +12,10 @@ from .scoring import comparison_payload, shared_feature_rejections
 
 
 def match_response_v2(
-    response: AnalyticalResponseV2, policy: FeaturePolicyV1, repository: FingerprintRepositoryV2
+    response: AnalyticalResponse, policy: FeaturePolicyV1, repository: FingerprintRepositoryV2
 ) -> MatchResultV2:
     """Revalidate every input and return finite auditable similarity evidence."""
-    response = AnalyticalResponseV2.model_validate(response)
+    response = AnalyticalResponse.model_validate(response)
     policy = FeaturePolicyV1.model_validate(policy)
     if policy != response.policy:
         raise ValueError("explicit policy must equal the query response policy")

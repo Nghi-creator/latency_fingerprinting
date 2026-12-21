@@ -7,7 +7,7 @@ from typing import Literal
 
 from pydantic import Field, StrictBool, model_validator
 
-from ...models.common import (
+from ...models.validation_types import (
     ContractModel,
     FiniteFloat,
     NonEmptyStr,

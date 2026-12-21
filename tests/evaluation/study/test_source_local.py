@@ -9,7 +9,7 @@ import pytest
 
 from latency_fingerprinting.adapters import ingest_pixelated_source_local, ingest_pixelated_v2
 from latency_fingerprinting.cli import main
-from latency_fingerprinting.models import ContextKey, ObservationRecordV2, ObservationWindowV2
+from latency_fingerprinting.models import ContextKey, Observation, ObservationRecordV2
 from latency_fingerprinting.passive_gating.models import ReplayWindow
 from tests.evaluation.study.test_source_boundaries import asynchronous_bundle
 from tests.evaluation.study.test_windows import context
@@ -89,7 +89,7 @@ def test_hand_authored_async_arithmetic_and_same_source_bounds(tmp_path):
     assert original.measurements["host.camera_cpu_percent"].summary.coverage == 0.5
     assert original.source_artifact == window.source_artifact
     assert window.validity == original.validity
-    assert ObservationWindowV2.model_validate_json(window.model_dump_json()) == window
+    assert Observation.model_validate_json(window.model_dump_json()) == window
 
 
 def test_metric_missingness_cannot_shrink_its_source_window(tmp_path):
@@ -165,7 +165,7 @@ def test_method_marker_and_common_window_contract_cannot_be_swapped(tmp_path):
     payload = window.model_dump(mode="json")
     payload["capture_method"]["method_version"] = "1.0.0"
     with pytest.raises(ValueError):
-        ObservationWindowV2.model_validate(payload)
+        Observation.model_validate(payload)
     payload = window.model_dump(mode="json")
     summary = payload["measurements"]["host.camera_cpu_percent"]["summary"]
     summary.update(
@@ -176,7 +176,7 @@ def test_method_marker_and_common_window_contract_cannot_be_swapped(tmp_path):
         status="incomplete",
     )
     with pytest.raises(ValueError, match="identical local bounds"):
-        ObservationWindowV2.model_validate(payload)
+        Observation.model_validate(payload)
     with pytest.raises(ValueError, match="passive gating does not accept"):
         ReplayWindow(artifact_id="phase-only", window=window)
 
@@ -230,7 +230,7 @@ def test_cli_protects_inputs_and_reconstructs_method(tmp_path, capsys):
     ]
     assert main([*args, str(output)]) == 0
     assert capsys.readouterr() == ("", "")
-    assert ObservationWindowV2.model_validate_json(output.read_bytes()) == adopt(archive)
+    assert Observation.model_validate_json(output.read_bytes()) == adopt(archive)
     original = archive.read_bytes()
     assert main([*args, str(archive)]) == 1
     assert archive.read_bytes() == original

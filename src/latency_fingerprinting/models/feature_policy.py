@@ -8,14 +8,14 @@ from pydantic import FieldSerializationInfo, field_serializer, field_validator, 
 
 from ..json_io import payload_hash
 from .analytical_policy_release import approved_policy_payload
-from .common import FiniteFloat, PositiveFiniteFloat, PositiveInt, UnitInterval
 from .measurement import AggregationKind, MetricName, MetricSource, MetricUnit, SemanticVersion
-from .v2_common import ContentHash, RegistryReference, V2Model
+from .support import ContentHash, RecordModel, RegistryReference
+from .validation_types import FiniteFloat, PositiveFiniteFloat, PositiveInt, UnitInterval
 
 FEATURE_POLICY_SCHEMA_VERSION = "feature-policy-v1"
 
 
-class FeaturePolicyParameterV1(V2Model):
+class FeaturePolicyParameterV1(RecordModel):
     semantic_version: SemanticVersion
     source: MetricSource
     unit: MetricUnit
@@ -30,7 +30,7 @@ class FeaturePolicyParameterV1(V2Model):
     allowed_statuses: tuple[Literal["complete"], ...]
 
 
-class AnalyticalDecisionPolicyV1(V2Model):
+class AnalyticalDecisionPolicyV1(RecordModel):
     minimum_shared_features: PositiveInt
     minimum_feature_coverage: UnitInterval
     minimum_match_strength: UnitInterval
@@ -39,7 +39,7 @@ class AnalyticalDecisionPolicyV1(V2Model):
     maximum_conflict_contribution: UnitInterval
 
 
-class FeaturePolicyV1(V2Model):
+class FeaturePolicyV1(RecordModel):
     schema_version: Literal["feature-policy-v1"]
     contract_version: Literal["1.0.0"]
     policy_id: Literal["n3-offline-conservative"]

@@ -8,7 +8,6 @@ from typing import Literal
 
 from pydantic import FieldSerializationInfo, field_serializer, field_validator, model_validator
 
-from .common import NonEmptyStr, ProvenanceKind, WindowPhase
 from .measurement import (
     AggregationKind,
     MetricKind,
@@ -16,31 +15,30 @@ from .measurement import (
     MetricSeriesSummary,
     MetricSource,
 )
-from .v2_common import (
+from .support import (
     CaptureMethodReference,
     ConfounderCode,
     ImmutableJSONMap,
-    RegistryReference,
-    SourceArtifactV2,
-    V2ContextSnapshot,
-    V2Model,
-    trusted_registry,
-)
-from .v2_support import (
     MetricSupport,
+    ObservationContext,
+    RecordModel,
+    RegistryReference,
+    SourceArtifactReference,
     SourceSupport,
     StageTiming,
     WindowClock,
-    WindowValidityV2,
+    WindowValidity,
     resolve_metric_support,
+    trusted_registry,
 )
+from .validation_types import NonEmptyStr, ProvenanceKind, WindowPhase
 
 MISSING_DIAGNOSTIC = "Missing source evidence."
 REJECTED_DIAGNOSTIC = "Rejected source evidence."
 PROVENANCE_DIAGNOSTIC = "Measurement provenance requires review."
 
 
-class MetricMeasurement(V2Model):
+class MetricMeasurement(RecordModel):
     role: Literal["analytical_candidate", "audit_only"]
     support: MetricSupport
     summary: MetricSeriesSummary
@@ -124,23 +122,23 @@ def _validate_registered_summary(summary, definition, registry, clock, *, source
             raise ValueError("canonical reset transitions cannot be accepted or wrapped")
 
 
-class ObservationWindowV2(V2Model):
+class Observation(RecordModel):
     schema_version: Literal["observation-window-v2"]
     contract_version: Literal["2.0.0"]
     run_id: NonEmptyStr
     window_id: NonEmptyStr
     comparison_case_id: NonEmptyStr
-    context: V2ContextSnapshot
+    context: ObservationContext
     phase: WindowPhase
     provenance: ProvenanceKind
     registry: RegistryReference
     capture_method: CaptureMethodReference
     clock: WindowClock
-    source_artifact: SourceArtifactV2
+    source_artifact: SourceArtifactReference
     sources: Mapping[MetricSource, SourceSupport]
     effective_settings: ImmutableJSONMap
     measurements: Mapping[NonEmptyStr, MetricMeasurement]
-    validity: WindowValidityV2
+    validity: WindowValidity
     confounder_codes: tuple[ConfounderCode, ...] = ()
     stage_timings: tuple[StageTiming, ...] = ()
 

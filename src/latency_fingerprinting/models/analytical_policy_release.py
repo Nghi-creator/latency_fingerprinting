@@ -8,7 +8,7 @@ POLICY_CONTENT_HASH = "sha256:96457b318cc714f3d9d0d63a35b12548f6e030b10057b2c8e5
 def approved_policy_payload() -> dict:
     # Resolve lazily: models -> policy -> registry -> schemas must not form an
     # import cycle. The registry renderer verifies its frozen release first.
-    from .v2_common import REGISTRY_CONTENT_HASH, trusted_registry
+    from .support import REGISTRY_CONTENT_HASH, trusted_registry
 
     registry = trusted_registry()
     features = {

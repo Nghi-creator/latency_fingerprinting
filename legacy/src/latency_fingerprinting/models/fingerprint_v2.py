@@ -13,10 +13,10 @@ from pydantic import (
 )
 
 from ..analytical.policy_release import payload_hash
-from .analytical_response_v2 import AnalyticalResponseV2
-from .common import FiniteFloat, NonEmptyStr, ProvenanceKind
+from .analytical_response import AnalyticalResponse
 from .measurement import MetricName
-from .v2_common import V2Model
+from .support import RecordModel
+from .validation_types import FiniteFloat, NonEmptyStr, ProvenanceKind
 
 FINGERPRINT_V2_SCHEMA_VERSION = "fingerprint-v2"
 FingerprintValidationStatusV2 = Literal["unreviewed", "software_checked", "rejected"]
@@ -24,14 +24,14 @@ FingerprintValidationStatusV2 = Literal["unreviewed", "software_checked", "rejec
 BottleneckLabelV2 = Annotated[str, Field(strict=True, pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]*$")]
 
 
-class FingerprintV2(V2Model):
+class FingerprintV2(RecordModel):
     schema_version: Literal["fingerprint-v2"]
     contract_version: Literal["2.0.0"]
     fingerprint_id: NonEmptyStr
     bottleneck_label: BottleneckLabelV2
     provenance: ProvenanceKind
     validation_status: FingerprintValidationStatusV2
-    response: AnalyticalResponseV2
+    response: AnalyticalResponse
     feature_vector: Mapping[MetricName, FiniteFloat]
 
     @field_validator("feature_vector", mode="after")

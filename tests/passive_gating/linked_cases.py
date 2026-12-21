@@ -3,7 +3,7 @@
 import copy
 import hashlib
 
-from latency_fingerprinting.models import ObservationWindowV2
+from latency_fingerprinting.models import Observation
 from tests.calibration.cases import seal_dataset, seal_report
 
 from .cases import baseline, canonical, evidence, replay_payload, window
@@ -32,7 +32,7 @@ def write_source(directory, ev, windows, *, wire_aliases=False):
     for artifact in d["artifacts"]:
         payload = originals[artifact["artifact_id"]]
         if wire_aliases:
-            payload = ObservationWindowV2.model_validate(payload).model_dump(
+            payload = Observation.model_validate(payload).model_dump(
                 mode="json", by_alias=True
             )
         raw = canonical(payload)

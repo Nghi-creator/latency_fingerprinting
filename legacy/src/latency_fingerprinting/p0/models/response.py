@@ -8,7 +8,8 @@ from typing import Annotated, Literal
 from pydantic import Field, JsonValue, StrictBool, model_validator
 
 from ...measurement import normalize_feature_value
-from ...models.common import (
+from ...models.context import ContextKey
+from ...models.validation_types import (
     ContractModel,
     FiniteFloat,
     NonEmptyStr,
@@ -17,7 +18,6 @@ from ...models.common import (
     RestorationStatus,
     WindowPhase,
 )
-from ...models.context import ContextKey
 from ..feature_config import P0_FEATURE_CONFIG
 from .common import (
     CONTRACT_VERSION,

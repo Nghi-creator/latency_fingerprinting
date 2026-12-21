@@ -7,7 +7,7 @@ from pydantic import model_validator
 from ..calibration import CalibrationDataset, CalibrationReport
 from ..calibration.lineage import validate_calibration_lineage
 from ..calibration.records import partition_id, verify_bindings
-from ..models.v2_common import V2ContextSnapshot, thaw_json
+from ..models.support import ObservationContext, thaw_json
 from .contracts import MAX_TIME, METRIC, GateModel
 
 
@@ -187,13 +187,13 @@ def metadata_reasons(evidence, declaration, entry):
 
 
 def validate_context(value):
-    if set(value) != set(V2ContextSnapshot.model_fields) - {
+    if set(value) != set(ObservationContext.model_fields) - {
         "context_id",
         "node_id",
         "network_scenario",
     }:
         raise ValueError("passive gating scope context inventory mismatch")
-    V2ContextSnapshot.model_validate(
+    ObservationContext.model_validate(
         dict(thaw_json(value), context_id="scope", node_id="scope", network_scenario=None)
     )
     return value

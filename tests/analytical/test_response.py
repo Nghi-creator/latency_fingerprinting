@@ -9,7 +9,7 @@ from pydantic import ValidationError
 
 from latency_fingerprinting.cli import main
 from latency_fingerprinting.json_io import canonical_json, load_model_file
-from latency_fingerprinting.models import AnalyticalResponseV2
+from latency_fingerprinting.models import AnalyticalResponse
 
 from .cases import response_payload
 
@@ -18,7 +18,7 @@ FEATURE = "transport.jitter_ms"
 
 def test_response_roundtrip_schema_cli_and_signed_primary_values(tmp_path, capsys):
     payload = response_payload()
-    model = AnalyticalResponseV2.model_validate(payload)
+    model = AnalyticalResponse.model_validate(payload)
     assert model.is_valid and len(model.features) == 22
     feature = model.features[FEATURE]
     assert (feature.degraded.primary_value, feature.relief.primary_value) == (60, 30)
@@ -27,12 +27,12 @@ def test_response_roundtrip_schema_cli_and_signed_primary_values(tmp_path, capsy
     assert model.features["client.freeze_count_rate_per_min"].reference_value == 3600
     assert not any(n.endswith("window_total") for n in model.features)
     assert "encoder.pipeline_delay_proxy_ms" not in model.features
-    Draft202012Validator(AnalyticalResponseV2.model_json_schema()).validate(payload)
-    assert AnalyticalResponseV2.model_validate_json(canonical_json(model)) == model
-    assert AnalyticalResponseV2.model_validate(model.model_dump()) == model
+    Draft202012Validator(AnalyticalResponse.model_json_schema()).validate(payload)
+    assert AnalyticalResponse.model_validate_json(canonical_json(model)) == model
+    assert AnalyticalResponse.model_validate(model.model_dump()) == model
     path = tmp_path / "response.json"
     path.write_text(canonical_json(model))
-    assert load_model_file(path, AnalyticalResponseV2) == model
+    assert load_model_file(path, AnalyticalResponse) == model
     assert main(["validate", str(path)]) == 0
     output = capsys.readouterr()
     assert output.out == canonical_json(model) and output.err == ""
@@ -48,7 +48,7 @@ def test_response_roundtrip_schema_cli_and_signed_primary_values(tmp_path, capsy
     ],
 )
 def test_zero_and_signed_responses_use_numeric_floor_without_clipping(degraded, relief, expected):
-    model = AnalyticalResponseV2.model_validate(response_payload(degraded=degraded, relief=relief))
+    model = AnalyticalResponse.model_validate(response_payload(degraded=degraded, relief=relief))
     feature = model.features[FEATURE]
     assert feature.normalized_value == expected and feature.state == "eligible"
     assert not feature.was_clipped and feature.unclipped_value is None
@@ -60,7 +60,7 @@ def test_source_absence_overrides_missing_cells_without_inventing_zero(phase, st
     payload = response_payload(
         degraded=(None, None, None), relief=(None, None, None), source_state=(phase, state)
     )
-    model = AnalyticalResponseV2.model_validate(payload)
+    model = AnalyticalResponse.model_validate(payload)
     feature = model.features[FEATURE]
     expected = (
         ("degraded_" + state, "relief_missing")
@@ -82,13 +82,13 @@ def test_source_absence_overrides_missing_cells_without_inventing_zero(phase, st
     ],
 )
 def test_exclusion_priority_and_phase_order_follow_embedded_evidence(degraded, relief, codes):
-    model = AnalyticalResponseV2.model_validate(response_payload(degraded=degraded, relief=relief))
+    model = AnalyticalResponse.model_validate(response_payload(degraded=degraded, relief=relief))
     assert model.features[FEATURE].exclusion_codes == codes
     assert model.features[FEATURE].reference_value is None
 
 
 def test_rejected_series_is_distinct_from_missing_support():
-    model = AnalyticalResponseV2.model_validate(
+    model = AnalyticalResponse.model_validate(
         response_payload(degraded=(None, None, None), rejected=True)
     )
     assert model.features[FEATURE].exclusion_codes == ("degraded_rejected",)
@@ -97,7 +97,7 @@ def test_rejected_series_is_distinct_from_missing_support():
 
 @pytest.mark.parametrize("location", ["degraded_window", "relief_window", "intervention"])
 def test_confounder_short_circuits_all_calculations_with_retained_evidence(location):
-    model = AnalyticalResponseV2.model_validate(response_payload(confounder=location))
+    model = AnalyticalResponse.model_validate(response_payload(confounder=location))
     assert not model.is_valid and model.invalid_reason_codes == ("confounded_pair",)
     for feature in model.features.values():
         assert feature.exclusion_codes == ("confounded_pair",) and feature.raw_delta is None
@@ -144,7 +144,7 @@ def test_tampered_response_fields_cannot_override_input_evidence(path, value):
         target = target[key]
     target[path[-1]] = value
     with pytest.raises(ValidationError):
-        AnalyticalResponseV2.model_validate(payload)
+        AnalyticalResponse.model_validate(payload)
 
 
 @pytest.mark.parametrize(
@@ -173,12 +173,12 @@ def test_inventory_exclusions_and_validity_cannot_be_forged(change):
     else:
         payload["invalidReasonCodes"] = ["no_eligible_features", "no_eligible_features"]
     with pytest.raises(ValidationError):
-        AnalyticalResponseV2.model_validate(payload)
+        AnalyticalResponse.model_validate(payload)
 
 
 def test_input_snapshots_and_nested_instance_revalidation():
     payload = response_payload()
-    model = AnalyticalResponseV2.model_validate(payload)
+    model = AnalyticalResponse.model_validate(payload)
     payload["features"][FEATURE]["degraded"]["primaryValue"] = 999
     payload["observation"]["degradedWindow"]["context"]["nominalStreamProfile"]["fps"] = 999
     assert model.features[FEATURE].degraded.primary_value == 60
@@ -190,7 +190,7 @@ def test_input_snapshots_and_nested_instance_revalidation():
     corrupt = model.features[FEATURE].degraded.model_copy(update={"usable_sample_count": True})
     payload["features"][FEATURE] = model.features[FEATURE].model_copy(update={"degraded": corrupt})
     with pytest.raises(ValidationError):
-        AnalyticalResponseV2.model_validate(payload)
+        AnalyticalResponse.model_validate(payload)
     assert "primary_value" in model.model_dump()["features"][FEATURE]["degraded"]
 
 
@@ -220,7 +220,7 @@ def test_public_validate_failures_are_repeatable_without_partial_json(tmp_path, 
 
 def test_existing_p0_builders_and_matcher_reject_analytical_roots(tmp_path, capsys):
     path = tmp_path / "response.json"
-    path.write_text(canonical_json(AnalyticalResponseV2.model_validate(response_payload())))
+    path.write_text(canonical_json(AnalyticalResponse.model_validate(response_payload())))
     assert main(["match", str(path), "--fingerprints", "legacy/fixtures/p0/reference_cases"]) == 1
     assert capsys.readouterr().out == ""
     assert (

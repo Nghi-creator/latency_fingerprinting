@@ -8,7 +8,7 @@ import zlib
 from dataclasses import dataclass
 from pathlib import Path
 
-from ..models.observation_v2 import ObservationWindowV2
+from ..models.observation import Observation
 from ..observability.json import decode_trace_json
 from ..observability.trace import StageTraceRecord
 from .bundle_io import ROOTS, read_members
@@ -152,7 +152,7 @@ def _inspect_experiment_members(files) -> InspectedExperiment:
     classes = {
         "phase_evidence": ExperimentPhaseEvidenceV2 if pacing else ExperimentPhaseEvidence,
         "stage_trace": StageTraceRecord,
-        "observation_window": ObservationWindowV2,
+        "observation_window": Observation,
     }
     models = []
     for artifact in result.artifacts:

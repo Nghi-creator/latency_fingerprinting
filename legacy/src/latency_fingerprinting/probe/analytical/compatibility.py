@@ -15,7 +15,7 @@ COMPATIBILITY_CODES = (
 
 def compatibility_rejections(query, fingerprint):
     # Resolve only when called: model root validation also imports the closed codes.
-    from ..models.v2_common import json_equal
+    from ..models.support import json_equal
 
     reference = fingerprint.response
     a, b = query.observation, reference.observation

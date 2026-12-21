@@ -7,14 +7,14 @@ import sys
 
 import pytest
 
-from latency_fingerprinting.commands import cli_v2
 from latency_fingerprinting.analytical.fingerprints import create_fingerprint_v2
 from latency_fingerprinting.analytical.matching import match_response_v2
 from latency_fingerprinting.analytical.repository import FingerprintRepositoryV2
 from latency_fingerprinting.analytical.responses import derive_analytical_response
 from latency_fingerprinting.cli import main
+from latency_fingerprinting.commands import cli_v2
 from latency_fingerprinting.json_io import canonical_json
-from latency_fingerprinting.models import AnalyticalResponseV2, FeaturePolicyV1, ObservationRecordV2
+from latency_fingerprinting.models import AnalyticalResponse, FeaturePolicyV1, ObservationRecordV2
 
 from .cases import fingerprint_payload, policy_payload, response_payload
 from .matching_cases import jitter_response
@@ -54,7 +54,7 @@ def args(command, paths):
 @pytest.mark.parametrize("command", COMMANDS)
 def test_success_is_exact_api_json_repeatable_and_read_only(command, inputs, capsys):
     payload = response_payload()
-    response = AnalyticalResponseV2.model_validate(payload)
+    response = AnalyticalResponse.model_validate(payload)
     policy = FeaturePolicyV1.model_validate(policy_payload())
     fingerprint = create_fingerprint_v2(response, bottleneck_label="network_pressure")
     expected = {

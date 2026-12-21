@@ -14,7 +14,11 @@ from pydantic import (
 )
 
 from ..analytical.policy_release import payload_hash
-from .common import (
+from .feature_policy import FeaturePolicyV1
+from .measurement import AggregationKind, MetricName, MetricSeriesStatus, MetricUnit
+from .observation_pair_v2 import ObservationRecordV2
+from .support import RecordModel, SupportState
+from .validation_types import (
     FiniteFloat,
     NonEmptyStr,
     NonNegativeFiniteFloat,
@@ -22,13 +26,8 @@ from .common import (
     PositiveFiniteFloat,
     UnitInterval,
 )
-from .feature_policy import FeaturePolicyV1
-from .measurement import AggregationKind, MetricName, MetricSeriesStatus, MetricUnit
-from .observation_pair_v2 import ObservationRecordV2
-from .v2_common import V2Model
-from .v2_support import SupportState
 
-ANALYTICAL_RESPONSE_V2_SCHEMA_VERSION = "analytical-response-v2"
+ANALYTICAL_RESPONSE_SCHEMA_VERSION = "analytical-response-v2"
 FeatureExclusionCode = Literal[
     "confounded_pair",
     "degraded_unsupported",
@@ -52,7 +51,7 @@ FeatureExclusionCode = Literal[
 ]
 
 
-class WindowFeatureEvidenceV2(V2Model):
+class WindowFeatureEvidenceV2(RecordModel):
     window_id: NonEmptyStr
     support_state: SupportState
     summary_status: MetricSeriesStatus
@@ -64,7 +63,7 @@ class WindowFeatureEvidenceV2(V2Model):
     coverage: UnitInterval
 
 
-class FeatureResponseV2(V2Model):
+class FeatureResponseV2(RecordModel):
     unit: MetricUnit
     aggregation: AggregationKind
     state: Literal["eligible", "excluded"]
@@ -123,7 +122,7 @@ def _window_exclusion(evidence, parameter, phase):
     return None
 
 
-class AnalyticalResponseV2(V2Model):
+class AnalyticalResponse(RecordModel):
     schema_version: Literal["analytical-response-v2"]
     contract_version: Literal["2.0.0"]
     response_id: NonEmptyStr

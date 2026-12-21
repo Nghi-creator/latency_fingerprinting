@@ -12,7 +12,7 @@ from latency_fingerprinting.adapters import (
 from latency_fingerprinting.adapters import pixelated_measurement_samples as extraction
 from latency_fingerprinting.cli import main
 from latency_fingerprinting.json_io import canonical_json, load_model_file
-from latency_fingerprinting.models import ContextKey, ObservationWindowV2
+from latency_fingerprinting.models import ContextKey, Observation
 from tests.pixelated.support import FIXTURE_ROOT, VALID_V2_BUNDLE, write_tar
 
 
@@ -59,7 +59,7 @@ def test_two_exact_windows_have_independent_hand_calculated_intervals_and_one_so
     assert [s.counter_intervals[0].delta for s in decoded] == [300, 300]
     assert all(s.accepted_interval_count == 1 and s.coverage == 1 for s in decoded)
     assert first.sources["browser_webrtc"].row_count == 2
-    assert ObservationWindowV2.model_validate_json(canonical_json(first)) == first
+    assert Observation.model_validate_json(canonical_json(first)) == first
     assert all(s.state == "unavailable" for s in first.stage_timings)
 
 

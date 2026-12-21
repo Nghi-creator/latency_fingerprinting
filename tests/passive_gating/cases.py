@@ -5,7 +5,7 @@ import hashlib
 import json
 from datetime import UTC, datetime, timedelta
 
-from latency_fingerprinting.models import ObservationWindowV2
+from latency_fingerprinting.models import Observation
 from tests.calibration.cases import counts, group_id, seal_dataset, seal_report
 from tests.models.v2_cases import window_payload
 
@@ -56,7 +56,7 @@ def scope_id(value):
 
 def window(index, *, start=0, end=2000, fps=60.0, query=False):
     # All registered source evidence is derived by the established N1 test builder.
-    p = ObservationWindowV2.model_validate(
+    p = Observation.model_validate(
         window_payload(phase="baseline", real=True, duration=end - start, values=(fps, fps, fps))
     ).model_dump(mode="json")
     p["run_id"] = "query-run" if query else f"training-{index}"
@@ -81,7 +81,7 @@ def window(index, *, start=0, end=2000, fps=60.0, query=False):
             interval["start_elapsed_ms"] += start
             interval["end_elapsed_ms"] += start
     # Any unusual FPS operand still has to satisfy the original N2 contract.
-    return ObservationWindowV2.model_validate(p).model_dump(mode="json")
+    return Observation.model_validate(p).model_dump(mode="json")
 
 
 def evidence(query_windows=(), *, training_values=(60.0,) * 5):
@@ -422,7 +422,7 @@ def rebuild_evidence(ev, windows):
     seal_dataset(d)
     dataset = CalibrationDataset.model_validate(d)
     records = {
-        entry.artifact_id: ObservationWindowV2.model_validate(windows[entry.entry_id])
+        entry.artifact_id: Observation.model_validate(windows[entry.entry_id])
         for entry in dataset.entries
         if entry.input_kind == "healthy_window"
     }

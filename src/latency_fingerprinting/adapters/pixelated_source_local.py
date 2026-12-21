@@ -3,9 +3,9 @@
 from typing import Literal
 
 from ..json_io import payload_hash
-from ..models import ContextKey, ProvenanceKind, V2ContextSnapshot, WindowPhase
-from ..models.common import NonEmptyStr, NonNegativeFiniteFloat
-from ..models.v2_common import ContentHash, V2Model
+from ..models import ContextKey, ObservationContext, ProvenanceKind, WindowPhase
+from ..models.support import ContentHash, RecordModel
+from ..models.validation_types import NonEmptyStr, NonNegativeFiniteFloat
 from .pixelated_bundle_common import PixelatedBundleError
 from .pixelated_measurement_samples import load_pixelated_measurement_samples
 from .pixelated_observation_v2 import _adopt_samples
@@ -14,7 +14,7 @@ METHOD_VERSION = "1.2.0"
 TEMPORAL_CONTRACT = "source_local_stable_phase_v1"
 
 
-class SourceLocalPhaseDeclaration(V2Model):
+class SourceLocalPhaseDeclaration(RecordModel):
     schema_version: Literal["source-local-stable-phase-v1"]
     basis: Literal["operator_declared_not_authenticated"]
     phase: Literal["healthy", "degraded", "relief", "recovery"]
@@ -46,7 +46,7 @@ def ingest_pixelated_source_local(
         context = ContextKey.model_validate(context)
         if context.versions.get("pixelatedTemporalContract") != TEMPORAL_CONTRACT:
             raise ValueError("explicit source-local context required")
-        snapshot = V2ContextSnapshot.model_validate(context.model_dump(mode="json", by_alias=True))
+        snapshot = ObservationContext.model_validate(context.model_dump(mode="json", by_alias=True))
         phase = WindowPhase(phase)
         raw = load_pixelated_measurement_samples(
             bundle_path,

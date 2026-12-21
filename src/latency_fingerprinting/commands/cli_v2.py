@@ -10,7 +10,7 @@ from ..analytical.matching import match_response_v2
 from ..analytical.repository import load_fingerprint_repository_v2
 from ..analytical.responses import derive_analytical_response
 from ..json_io import MAX_CONTRACT_JSON_BYTES, canonical_json, strict_json_loads
-from ..models import AnalyticalResponseV2, FeaturePolicyV1, ObservationRecordV2
+from ..models import AnalyticalResponse, FeaturePolicyV1, ObservationRecordV2
 
 
 def _load_local_model(path: Path, model):
@@ -47,7 +47,7 @@ def _build_response(args, policy):
 
 
 def _load_response(args, policy):
-    response = _load_local_model(args.response, AnalyticalResponseV2)
+    response = _load_local_model(args.response, AnalyticalResponse)
     if response.policy != policy:
         raise ValueError("explicit policy must equal the embedded policy")
     return response

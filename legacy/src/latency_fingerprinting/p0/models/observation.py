@@ -9,7 +9,7 @@ from pydantic import Field, JsonValue, StrictBool, model_validator
 
 from latency_fingerprinting.models.context import ContextKey
 
-from ...models.common import (
+from ...models.validation_types import (
     ContractModel,
     FiniteFloat,
     NonEmptyStr,

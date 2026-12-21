@@ -37,7 +37,7 @@ from latency_fingerprinting.live_probes import (
     reconstruct_integrated_game_record,
 )
 from latency_fingerprinting.models import ContextKey, FeaturePolicyV1
-from latency_fingerprinting.models.v2_common import ImmutableJSONMap, thaw_json
+from latency_fingerprinting.models.support import ImmutableJSONMap, thaw_json
 from latency_fingerprinting.passive_gating import (
     PassiveBaseline,
     PassiveGatePolicy,

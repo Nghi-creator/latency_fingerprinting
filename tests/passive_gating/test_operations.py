@@ -243,7 +243,7 @@ def test_actual_duplicate_export_before_canonical_does_not_credit_time_twice(
 
 
 def test_fresh_query_pool_is_bounded_before_n9_serializes_it(tmp_path, monkeypatch):
-    from latency_fingerprinting.models import ObservationWindowV2
+    from latency_fingerprinting.models import Observation
     from latency_fingerprinting.passive_gating import create_passive_replay
 
     ev, windows = source_case()
@@ -281,7 +281,7 @@ def test_fresh_query_pool_is_bounded_before_n9_serializes_it(tmp_path, monkeypat
             for e in query_entries
         ],
     )
-    original_dump = ObservationWindowV2.model_dump
+    original_dump = Observation.model_dump
 
     def guard_dump(self, *args, **kwargs):
         if "padding" in self.effective_settings:
@@ -291,6 +291,6 @@ def test_fresh_query_pool_is_bounded_before_n9_serializes_it(tmp_path, monkeypat
     monkeypatch.setattr(
         operations, "_inspect_calibration_snapshot", lambda *a, **kw: (inspected, origin)
     )
-    monkeypatch.setattr(ObservationWindowV2, "model_dump", guard_dump)
+    monkeypatch.setattr(Observation, "model_dump", guard_dump)
     with pytest.raises(ValueError, match="^invalid_passive_replay$"):
         replay_passive_gate(directory, b, r, POLICY)

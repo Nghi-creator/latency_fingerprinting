@@ -8,7 +8,7 @@ from pathlib import Path
 from latency_fingerprinting.measurement.aggregation import aggregate_counter, aggregate_gauge
 from latency_fingerprinting.measurement.metric_registry import CANONICAL_METRIC_REGISTRY
 from latency_fingerprinting.models import MeasurementSample, MetricKind, MetricSource
-from latency_fingerprinting.models.v2_common import REGISTRY_CONTENT_HASH
+from latency_fingerprinting.models.support import REGISTRY_CONTENT_HASH
 
 
 def synthetic_source_bytes(*, duration=2000, values=(0, 60, 120)):

@@ -13,18 +13,17 @@ from ..models import (
     MetricKind,
     MetricMeasurement,
     MetricSupport,
-    ObservationWindowV2,
+    Observation,
+    ObservationContext,
     ProvenanceKind,
     RegistryReference,
-    SourceArtifactV2,
-    V2ContextSnapshot,
+    SourceArtifactReference,
     WindowClock,
     WindowPhase,
-    WindowValidityV2,
+    WindowValidity,
 )
-from ..models.observation_v2 import MISSING_DIAGNOSTIC, PROVENANCE_DIAGNOSTIC, REJECTED_DIAGNOSTIC
-from ..models.v2_common import REGISTRY_CONTENT_HASH, ConfounderCode
-from ..models.v2_support import resolve_metric_support
+from ..models.observation import MISSING_DIAGNOSTIC, PROVENANCE_DIAGNOSTIC, REJECTED_DIAGNOSTIC
+from ..models.support import REGISTRY_CONTENT_HASH, ConfounderCode, resolve_metric_support
 from .pixelated_bundle_common import PixelatedBundleError
 from .pixelated_measurement_samples import load_pixelated_measurement_samples
 
@@ -37,7 +36,7 @@ def ingest_pixelated_v2(
     comparison_case_id: str,
     provenance: ProvenanceKind = ProvenanceKind.CONTROLLED_REAL,
     confounder_codes: Sequence[ConfounderCode] = (),
-) -> ObservationWindowV2:
+) -> Observation:
     """Read once and publish registered evidence; no P0 aggregate conversion or matching."""
     if provenance not in {ProvenanceKind.CONTROLLED_REAL, ProvenanceKind.ORGANIC_REAL}:
         raise PixelatedBundleError("Pixelated v2 adoption requires real provenance")
@@ -45,7 +44,7 @@ def ingest_pixelated_v2(
     if not isinstance(confounder_codes, (list, tuple)):
         raise PixelatedBundleError("confounder codes must be an ordered list or tuple")
     # Snapshot explicit caller context before file I/O; no mutable caller data survives.
-    snapshot = V2ContextSnapshot.model_validate(context.model_dump(mode="json", by_alias=True))
+    snapshot = ObservationContext.model_validate(context.model_dump(mode="json", by_alias=True))
     extraction_context = ContextKey.model_validate(snapshot.model_dump(mode="json", by_alias=True))
     raw = load_pixelated_measurement_samples(
         bundle_path,
@@ -124,7 +123,7 @@ def _adopt_samples(
             support=MetricSupport(state=state, declared_state=declaration, basis=basis),
             summary=safe,
         )
-    return ObservationWindowV2(
+    return Observation(
         schema_version="observation-window-v2",
         contract_version="2.0.0",
         run_id=metadata.run_id,
@@ -151,7 +150,7 @@ def _adopt_samples(
             started_at=raw.started_at,
             ended_at=raw.ended_at,
         ),
-        source_artifact=SourceArtifactV2(
+        source_artifact=SourceArtifactReference(
             source_type="pixelated_bundle",
             content_hash=f"sha256:{raw.checksum}",
             bundle_schema_version=metadata.bundle_schema_version,
@@ -159,7 +158,7 @@ def _adopt_samples(
         sources=metadata.sources,
         effective_settings=metadata.effective_settings,
         measurements=measurements,
-        validity=WindowValidityV2(
+        validity=WindowValidity(
             is_valid=not metadata.invalid_reason_codes, reason_codes=metadata.invalid_reason_codes
         ),
         confounder_codes=tuple(confounder_codes),

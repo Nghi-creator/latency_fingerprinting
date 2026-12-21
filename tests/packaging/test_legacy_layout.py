@@ -46,3 +46,45 @@ def test_live_probes_are_archived_without_changing_evidence_model_identity():
         ROOT / "legacy/src/latency_fingerprinting/probe/live_probes"
     )
     assert SCHEMA_MODELS["live_probes/live-probe-evidence-v1.schema.json"] is LiveProbeEvidence
+
+
+def test_passive_gating_is_archived_with_its_study_and_schema_imports_available():
+    from latency_fingerprinting.evaluation.study import runner
+    from latency_fingerprinting.passive_gating import PassiveGateResult, replay, replay_passive_gate
+
+    assert not (ROOT / "src/latency_fingerprinting/passive_gating").exists()
+    assert Path(replay.__file__).is_relative_to(ROOT / "legacy/src/latency_fingerprinting")
+    assert runner.replay_passive_gate is replay_passive_gate
+    assert SCHEMA_MODELS["passive_gating/passive-gate-result-v1.schema.json"] is PassiveGateResult
+
+
+def test_analytical_response_keeps_the_published_format_after_the_python_rename():
+    from latency_fingerprinting.models import AnalyticalResponse
+
+    assert AnalyticalResponse.__name__ == "AnalyticalResponse"
+    assert SCHEMA_MODELS["analytical/analytical-response-v2.schema.json"] is AnalyticalResponse
+
+
+def test_fingerprint_v2_is_archived_without_changing_the_schema_model():
+    from latency_fingerprinting.models import fingerprint_v2
+
+    assert not (ROOT / "src/latency_fingerprinting/models/fingerprint_v2.py").exists()
+    assert Path(fingerprint_v2.__file__).is_relative_to(ROOT / "legacy/src")
+    assert SCHEMA_MODELS["analytical/fingerprint-v2.schema.json"] is fingerprint_v2.FingerprintV2
+
+def test_match_v2_is_archived_without_changing_the_schema_model():
+    from latency_fingerprinting.models import match_v2
+
+    assert not (ROOT / "src/latency_fingerprinting/models/match_v2.py").exists()
+    assert Path(match_v2.__file__).is_relative_to(ROOT / "legacy/src")
+    assert SCHEMA_MODELS["analytical/match-result-v2.schema.json"] is match_v2.MatchResultV2
+
+def test_observation_pair_is_archived_but_single_windows_stay_active():
+    from latency_fingerprinting.models import observation, observation_pair_v2
+
+    assert not (ROOT / "src/latency_fingerprinting/models/observation_pair_v2.py").exists()
+    assert Path(observation_pair_v2.__file__).is_relative_to(ROOT / "legacy/src")
+    assert Path(observation.__file__).is_relative_to(ROOT / "src")
+    assert observation.Observation.__name__ == "Observation"
+    schema = SCHEMA_MODELS["measurement/observation-v2.schema.json"]
+    assert schema is observation_pair_v2.ObservationRecordV2

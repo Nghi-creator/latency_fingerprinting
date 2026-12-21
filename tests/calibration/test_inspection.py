@@ -9,7 +9,7 @@ import pytest
 from latency_fingerprinting.calibration import inspect_calibration_dataset
 from latency_fingerprinting.calibration.records import partition_id
 from latency_fingerprinting.cli import main
-from latency_fingerprinting.models import AnalyticalResponseV2, ObservationWindowV2
+from latency_fingerprinting.models import AnalyticalResponse, Observation
 
 from .cases import canonical, dataset
 from .inspection_cases import case, response, write
@@ -151,7 +151,7 @@ def test_semantic_duplicate_conflicting_labels_rejected(tmp_path):
 def test_partition_projection_has_independent_expected_hash():
     from .cases import digest
 
-    r = AnalyticalResponseV2.model_validate(response())
+    r = AnalyticalResponse.model_validate(response())
     w = r.observation.degraded_window
     context = w.context.model_dump(mode="json")
     for key in ("context_id", "node_id", "network_scenario"):
@@ -192,9 +192,9 @@ def test_partition_excludes_acquisition_ids_but_keeps_actual_settings(key, value
     from tests.models.v2_cases import window_payload
 
     p = window_payload(phase="baseline")
-    a = ObservationWindowV2.model_validate(p)
+    a = Observation.model_validate(p)
     p[key] = value
-    b = ObservationWindowV2.model_validate(p)
+    b = Observation.model_validate(p)
     assert (partition_id(a, "healthy_window") == partition_id(b, "healthy_window")) is same
 
 

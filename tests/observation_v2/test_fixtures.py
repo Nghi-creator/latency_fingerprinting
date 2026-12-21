@@ -10,7 +10,7 @@ from pydantic import ValidationError
 
 from latency_fingerprinting.cli import main
 from latency_fingerprinting.json_io import canonical_json, load_json_file
-from latency_fingerprinting.models import ObservationRecordV2, ObservationWindowV2
+from latency_fingerprinting.models import Observation, ObservationRecordV2
 
 from . import check_reproduction as reproduction
 from .fixture_cases import DEFAULT_FIXTURE_DIRECTORY, PROJECT_ROOT, fixture_drift
@@ -26,7 +26,7 @@ def test_checked_in_roots_validate_and_cli_retains_exact_bytes(name, capsys):
         PROJECT_ROOT / f"schemas/measurement/{payload['schemaVersion']}.schema.json"
     )
     Draft202012Validator(schema).validate(payload)
-    model_type = ObservationRecordV2 if name == "synthetic-pair.json" else ObservationWindowV2
+    model_type = ObservationRecordV2 if name == "synthetic-pair.json" else Observation
     model = model_type.model_validate(payload)
     assert canonical_json(model).encode() == path.read_bytes()
     assert main(["validate", str(path)]) == 0
@@ -38,7 +38,7 @@ def test_adopted_counter_evidence_matches_hand_calculated_expectation():
     payload = load_json_file(DEFAULT_FIXTURE_DIRECTORY / "adopted-engine-v2.json")
     rate = payload["measurements"]["client.frames_decoded_rate_fps"]["summary"]
     total = payload["measurements"]["client.frames_decoded_window_total"]["summary"]
-    model = ObservationWindowV2.model_validate(payload)
+    model = Observation.model_validate(payload)
     assert model.measurements["client.frames_decoded_rate_fps"].summary.value == 60
     assert model.measurements["client.frames_decoded_window_total"].summary.value == 600
     assert rate["coverage"] == total["coverage"] == 1
@@ -64,7 +64,7 @@ def test_absent_source_and_synthetic_pair_do_not_claim_experimental_evidence():
     browser = load_json_file(DEFAULT_FIXTURE_DIRECTORY / "adopted-browser-v1.json")
     assert browser["sources"]["engine_runtime"]["state"] == "unavailable"
     summary = browser["measurements"]["encoder.frames_out_window_total"]["summary"]
-    model = ObservationWindowV2.model_validate(browser)
+    model = Observation.model_validate(browser)
     assert model.measurements["encoder.frames_out_window_total"].summary.value is None
     assert summary["usableSampleCount"] == 0
     assert [t["reasonCode"] for t in browser["stageTimings"][:2]] == ["source_unavailable"] * 2
@@ -91,7 +91,7 @@ def test_fixture_cannot_be_rebound_to_incompatible_registry(field, value):
     payload = load_json_file(DEFAULT_FIXTURE_DIRECTORY / "adopted-engine-v2.json")
     payload["registry"][field] = value
     with pytest.raises(ValidationError):
-        ObservationWindowV2.model_validate(payload)
+        Observation.model_validate(payload)
 
 
 def test_reproduction_and_drift_check_never_write(monkeypatch, capsys):

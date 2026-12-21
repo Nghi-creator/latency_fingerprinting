@@ -5,6 +5,12 @@ P0 implementations live in :mod:`latency_fingerprinting.p0.models`; shared and
 current model implementations remain in this package.
 """
 
+# Extend the package search path before importing the archived fingerprint.
+# ruff: noqa: E402
+from pkgutil import extend_path as _extend_path
+
+__path__ = _extend_path(__path__, __name__)
+
 from ..calibration import CalibrationDataset, CalibrationReport
 from ..observability import (
     StageTraceRecord,
@@ -27,7 +33,7 @@ from ..p0.models.common import (
 from ..profile_matching import ProfileEvaluationResult, ProfileMatchPolicy, ProfileMatchResult
 from ..profiles import ProfilePolicy, ProfileSnapshot
 from ..scenarios import ExperimentManifest, ExperimentPhaseEvidence, ExperimentResult
-from .common import (
+from .validation_types import (
     ContractModel,
     FiniteFloat,
     NonEmptyStr,
@@ -122,9 +128,9 @@ from ..p0.models.response import (
     Probe,
     ResponseDelta,
 )
-from .analytical_response_v2 import (
-    ANALYTICAL_RESPONSE_V2_SCHEMA_VERSION,
-    AnalyticalResponseV2,
+from .analytical_response import (
+    ANALYTICAL_RESPONSE_SCHEMA_VERSION,
+    AnalyticalResponse,
     FeatureResponseV2,
     WindowFeatureEvidenceV2,
 )
@@ -160,23 +166,21 @@ from .measurement import (
     MetricUnit,
     MissingDataPolicy,
 )
+from .observation import MetricMeasurement, Observation
 from .observation_pair_v2 import InterventionV2, ObservationRecordV2
-from .observation_v2 import MetricMeasurement, ObservationWindowV2
-from .v2_common import (
-    OBSERVATION_V2_SCHEMA_VERSION,
-    OBSERVATION_WINDOW_V2_SCHEMA_VERSION,
-    V2_CONTRACT_VERSION,
+from .support import (
+    CAPTURE_CONTRACT_VERSION,
+    OBSERVATION_PAIR_SCHEMA_VERSION,
+    OBSERVATION_WINDOW_SCHEMA_VERSION,
     CaptureMethodReference,
-    RegistryReference,
-    SourceArtifactV2,
-    V2ContextSnapshot,
-)
-from .v2_support import (
     MetricSupport,
+    ObservationContext,
+    RegistryReference,
+    SourceArtifactReference,
     SourceSupport,
     StageTiming,
     WindowClock,
-    WindowValidityV2,
+    WindowValidity,
 )
 
 __all__ += [
@@ -189,29 +193,29 @@ __all__ += [
     "RankedCandidateV2",
     "RepositoryReferenceV2",
     "FEATURE_POLICY_SCHEMA_VERSION",
-    "ANALYTICAL_RESPONSE_V2_SCHEMA_VERSION",
+    "ANALYTICAL_RESPONSE_SCHEMA_VERSION",
     "FeaturePolicyV1",
     "FeaturePolicyParameterV1",
     "AnalyticalDecisionPolicyV1",
-    "AnalyticalResponseV2",
+    "AnalyticalResponse",
     "FeatureResponseV2",
     "WindowFeatureEvidenceV2",
-    "V2_CONTRACT_VERSION",
-    "OBSERVATION_V2_SCHEMA_VERSION",
-    "OBSERVATION_WINDOW_V2_SCHEMA_VERSION",
-    "ObservationWindowV2",
+    "CAPTURE_CONTRACT_VERSION",
+    "OBSERVATION_PAIR_SCHEMA_VERSION",
+    "OBSERVATION_WINDOW_SCHEMA_VERSION",
+    "Observation",
     "ObservationRecordV2",
     "InterventionV2",
     "MetricMeasurement",
-    "V2ContextSnapshot",
+    "ObservationContext",
     "RegistryReference",
     "CaptureMethodReference",
-    "SourceArtifactV2",
+    "SourceArtifactReference",
     "SourceSupport",
     "MetricSupport",
     "StageTiming",
     "WindowClock",
-    "WindowValidityV2",
+    "WindowValidity",
 ]
 
 

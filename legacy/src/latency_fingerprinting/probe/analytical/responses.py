@@ -2,8 +2,8 @@
 
 import math
 
-from ..models.analytical_response_v2 import (
-    AnalyticalResponseV2,
+from ..models.analytical_response import (
+    AnalyticalResponse,
     FeatureResponseV2,
     _window_evidence,
     _window_exclusion,
@@ -15,7 +15,7 @@ from .policy_release import payload_hash
 
 def derive_analytical_response(
     observation: ObservationRecordV2, policy: FeaturePolicyV1
-) -> AnalyticalResponseV2:
+) -> AnalyticalResponse:
     """Return an immutable auditable response; invalid evidence retains exclusions.
 
     Both arguments are revalidated, including copied model instances. Arithmetic
@@ -82,7 +82,7 @@ def derive_analytical_response(
             "policy": policy.model_dump(mode="json", by_alias=True),
         }
     )
-    return AnalyticalResponseV2(
+    return AnalyticalResponse(
         schema_version="analytical-response-v2",
         contract_version="2.0.0",
         response_id="response-v2-" + digest[7:],

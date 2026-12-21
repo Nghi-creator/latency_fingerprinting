@@ -19,7 +19,7 @@ from pydantic import (
     model_validator,
 )
 
-from .common import (
+from .validation_types import (
     ContractModel,
     FiniteFloat,
     NonEmptyStr,

@@ -7,7 +7,7 @@ from typing import Any
 
 from ..measurement.metric_registry import CANONICAL_METRIC_REGISTRY
 from ..models import MetricSource, SourceSupport
-from ..models.v2_support import ValidityReason
+from ..models.support import ValidityReason
 from .pixelated_bundle_common import PixelatedBundleError
 from .pixelated_bundle_validation import validity_reasons as browser_validity_reasons
 

@@ -8,7 +8,7 @@ from latency_fingerprinting.adapters import ingest_pixelated_v2
 from latency_fingerprinting.adapters import pixelated_measurement_samples as extraction
 from latency_fingerprinting.cli import main
 from latency_fingerprinting.json_io import canonical_json
-from latency_fingerprinting.models import ObservationWindowV2, ProvenanceKind, WindowPhase
+from latency_fingerprinting.models import Observation, ProvenanceKind, WindowPhase
 
 from .support import VALID_BUNDLE, VALID_V2_BUNDLE, copy_v2_bundle, write_tar
 from .test_measurement_samples import edit_json, edit_row
@@ -43,7 +43,7 @@ def test_adoption_is_deterministic_read_only_and_packaging_independent(
         == canonical_json(adopt(archive, ctx))
     )
     assert bytes_in(bundle) == before
-    assert ObservationWindowV2.model_validate_json(canonical_json(first)) == first
+    assert Observation.model_validate_json(canonical_json(first)) == first
     assert first.window_id == f"pixelated-v2-{first.source_artifact.content_hash[7:]}-degraded"
     assert first.clock.domain_id == f"pixelated-{first.source_artifact.content_hash[7:]}"
     assert first.capture_method.producer_version is None

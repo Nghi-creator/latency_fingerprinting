@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 from latency_fingerprinting.cli import main
-from latency_fingerprinting.models import ObservationWindowV2
+from latency_fingerprinting.models import Observation
 from latency_fingerprinting.passive_gating import (
     PassiveBaseline,
     PassiveGatePolicy,
@@ -114,7 +114,7 @@ def test_declared_quality_failure_clears_latch_and_retains_ledger(roots):
     ev, windows, _, _ = roots
     fourth = window("q3", query=True, start=6000, end=8000, fps=40.0)
     fourth["validity"] = dict(is_valid=False, reason_codes=["producer_invalid"])
-    ObservationWindowV2.model_validate(fourth)
+    Observation.model_validate(fourth)
     ev, windows = evidence([windows[f"query-{i:03d}"] for i in range(3)] + [fourth])
     ev = rebuild_evidence(ev, windows)
     b = fit(ev, windows)
@@ -170,7 +170,7 @@ def test_raw_fps_signed_zero_survives_but_ratio_is_positive():
 
 def test_fractional_clock_can_be_n2_valid_but_not_n9_admissible():
     w = window("fraction", query=True, end=2000.5)
-    ObservationWindowV2.model_validate(w)
+    Observation.model_validate(w)
     with pytest.raises(ValueError, match="integral milliseconds"):
         ReplayWindow.model_validate(dict(artifact_id="fraction", window=w))
 
@@ -376,7 +376,7 @@ def test_actual_n2_metric_exclusions_are_retained(kind, expected):
             w["measurements"]["client.received_fps"]["support"] = dict(
                 state="unsupported", declared_state="unsupported", basis="measurement_declaration"
             )
-    typed = ObservationWindowV2.model_validate(w)
+    typed = Observation.model_validate(w)
     assert tuple(quality_reasons(typed)) == expected
     ev, windows = evidence([w])
     ev = rebuild_evidence(ev, windows)

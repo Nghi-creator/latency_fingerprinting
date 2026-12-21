@@ -10,20 +10,20 @@ from pydantic import ValidationError
 from latency_fingerprinting.cli import main
 from latency_fingerprinting.json_io import load_model_file
 from latency_fingerprinting.models import (
+    Observation,
     ObservationRecord,
     ObservationWindow,
-    ObservationWindowV2,
     StageTiming,
 )
 from latency_fingerprinting.models.measurement import AggregationKind
-from latency_fingerprinting.models.v2_support import SourceSupport, resolve_metric_support
+from latency_fingerprinting.models.support import SourceSupport, resolve_metric_support
 
 from .v2_cases import timing_payload, window_payload
 
 
 @pytest.mark.parametrize("value", [False, "0"])
 def test_reused_n1_summary_cannot_bypass_strict_aggregate_types(value):
-    model = ObservationWindowV2.model_validate(window_payload())
+    model = Observation.model_validate(window_payload())
     summary = model.measurements["transport.jitter_ms"].summary
     aggregates = dict(summary.aggregates)
     aggregates[AggregationKind.MINIMUM] = value
@@ -32,17 +32,17 @@ def test_reused_n1_summary_cannot_bypass_strict_aggregate_types(value):
         update={"aggregates": aggregates}
     )
     with pytest.raises(ValidationError):
-        ObservationWindowV2.model_validate(payload)
+        Observation.model_validate(payload)
 
 
 def test_reused_summary_is_snapshotted_and_refrozen():
-    model = ObservationWindowV2.model_validate(window_payload())
+    model = Observation.model_validate(window_payload())
     summary = model.measurements["transport.jitter_ms"].summary
     mutable = dict(summary.aggregates)
     copied = summary.model_copy(update={"aggregates": mutable})
     payload = window_payload()
     payload["measurements"]["transport.jitter_ms"]["summary"] = copied
-    result = ObservationWindowV2.model_validate(payload)
+    result = Observation.model_validate(payload)
     retained = result.measurements["transport.jitter_ms"].summary
     mutable[AggregationKind.MINIMUM] = 10
     assert retained.aggregates[AggregationKind.MINIMUM] == 0
@@ -51,7 +51,7 @@ def test_reused_summary_is_snapshotted_and_refrozen():
 
 
 def test_reused_counter_interval_is_revalidated_with_summary():
-    model = ObservationWindowV2.model_validate(window_payload())
+    model = Observation.model_validate(window_payload())
     name = "client.frames_decoded_rate_fps"
     summary = model.measurements[name].summary
     intervals = list(summary.counter_intervals)
@@ -61,17 +61,17 @@ def test_reused_counter_interval_is_revalidated_with_summary():
         update={"counter_intervals": tuple(intervals)}
     )
     with pytest.raises(ValidationError):
-        ObservationWindowV2.model_validate(payload)
+        Observation.model_validate(payload)
 
 
 @pytest.mark.parametrize("real", [False, True])
 def test_window_roundtrip_schema_and_zero_are_valid(real):
-    model = ObservationWindowV2.model_validate(window_payload(real=real, values=(0, 0, 0)))
+    model = Observation.model_validate(window_payload(real=real, values=(0, 0, 0)))
     assert all(item.summary.value == 0 for item in model.measurements.values())
     payload = model.model_dump(mode="json", by_alias=True)
     Draft202012Validator(model.model_json_schema(by_alias=True)).validate(payload)
-    assert ObservationWindowV2.model_validate_json(model.model_dump_json(by_alias=True)) == model
-    assert ObservationWindowV2.model_validate(model) == model
+    assert Observation.model_validate_json(model.model_dump_json(by_alias=True)) == model
+    assert Observation.model_validate(model) == model
     assert tuple(model.measurements) == tuple(sorted(model.measurements))
 
 
@@ -90,7 +90,7 @@ def test_window_roundtrip_schema_and_zero_are_valid(real):
 )
 def test_window_rejects_invalid_roots_and_state(field, value):
     with pytest.raises(ValidationError):
-        ObservationWindowV2.model_validate({**window_payload(), field: value})
+        Observation.model_validate({**window_payload(), field: value})
 
 
 @pytest.mark.parametrize(
@@ -105,7 +105,7 @@ def test_registry_pair_is_trusted_only(field, value):
     payload = window_payload()
     payload["registry"][field] = value
     with pytest.raises(ValidationError):
-        ObservationWindowV2.model_validate(payload)
+        Observation.model_validate(payload)
 
 
 @pytest.mark.parametrize(
@@ -127,7 +127,7 @@ def test_summary_must_match_registered_meaning_and_window(field, value):
     summary = payload["measurements"]["transport.jitter_ms"]["summary"]
     summary[field] = value
     with pytest.raises(ValidationError):
-        ObservationWindowV2.model_validate(payload)
+        Observation.model_validate(payload)
 
 
 @pytest.mark.parametrize(
@@ -151,7 +151,7 @@ def test_measurement_inventory_and_evidence_cannot_be_forged(change):
     else:
         item["summary"]["aggregates"]["minimum"] = 100
     with pytest.raises(ValidationError):
-        ObservationWindowV2.model_validate(payload)
+        Observation.model_validate(payload)
 
 
 @pytest.mark.parametrize(
@@ -178,7 +178,7 @@ def test_support_contradictions_reject_window(change):
     else:
         payload["measurements"]["transport.jitter_ms"]["support"]["state"] = "unsupported"
     with pytest.raises(ValidationError):
-        ObservationWindowV2.model_validate(payload)
+        Observation.model_validate(payload)
 
 
 @pytest.mark.parametrize("state", ["supported", "unsupported", "unavailable"])
@@ -219,7 +219,7 @@ def test_counter_rate_total_evidence_must_agree(change):
     else:
         item["summary"]["reset_source_rows"] = (3,)
     with pytest.raises(ValidationError):
-        ObservationWindowV2.model_validate(payload)
+        Observation.model_validate(payload)
 
 
 @pytest.mark.parametrize(
@@ -250,11 +250,11 @@ def test_timing_cannot_claim_unsupplied_evidence(field, value):
 def test_unavailable_timing_and_unique_stages():
     payload = window_payload()
     payload["stage_timings"] = [timing_payload()]
-    model = ObservationWindowV2.model_validate(payload)
+    model = Observation.model_validate(payload)
     assert model.stage_timings[0].value is None
     payload["stage_timings"].append(timing_payload())
     with pytest.raises(ValidationError):
-        ObservationWindowV2.model_validate(payload)
+        Observation.model_validate(payload)
 
 
 @pytest.mark.parametrize(
@@ -265,7 +265,7 @@ def test_private_nested_keys_rejected(key):
     payload = window_payload()
     payload["effective_settings"]["nested"] = [{key: "private"}]
     with pytest.raises(ValidationError, match="private metadata"):
-        ObservationWindowV2.model_validate(payload)
+        Observation.model_validate(payload)
 
 
 @pytest.mark.parametrize("number", [float("nan"), float("inf"), 10**1000])
@@ -273,13 +273,13 @@ def test_nested_json_numbers_must_be_finite(number):
     payload = window_payload()
     payload["context"]["nominalStreamProfile"]["nested"] = [number]
     with pytest.raises(ValidationError):
-        ObservationWindowV2.model_validate(payload)
+        Observation.model_validate(payload)
 
 
 def test_nested_json_detaches_freezes_and_preserves_boolean_identity():
     payload = window_payload()
     payload["effective_settings"]["nested"] = [{"value": True}]
-    model = ObservationWindowV2.model_validate(payload)
+    model = Observation.model_validate(payload)
     payload["effective_settings"]["nested"][0]["value"] = False
     assert model.effective_settings["nested"][0]["value"] is True
     with pytest.raises(TypeError):
@@ -292,10 +292,10 @@ def test_nested_json_detaches_freezes_and_preserves_boolean_identity():
 
 
 def test_cli_validate_and_p0_commands_remain_isolated(tmp_path, capsys):
-    model = ObservationWindowV2.model_validate(window_payload())
+    model = Observation.model_validate(window_payload())
     path = tmp_path / "window.json"
     path.write_text(model.model_dump_json(by_alias=True))
-    assert load_model_file(path, ObservationWindowV2) == model
+    assert load_model_file(path, Observation) == model
     assert main(["validate", str(path)]) == 0
     assert json.loads(capsys.readouterr().out)["schemaVersion"] == "observation-window-v2"
     assert main(["match", str(path), "--fingerprints", "legacy/fixtures/p0/reference_cases"]) == 1
@@ -307,13 +307,13 @@ def test_cli_validate_and_p0_commands_remain_isolated(tmp_path, capsys):
 
 
 def test_duplicate_keys_rejected_before_model_validation(tmp_path):
-    model = ObservationWindowV2.model_validate(window_payload())
+    model = Observation.model_validate(window_payload())
     text = model.model_dump_json(by_alias=True)
     for original in ('"schemaVersion":', '"registryVersion":', '"state":'):
         path = tmp_path / "duplicate.json"
         path.write_text(text.replace(original, original + '"duplicate",' + original, 1))
         with pytest.raises(ValueError, match="duplicate JSON"):
-            load_model_file(path, ObservationWindowV2)
+            load_model_file(path, Observation)
 
 
 @pytest.mark.parametrize("support_state", ["unsupported", "unavailable"])
@@ -327,7 +327,7 @@ def test_declared_metric_absence_is_explicit_and_never_zero(support_state):
         "declared_state": support_state,
         "basis": "measurement_declaration",
     }
-    model = ObservationWindowV2.model_validate(payload)
+    model = Observation.model_validate(payload)
     assert model.measurements[name].summary.value is None
     assert model.measurements[name].summary.status == "missing"
     assert model.measurements[name].summary.source_sample_count == 3
@@ -335,7 +335,7 @@ def test_declared_metric_absence_is_explicit_and_never_zero(support_state):
 
 def test_missing_capable_source_and_rejected_evidence_remain_distinct():
     payload = window_payload(values=(None, None, None))
-    model = ObservationWindowV2.model_validate(payload)
+    model = Observation.model_validate(payload)
     assert all(
         m.support.state == "supported" and m.summary.status == "missing"
         for m in model.measurements.values()
@@ -344,7 +344,7 @@ def test_missing_capable_source_and_rejected_evidence_remain_distinct():
     payload["measurements"][name]["summary"].update(
         status="rejected", missing_reasons=(), rejected_reasons=("Rejected source evidence.",)
     )
-    model = ObservationWindowV2.model_validate(payload)
+    model = Observation.model_validate(payload)
     assert model.measurements[name].summary.status == "rejected"
     assert model.measurements[name].summary.value is None
 
@@ -371,7 +371,7 @@ def test_absent_sources_and_empty_summaries_agree():
         summary["missing_reasons"] = ("Missing source evidence.",)
         payload["measurements"][definition.name]["summary"] = summary
         payload["measurements"][definition.name]["support"]["state"] = "unavailable"
-    model = ObservationWindowV2.model_validate(payload)
+    model = Observation.model_validate(payload)
     assert all(m.summary.source_sample_count == 0 for m in model.measurements.values())
 
 
@@ -380,7 +380,7 @@ def test_stage_reason_must_agree_with_source_state(reason):
     payload = window_payload()
     payload["stage_timings"] = [timing_payload(reason_code=reason)]
     with pytest.raises(ValidationError, match="source support"):
-        ObservationWindowV2.model_validate(payload)
+        Observation.model_validate(payload)
 
 
 @pytest.mark.parametrize(
@@ -395,7 +395,7 @@ def test_capture_method_version_is_explicit_and_known(field, value):
     payload = window_payload()
     payload["capture_method"][field] = value
     with pytest.raises(ValidationError):
-        ObservationWindowV2.model_validate(payload)
+        Observation.model_validate(payload)
 
 
 @pytest.mark.parametrize(
@@ -412,7 +412,7 @@ def test_validity_is_strict_and_structured(changes):
     payload = window_payload()
     payload["validity"] = changes
     with pytest.raises(ValidationError):
-        ObservationWindowV2.model_validate(payload)
+        Observation.model_validate(payload)
 
 
 @pytest.mark.parametrize(
@@ -432,25 +432,25 @@ def test_nullable_fields_are_required(record, field):
         target = target["browser_webrtc"]
     del target[field]
     with pytest.raises(ValidationError):
-        ObservationWindowV2.model_validate(payload)
+        Observation.model_validate(payload)
 
 
 def test_real_bundle_version_must_agree_with_context():
     payload = window_payload(real=True)
     payload["source_artifact"]["bundle_schema_version"] = "1"
     with pytest.raises(ValidationError, match="bundle versions"):
-        ObservationWindowV2.model_validate(payload)
+        Observation.model_validate(payload)
 
 
 def test_invalid_source_artifact_type_and_empty_context_profile():
     payload = window_payload()
     payload["source_artifact"]["bundle_schema_version"] = "2"
     with pytest.raises(ValidationError):
-        ObservationWindowV2.model_validate(payload)
+        Observation.model_validate(payload)
     payload = window_payload()
     payload["context"]["nominalStreamProfile"] = {}
     with pytest.raises(ValidationError):
-        ObservationWindowV2.model_validate(payload)
+        Observation.model_validate(payload)
 
 
 def test_trusted_registry_pin_is_checked_against_source(monkeypatch):
@@ -458,11 +458,11 @@ def test_trusted_registry_pin_is_checked_against_source(monkeypatch):
 
     monkeypatch.setattr(metric_registry, "render_metric_registry", lambda: "altered registry")
     with pytest.raises(ValidationError, match="reviewed release"):
-        ObservationWindowV2.model_validate(window_payload())
+        Observation.model_validate(window_payload())
 
 
 def test_nested_serialization_honors_alias_mode():
-    model = ObservationWindowV2.model_validate(window_payload())
+    model = Observation.model_validate(window_payload())
     plain = model.model_dump()
     aliased = model.model_dump(mode="json", by_alias=True)
     assert "row_count" in plain["sources"]["browser_webrtc"]
@@ -475,22 +475,22 @@ def test_summary_clock_and_metric_support_basis_must_match_window():
     payload = window_payload()
     payload["clock"].update(elapsed_end_ms=3000, duration_ms=3000)
     with pytest.raises(ValidationError, match="bounds/clock"):
-        ObservationWindowV2.model_validate(payload)
+        Observation.model_validate(payload)
     payload = window_payload()
     payload["measurements"]["transport.jitter_ms"]["support"]["basis"] = "measurement_declaration"
     with pytest.raises(ValidationError, match="declaration precedence"):
-        ObservationWindowV2.model_validate(payload)
+        Observation.model_validate(payload)
 
 
 def test_single_counter_baseline_is_incomplete_without_fabricated_rate():
-    model = ObservationWindowV2.model_validate(window_payload(values=(None, 60, None)))
+    model = Observation.model_validate(window_payload(values=(None, 60, None)))
     rate = model.measurements["client.frames_decoded_rate_fps"].summary
     assert rate.status == "incomplete" and rate.value is None and rate.coverage == 0
     assert model.measurements["transport.jitter_ms"].summary.value == 60
 
 
 def test_v2_window_cannot_enter_p0_response_cli(tmp_path, capsys):
-    model = ObservationWindowV2.model_validate(window_payload())
+    model = Observation.model_validate(window_payload())
     path = tmp_path / "window.json"
     path.write_text(model.model_dump_json(by_alias=True))
     assert (

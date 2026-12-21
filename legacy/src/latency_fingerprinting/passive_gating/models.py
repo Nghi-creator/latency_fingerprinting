@@ -17,9 +17,9 @@ from ..calibration.contracts import (
     unique_order,
 )
 from ..json_io import canonical_payload_bytes, payload_hash
-from ..models.common import ProvenanceKind
-from ..models.observation_v2 import ObservationWindowV2
-from ..models.v2_common import CaptureMethodReference, ImmutableJSONMap, RegistryReference
+from ..models.observation import Observation
+from ..models.support import CaptureMethodReference, ImmutableJSONMap, RegistryReference
+from ..models.validation_types import ProvenanceKind
 from .contracts import (
     ASSURANCE,
     METADATA_REASONS,
@@ -92,7 +92,7 @@ class BaselineInput(GateModel):
     entry_id: Alias
     group_id: GroupID | None
     stratum_id: StratumID | None
-    window: ObservationWindowV2 | None
+    window: Observation | None
     selected: StrictBool
     reason_codes: Annotated[
         tuple[Literal[*METADATA_REASONS, *QUALITY_REASONS], ...], Field(max_length=12)
@@ -162,7 +162,7 @@ class PassiveStream(GateModel):
 
 class ReplayWindow(GateModel):
     artifact_id: Alias
-    window: ObservationWindowV2
+    window: Observation
 
     @model_validator(mode="after")
     def integral_time(self):

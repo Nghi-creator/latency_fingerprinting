@@ -9,8 +9,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from ..json_io import canonical_payload_bytes, payload_hash
-from ..models.analytical_response_v2 import AnalyticalResponseV2
-from ..models.observation_v2 import ObservationWindowV2
+from ..models.analytical_response import AnalyticalResponse
+from ..models.observation import Observation
 from ..observability.json import decode_trace_json
 from ..scenarios.bundle_io import read_members
 from ..scenarios.inspect import _inspect_experiment_members
@@ -109,9 +109,9 @@ def _records(snapshot):
                 raise ValueError("calibration decoded JSON aggregate exceeds bound")
             snapshot.decoded_bytes += len(raw)
             cls = (
-                AnalyticalResponseV2
+                AnalyticalResponse
                 if artifact.kind == "analytical_response"
-                else ObservationWindowV2
+                else Observation
             )
             record = cls.model_validate(decode_trace_json(raw))
         records[artifact.artifact_id] = record

@@ -18,17 +18,17 @@ from ..analytical.decisions import decision_payload
 from ..analytical.policy_release import canonical_payload_bytes, payload_hash
 from ..analytical.scoring import comparison_payload
 from ..json_io import MAX_CONTRACT_JSON_BYTES
-from .analytical_response_v2 import AnalyticalResponseV2
-from .common import (
+from .analytical_response import AnalyticalResponse
+from .fingerprint_v2 import BottleneckLabelV2
+from .measurement import MetricName
+from .support import ContentHash, RecordModel
+from .validation_types import (
     FiniteFloat,
     NonEmptyStr,
     NonNegativeFiniteFloat,
     PositiveFiniteFloat,
     UnitInterval,
 )
-from .fingerprint_v2 import BottleneckLabelV2
-from .measurement import MetricName
-from .v2_common import ContentHash, V2Model
 
 MATCH_RESULT_V2_SCHEMA_VERSION = "match-result-v2"
 CandidateRejectionCodeV2 = Literal[
@@ -56,12 +56,12 @@ UnknownReasonV2 = Literal[
 ]
 
 
-class RepositoryReferenceV2(V2Model):
+class RepositoryReferenceV2(RecordModel):
     fingerprint_id: NonEmptyStr
     content_hash: ContentHash
 
 
-class AnalyticalFeatureEvidenceV2(V2Model):
+class AnalyticalFeatureEvidenceV2(RecordModel):
     query_value: FiniteFloat
     reference_value: FiniteFloat
     residual: FiniteFloat
@@ -70,7 +70,7 @@ class AnalyticalFeatureEvidenceV2(V2Model):
     classification: Literal["supporting", "conflicting"]
 
 
-class CandidateComparisonV2(V2Model):
+class CandidateComparisonV2(RecordModel):
     fingerprint_id: NonEmptyStr
     fingerprint_content_hash: ContentHash
     bottleneck_label: BottleneckLabelV2
@@ -96,13 +96,13 @@ class CandidateComparisonV2(V2Model):
     def serialize_maps(self, value, info: FieldSerializationInfo):
         return {
             key: item.model_dump(mode=info.mode, by_alias=info.by_alias)
-            if isinstance(item, V2Model)
+            if isinstance(item, RecordModel)
             else item
             for key, item in value.items()
         }
 
 
-class RankedCandidateV2(V2Model):
+class RankedCandidateV2(RecordModel):
     fingerprint_id: NonEmptyStr
     bottleneck_label: BottleneckLabelV2
     distance: NonNegativeFiniteFloat
@@ -123,11 +123,11 @@ def _calculations_agree(actual, expected):
     return actual == expected
 
 
-class MatchResultV2(V2Model):
+class MatchResultV2(RecordModel):
     schema_version: Literal["match-result-v2"]
     contract_version: Literal["2.0.0"]
     match_id: NonEmptyStr
-    query_response: AnalyticalResponseV2
+    query_response: AnalyticalResponse
     repository_references: Annotated[tuple[RepositoryReferenceV2, ...], Field(max_length=128)]
     candidate_rejections: Annotated[
         Mapping[NonEmptyStr, tuple[CandidateRejectionCodeV2, ...]], Field(max_length=128)
@@ -150,7 +150,7 @@ class MatchResultV2(V2Model):
     def serialize_maps(self, value, info: FieldSerializationInfo):
         return {
             key: item.model_dump(mode=info.mode, by_alias=info.by_alias)
-            if isinstance(item, V2Model)
+            if isinstance(item, RecordModel)
             else item
             for key, item in value.items()
         }

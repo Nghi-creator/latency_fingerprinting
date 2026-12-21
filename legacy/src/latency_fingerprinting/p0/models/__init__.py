@@ -1,7 +1,7 @@
 """P0 contract models with shared vocabulary re-exported for P0 processing."""
 
-from ...models.common import ProvenanceKind, RestorationStatus, WindowPhase
 from ...models.context import ContextKey
+from ...models.validation_types import ProvenanceKind, RestorationStatus, WindowPhase
 from .common import (
     CONTRACT_VERSION,
     FINGERPRINT_SCHEMA_VERSION,

@@ -4,7 +4,7 @@ import pytest
 from jsonschema import Draft202012Validator
 from pydantic import ValidationError
 
-from latency_fingerprinting.models import ObservationRecordV2, ObservationWindowV2, WindowClock
+from latency_fingerprinting.models import Observation, ObservationRecordV2, WindowClock
 
 from .v2_cases import pair_payload, window_payload
 
@@ -157,7 +157,7 @@ def test_synthetic_clock_rejects_utc_claim():
     payload = window_payload()
     payload["clock"]["started_at"] = "2026-10-06T00:00:00Z"
     with pytest.raises(ValidationError):
-        ObservationWindowV2.model_validate(payload)
+        Observation.model_validate(payload)
 
 
 def test_pair_root_cli_and_bounded_file_roundtrip(tmp_path, capsys):

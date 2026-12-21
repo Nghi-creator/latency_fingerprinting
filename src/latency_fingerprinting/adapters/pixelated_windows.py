@@ -8,9 +8,9 @@ from typing import Annotated
 from pydantic import Field, model_validator
 
 from ..json_io import payload_hash
-from ..models import ContextKey, MetricSource, ProvenanceKind, SourceSupport, V2ContextSnapshot
-from ..models.common import WindowPhase
-from ..models.v2_common import V2Model
+from ..models import ContextKey, MetricSource, ObservationContext, ProvenanceKind, SourceSupport
+from ..models.support import RecordModel
+from ..models.validation_types import WindowPhase
 from .pixelated_bundle_common import PixelatedBundleError
 from .pixelated_measurement_samples import load_pixelated_measurement_samples
 from .pixelated_observation_v2 import _adopt_samples
@@ -20,7 +20,7 @@ MAX_WINDOWS = 256
 Time = Annotated[int, Field(strict=True, ge=0, le=2**53 - 1)]
 
 
-class WindowBounds(V2Model):
+class WindowBounds(RecordModel):
     start_ms: Time
     end_ms: Time
 
@@ -119,7 +119,7 @@ def ingest_pixelated_windows(
             raise ValueError("ordered confounder codes required")
         confounder_codes = tuple(confounder_codes)
         context = ContextKey.model_validate(context)
-        snapshot = V2ContextSnapshot.model_validate(context.model_dump(mode="json", by_alias=True))
+        snapshot = ObservationContext.model_validate(context.model_dump(mode="json", by_alias=True))
         phase = WindowPhase(phase)
         raw = load_pixelated_measurement_samples(
             bundle_path,

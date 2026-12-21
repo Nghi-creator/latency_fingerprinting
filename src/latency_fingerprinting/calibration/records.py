@@ -3,7 +3,7 @@ support.
 """
 
 from ..json_io import payload_hash
-from ..models.v2_common import json_equal, thaw_json
+from ..models.support import json_equal, thaw_json
 
 
 def windows(record, kind):

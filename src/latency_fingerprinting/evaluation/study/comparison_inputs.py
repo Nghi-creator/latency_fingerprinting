@@ -13,7 +13,7 @@ from latency_fingerprinting.analytical.policy_release import approved_policy_pay
 from latency_fingerprinting.analytical.responses import derive_analytical_response
 from latency_fingerprinting.json_io import MAX_CONTRACT_JSON_BYTES, strict_json_loads
 from latency_fingerprinting.models import ContextKey, FeaturePolicyV1, ObservationRecordV2
-from latency_fingerprinting.models.analytical_response_v2 import AnalyticalResponseV2
+from latency_fingerprinting.models.analytical_response import AnalyticalResponse
 
 RELEASE = "n11-source-local-comparison-inputs-v1"
 ROLES = ("degraded", "relief")
@@ -31,7 +31,7 @@ class ComparisonPairInspection:
 
     observation_sha256: str
     raw_sha256: tuple[str, str]
-    response: AnalyticalResponseV2
+    response: AnalyticalResponse
 
     def summary(self):
         features = self.response.features

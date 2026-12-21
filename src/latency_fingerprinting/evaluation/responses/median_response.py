@@ -10,7 +10,7 @@ from fractions import Fraction
 
 from latency_fingerprinting.analytical.policy_release import POLICY_CONTENT_HASH, payload_hash
 from latency_fingerprinting.calibration.records import partition_id, windows
-from latency_fingerprinting.models import AnalyticalResponseV2
+from latency_fingerprinting.models import AnalyticalResponse
 from latency_fingerprinting.profile_matching.arithmetic import deviation, rounded
 from latency_fingerprinting.profiles.arithmetic import candidate_support, feature_statistics, median
 from latency_fingerprinting.profiles.policy_release import FEATURE_NAMES
@@ -55,7 +55,7 @@ def _alias(value):
 
 
 def _response(value):
-    record = AnalyticalResponseV2.model_validate(value)
+    record = AnalyticalResponse.model_validate(value)
     if not record.is_valid or record.policy.content_hash != POLICY_CONTENT_HASH:
         raise ValueError(ERROR)
     return record

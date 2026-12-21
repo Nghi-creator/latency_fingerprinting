@@ -3,7 +3,7 @@
 from collections.abc import Mapping
 
 from ..json_io import payload_hash
-from ..models.observation_v2 import ObservationWindowV2
+from ..models.observation import Observation
 from .baseline import reconstruct_baseline, stratum_id
 from .contracts import ASSURANCE, RELEASE, sequence, tree_budget
 from .evidence import Evidence, metadata_reasons, quality_reasons, scope
@@ -35,7 +35,7 @@ def fit_passive_baseline(evidence, windows, policy):
             reasons = metadata_reasons(evidence, declaration, entry)
             window = sid = None
             if not reasons:
-                window = ObservationWindowV2.model_validate(windows[entry.entry_id])
+                window = Observation.model_validate(windows[entry.entry_id])
                 used.add(entry.entry_id)
                 evidence.bind_window(declaration, entry, window)
                 sid = stratum_id(scope(window))
