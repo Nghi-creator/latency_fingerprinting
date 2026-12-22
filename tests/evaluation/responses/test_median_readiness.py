@@ -196,6 +196,10 @@ def test_linked_reviewed_training_only_and_stable_features_are_numeric(tmp_path)
 def test_existing_n6_exclusions_cannot_be_bypassed(case):
     path = FIXTURES / case
     payload = json.loads((path / "calibration-dataset.json").read_bytes())
+    if case == "controlled-host":
+        with pytest.raises(ValueError, match=ERROR):
+            inspect(path, payload)
+        return
     result = inspect(path, payload)
     assert result["state"] == "unavailable" and not result["selected_entry_ids"]
     assert result["candidates"] == [] and result["exclusions"]

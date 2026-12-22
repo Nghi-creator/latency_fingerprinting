@@ -3,7 +3,6 @@
 import hashlib
 import os
 import tarfile
-import tempfile
 import zlib
 from dataclasses import dataclass
 from pathlib import Path
@@ -11,10 +10,8 @@ from pathlib import Path
 from ..json_io import canonical_payload_bytes, decode_bounded_json, payload_hash
 from ..models.analytical_response import AnalyticalResponse
 from ..models.observation import Observation
-from ..scenarios.bundle_io import read_members
-from ..scenarios.inspect import _inspect_experiment_members
 from .bundle_io import DatasetSnapshot
-from .contracts import AGGREGATE_BYTES, ARCHIVE_BYTES, REASONS, RELEASE, ROLES
+from .contracts import AGGREGATE_BYTES, REASONS, RELEASE, ROLES
 from .dataset import CalibrationDataset
 from .lineage import validate_calibration_lineage
 from .records import label_reasons, partition_id, semantic_identity, verify_bindings, windows
@@ -89,20 +86,7 @@ def _records(snapshot):
             raise ValueError("calibration artifact bytes/hash mismatch")
         remaining = AGGREGATE_BYTES - snapshot.decoded_bytes
         if artifact.kind == "experiment_bundle":
-            # Existing USTAR reader/validator, on the exact pinned bytes just hashed.
-            with tempfile.TemporaryDirectory(prefix="calibration-") as temporary:
-                staged = Path(temporary).resolve() / "experiment.tar.gz"
-                descriptor = os.open(
-                    staged, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600
-                )
-                try:
-                    with os.fdopen(descriptor, "wb", closefd=False) as target:
-                        target.write(raw)
-                finally:
-                    os.close(descriptor)
-                files = read_members(staged, max_expanded_bytes=min(ARCHIVE_BYTES, remaining))
-            snapshot.decoded_bytes += sum(map(len, files.values()))
-            record = _inspect_experiment_members(files)
+            raise ValueError("historical experiment bundle is not a passive calibration input")
         else:
             if len(raw) > remaining:
                 raise ValueError("calibration decoded JSON aggregate exceeds bound")

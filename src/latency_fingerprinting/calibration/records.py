@@ -3,7 +3,7 @@ support.
 """
 
 from ..json_io import payload_hash
-from ..models.support import json_equal, thaw_json
+from ..models.support import thaw_json
 
 
 def windows(record, kind):
@@ -82,47 +82,6 @@ def label_reasons(entry, record, experiment, reviews):
     reasons = []
     if entry.label_basis in ("unknown", "declared_only") or not confirmed:
         reasons.append("label_unverified")
-    if entry.label_basis != "controlled_effect":
-        return reasons
-    manifest, result = experiment.manifest, experiment.result
-    mapping = {
-        ("n5-single-cause-v1", "healthy"): ("healthy", "healthy"),
-        ("n5-single-cause-v1", "host_contention"): ("host_contention", "degraded"),
-        ("n5-capture-pacing-v1", "render_capture_slowdown"): (
-            "render_capture_slowdown",
-            "degraded",
-        ),
-    }
-    if mapping.get((manifest.method_release, manifest.scenario)) != (
-        entry.label,
-        entry.experiment_phase,
-    ):
-        raise ValueError("calibration scenario label/phase mismatch")
-    window = windows(record, entry.input_kind)[0]
-    if (
-        window.context.workload_id != manifest.workload_id
-        or window.context.encoder_family != "vp8"
-        or (window.provenance.value == "synthetic") != (manifest.provenance == "synthetic")
-    ):
-        raise ValueError("calibration experiment ownership mismatch")
-    producer = window.capture_method.producer_version
-    if producer is not None and producer != manifest.producer_version:
-        raise ValueError("calibration producer revision mismatch")
-    declared = window.context.versions.get("pixelatedSourceRevision")
-    if declared is not None and declared != manifest.producer_version:
-        raise ValueError("calibration context revision mismatch")
-    if "targetFps" in window.effective_settings and not json_equal(
-        window.effective_settings["targetFps"], manifest.runtime.fps
-    ):
-        raise ValueError("calibration effective FPS mismatch")
-    if (
-        result.status != "completed"
-        or experiment.effect.state != "verified"
-        or result.cleanup.state not in ("restored", "not_required")
-        or manifest.adapter.state != "available"
-    ):
-        reasons.append("effect_unverified")
-    phase = next((p for p in result.phases if p.phase == entry.experiment_phase), None)
-    if not confirmed or producer is None or phase is None or phase.state != "complete":
-        reasons.append("binding_unverified")
+    if entry.label_basis == "controlled_effect":
+        raise ValueError("historical controlled-effect evidence is not a passive calibration input")
     return reasons

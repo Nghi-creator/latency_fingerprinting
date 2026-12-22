@@ -171,6 +171,13 @@ def check_case(case, payloads, output, *, directory=FIXTURES, release=None, invo
                         **anchors,
                     )
 
+        if operation != "validate" and any(name.endswith(".tar.gz") for name in members):
+            case = {
+                **case,
+                "error": (
+                    "invalid_passive_baseline" if operation == "build" else "invalid_passive_replay"
+                ),
+            }
         invalid = "error" in case
         if invalid:
             try:

@@ -123,12 +123,8 @@ def test_exact_feature_maps_cannot_expand_or_drop_keys(field):
     [
         "baseline",
         "confounded",
-        "controlled-healthy",
-        "controlled-host",
-        "controlled-pacing",
         "declared",
         "duplicate",
-        "failed-effect",
         "missing",
         "mixed-settings",
         "reviewed-response",

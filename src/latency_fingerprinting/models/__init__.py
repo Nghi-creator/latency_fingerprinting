@@ -26,7 +26,6 @@ from ..p0.models.common import (
 )
 from ..profile_matching import ProfileEvaluationResult, ProfileMatchPolicy, ProfileMatchResult
 from ..profiles import ProfilePolicy, ProfileSnapshot
-from ..scenarios import ExperimentManifest, ExperimentPhaseEvidence, ExperimentResult
 from ..trace_tools import (
     StageTraceRecord,
     StageTraceRecordV2,
@@ -240,6 +239,10 @@ __all__ += list(_PASSIVE_ROOTS)
 def __getattr__(name):
     # passive gating retains passive observation windows; resolve its additive exports after model
     # bootstrap.
+    if name in ("ExperimentManifest", "ExperimentPhaseEvidence", "ExperimentResult"):
+        from .. import scenarios
+
+        return getattr(scenarios, name)
     if name in _PASSIVE_ROOTS:
         from .. import passive_gating
 

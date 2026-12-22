@@ -18,12 +18,13 @@ from ..models import (
     MetricUnit,
     MissingDataPolicy,
 )
-from ..schemas import DEFAULT_SCHEMA_DIRECTORY, _atomic_write_text
 
 METRIC_REGISTRY_VERSION = "latency-metrics-v2.0.0"
 METRIC_SEMANTIC_VERSION = "1.0.0"
 METRIC_REGISTRY_CREATED_AT = datetime(2026, 10, 6, tzinfo=UTC)
-DEFAULT_METRIC_REGISTRY_PATH = DEFAULT_SCHEMA_DIRECTORY / "measurement/metric-registry-v1.json"
+DEFAULT_METRIC_REGISTRY_PATH = (
+    Path(__file__).resolve().parents[3] / "schemas/measurement/metric-registry-v1.json"
+)
 
 
 def _gauge(
@@ -335,6 +336,8 @@ def export_metric_registry(path: Path = DEFAULT_METRIC_REGISTRY_PATH) -> Path:
     """Atomically replace one artifact using the existing schema writer."""
 
     path.parent.mkdir(parents=True, exist_ok=True)
+    from ..schemas import _atomic_write_text
+
     _atomic_write_text(path, render_metric_registry())
     return path
 

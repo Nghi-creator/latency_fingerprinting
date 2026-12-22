@@ -163,6 +163,10 @@ def test_anchors_are_checked_by_n6(source, anchor, value, operation):
     "case", ["baseline", "declared", "reviewed-roles", "missing", "controlled-healthy"]
 )
 def test_existing_synthetic_or_missing_evidence_never_fabricates_a_healthy_baseline(case):
+    if case == "controlled-healthy":
+        with pytest.raises(ValueError, match="^invalid_passive_baseline$"):
+            build_passive_baseline(FIXTURES / case, POLICY)
+        return
     result = build_passive_baseline(FIXTURES / case, POLICY)
     assert result.state == "rejected" and not result.strata
     assert all(not item.selected for item in result.inputs)

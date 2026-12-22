@@ -17,20 +17,20 @@ result.artifacts  # tuple of artifact_id/validated record pairs
 ```
 
 The directory must contain exactly `calibration-dataset.json` and the declared
-flat JSON or gzip USTAR files. The reader pins the directory and its ancestors,
-rejects symlinks/special files, bounds raw and decoded bytes, and hashes and
-validates the same snapshots. Nested experiment bundles pass the existing scenario experiments
-version-dispatched inspector, including effect recomputation. Inputs are read-only;
-bounded experiment snapshots may be staged privately in a temporary directory.
+flat JSON files. The reader pins the directory and its ancestors, rejects
+symlinks/special files, bounds raw and decoded bytes, and hashes and validates
+the same snapshots. The old experiment-bundle format and controlled-effect
+label support are retained in historical declarations but are not accepted by
+the active passive calibration inspector. The archived scenario package is not
+called by this inspection path. Inputs are read-only.
 Malformed inputs produce `ValueError("invalid_calibration_dataset")` with no
 partial result or input content in the error.
 
 Each entry's run, original source identity, window and phase must agree with its
 actual validated response/window. calibration's `healthy` binding maps explicitly to passive observations's
 `baseline` phase; response bindings retain passive observations's `degraded`/`relief` phases.
-Controlled labels require the fixed scenario mapping, compatible workload/revision
-and settings, recomputed effect and a confirmed label-binding review. Known
-contradictions reject the dataset. Valid failed or missing support stays visible
+Externally confirmed labels require the existing exact-entry review. Known
+contradictions reject the dataset. Missing or unconfirmed support stays visible
 with ordered exclusion reasons. Synthetic evidence remains excluded from calibration.
 
 Reports retain all entries, artifact receipts, source groups, role counts and

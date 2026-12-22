@@ -14,19 +14,15 @@ from latency_fingerprinting.profiles import (
     transition_profile_snapshot,
 )
 from tests.calibration.cases import HASH, seal_report
-from tests.calibration.check_reproduction import FIXTURES
+from tests.calibration.check_reproduction import FIXTURES, RETIRED_CASES
 
 from .cases import NAMES, candidate_id, draft, excluded, policy, reviewed, seal, supported
 
 VALID_CASES = (
     "baseline",
     "confounded",
-    "controlled-healthy",
-    "controlled-host",
-    "controlled-pacing",
     "declared",
     "duplicate",
-    "failed-effect",
     "missing",
     "mixed-settings",
     "reviewed-response",
@@ -85,7 +81,9 @@ def test_linked_build_matches_independent_excluded_expectations(source):
     assert build_profile_snapshot(FIXTURES / source, policy()) == result
 
 
-@pytest.mark.parametrize("source", ["wrong-binding", "split-leakage", "release.json"])
+@pytest.mark.parametrize(
+    "source", ["wrong-binding", "split-leakage", "release.json", *sorted(RETIRED_CASES)]
+)
 def test_invalid_or_report_only_inputs_never_become_build_evidence(source):
     with pytest.raises(ValueError, match="^invalid_profile_build$"):
         build_profile_snapshot(FIXTURES / source, policy())

@@ -17,6 +17,9 @@ from tests.calibration.cases import canonical
 
 FIXTURES = Path(__file__).resolve().parents[2] / "fixtures/calibration-v1"
 RELEASE_SHA256 = "f2ff8d1060571096743289cbe28641a9a881c0b76a79787d697452c97b03f823"
+RETIRED_CASES = frozenset(
+    {"controlled-healthy", "controlled-host", "controlled-pacing", "failed-effect"}
+)
 CASES = (
     "baseline",
     "confounded",
@@ -97,6 +100,8 @@ def report_projection(report):
 
 def check_case(source, expected, output):
     """Exercise API and CLI; an excluded valid dataset still succeeds as a whole."""
+    if Path(source).name in RETIRED_CASES:
+        expected = {"error": "invalid_calibration_dataset"}
     args = ["inspect-calibration", "--directory", str(source), "--output", str(output)]
 
     def invoke(code):

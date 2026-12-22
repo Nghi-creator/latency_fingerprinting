@@ -170,6 +170,10 @@ def check_case(
                 replacement=replacement,
             )
 
+    from tests.calibration.check_reproduction import RETIRED_CASES
+
+    if case.get("source") in RETIRED_CASES:
+        case = {**case, "error": "invalid_profile_build"}
     invalid = "error" in case
     if invalid:
         try:

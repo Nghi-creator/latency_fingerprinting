@@ -48,15 +48,11 @@ def test_missing_only_reason_and_no_partition(tmp_path):
     assert report.counts.retained_groups == 0
 
 
-@pytest.mark.parametrize(
-    "cpu,expected",
-    [(600_000_000, ("synthetic_only",)), (400_000_000, ("synthetic_only", "effect_unverified"))],
-)
-def test_controlled_effect_is_recomputed_and_failed_support_retained(tmp_path, cpu, expected):
+@pytest.mark.parametrize("cpu", [600_000_000, 400_000_000])
+def test_retired_controlled_effect_cannot_enter_passive_calibration(tmp_path, cpu):
     p, files = case(controlled=True, confirmed=True, cpu=cpu)
-    result = inspect_calibration_dataset(write(tmp_path, p, files))
-    assert result.report.entries[0].reason_codes == expected
-    assert len(result.artifacts) == 2
+    with pytest.raises(ValueError, match="^invalid_calibration_dataset$"):
+        inspect_calibration_dataset(write(tmp_path, p, files))
 
 
 @pytest.mark.parametrize("field,value", [("workloadId", "unrelated"), ("encoderFamily", "h264")])
@@ -83,21 +79,15 @@ def rebuild(r):
     )
 
 
-@pytest.mark.parametrize(
-    "producer,reason", [(None, ("synthetic_only", "binding_unverified")), ("b" * 40, None)]
-)
-def test_absent_producer_retains_but_known_wrong_producer_rejects(tmp_path, producer, reason):
+@pytest.mark.parametrize("producer", [None, "b" * 40])
+def test_retired_experiment_cannot_bind_a_producer(tmp_path, producer):
     p, files = case(controlled=True, confirmed=True)
     r = json.loads(files["response-a.json"])
     for window in (r["observation"]["degradedWindow"], r["observation"]["reliefWindow"]):
         window["captureMethod"]["producerVersion"] = producer
     files["response-a.json"] = rebuild(r)
-    path = write(tmp_path, p, files)
-    if reason is None:
-        with pytest.raises(ValueError, match="^invalid_calibration_dataset$"):
-            inspect_calibration_dataset(path)
-    else:
-        assert inspect_calibration_dataset(path).report.entries[0].reason_codes == reason
+    with pytest.raises(ValueError, match="^invalid_calibration_dataset$"):
+        inspect_calibration_dataset(write(tmp_path, p, files))
 
 
 def test_confounded_response_retains_both_reasons(tmp_path):

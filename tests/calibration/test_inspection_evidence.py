@@ -80,24 +80,19 @@ def test_known_controlled_ownership_mismatch_is_rejected(tmp_path, change):
         inspect_calibration_dataset(write(tmp_path, p, files))
 
 
-@pytest.mark.parametrize("delay,extra", [(50_000_000, ()), (1_000_000, ("effect_unverified",))])
-def test_pacing_release_dispatch_and_label_mapping(tmp_path, delay, extra):
+@pytest.mark.parametrize("delay", [50_000_000, 1_000_000])
+def test_retired_pacing_evidence_cannot_enter_passive_calibration(tmp_path, delay):
     p, files = case(controlled=True, confirmed=True)
     p["entries"][0]["label"] = "render_capture_slowdown"
     files["experiment-a.tar.gz"] = gzip.compress(
         archive(pacing_members(delay=delay).items()), mtime=0
     )
-    assert inspect_calibration_dataset(write(tmp_path, p, files)).report.entries[
-        0
-    ].reason_codes == ("synthetic_only", *extra)
+    with pytest.raises(ValueError, match="^invalid_calibration_dataset$"):
+        inspect_calibration_dataset(write(tmp_path, p, files))
 
 
-def test_controlled_unconfirmed_review_cannot_bind_experiment(tmp_path):
+def test_retired_controlled_review_cannot_bind_experiment(tmp_path):
     p, files = case(controlled=True, confirmed=True)
     next(r for r in p["reviews"] if r["review_id"] == "label")["outcome"] = "rejected"
-    report = inspect_calibration_dataset(write(tmp_path, p, files)).report
-    assert report.entries[0].reason_codes == (
-        "synthetic_only",
-        "label_unverified",
-        "binding_unverified",
-    )
+    with pytest.raises(ValueError, match="^invalid_calibration_dataset$"):
+        inspect_calibration_dataset(write(tmp_path, p, files))
