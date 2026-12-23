@@ -1,1 +1,0 @@
-"""Candidates research utilities."""

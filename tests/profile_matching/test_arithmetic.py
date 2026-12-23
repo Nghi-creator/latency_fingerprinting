@@ -9,7 +9,7 @@ from latency_fingerprinting.profile_matching import arithmetic
 
 VECTORS = json.loads(
     (
-        Path(__file__).resolve().parents[2] / "docs/profile_matching/N8_DESIGN_VECTORS.json"
+        Path(__file__).resolve().parents[2] / "tests/data/design_vectors/profile-matching.json"
     ).read_bytes()
 )
 

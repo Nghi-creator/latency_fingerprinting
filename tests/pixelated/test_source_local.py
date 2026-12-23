@@ -16,7 +16,7 @@ from tests.pixelated.test_measurement_samples import edit_json, edit_row
 from tests.pixelated.test_source_boundaries import asynchronous_bundle
 from tests.pixelated.test_windows import context
 
-EXPECTATIONS = json.loads(Path("fixtures/source-local-v1/expectations.json").read_bytes())
+EXPECTATIONS = json.loads(Path("fixtures/source-local/expectations.json").read_bytes())
 
 
 def local_context():
@@ -239,7 +239,7 @@ def test_cli_protects_inputs_and_reconstructs_method(tmp_path, capsys):
 
 def test_source_local_expectations_remain_the_preimplementation_bytes():
     assert hashlib.sha256(
-        Path("fixtures/source-local-v1/expectations.json").read_bytes()
+        Path("fixtures/source-local/expectations.json").read_bytes()
     ).hexdigest() == ("99003b460cb1dc51e9dfcf077a001c016a35088ba3dfaa6f8f51e167ce1c1cdd")
 
 

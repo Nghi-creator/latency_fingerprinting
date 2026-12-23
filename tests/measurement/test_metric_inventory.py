@@ -7,7 +7,7 @@ from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-INVENTORY = ROOT / "docs/measurement/METRIC_SEMANTICS_V2.md"
+INVENTORY = ROOT / "tests/data/design_vectors/metric-semantics.md"
 
 
 def inventory_table(section: str) -> list[dict[str, str]]:
