@@ -12,7 +12,7 @@ from latency_fingerprinting.profile_matching.contracts import LABELS, MAX_MATRIX
 
 def test_current_condition_contract_uses_catalog():
     assert get_args(Label) == LABELS == CONDITION_IDS
-    assert MAX_MATRIX_SIZE == len(CONDITION_IDS) + 1
+    assert len(CONDITION_IDS) + 1 == MAX_MATRIX_SIZE
     assert CONTROL_ID in CONDITION_IDS
     assert "historical_v1" not in read_config("conditions.json")
     for condition in CONDITION_IDS:

@@ -1,4 +1,4 @@
-"""Bounded linked profile matching commands with pinned input protection and private atomic output."""
+"""Linked profile matching with input protection and private atomic output."""
 
 import sys
 from pathlib import Path

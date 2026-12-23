@@ -4,7 +4,7 @@ import hashlib
 import json
 import subprocess
 import sys
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 
@@ -14,7 +14,7 @@ from latency_fingerprinting.config import CONDITION_IDS, CONTROL_ID
 from latency_fingerprinting.profiles import build_profile_snapshot
 from latency_fingerprinting.profiles.policy_release import passive_run_policy_payload
 from tests.calibration.cases import HASH, canonical, dataset, group_id, seal_dataset
-from tests.models.v2_cases import window_payload
+from tests.models.observation_cases import window_payload
 
 
 def write(path, p, files):
@@ -39,7 +39,7 @@ def run_payload(name, offset=0, phase="degraded"):
             values=(0, offset + i + 60, 2 * (offset + i + 60)),
         )
         start = 15000 + i * 10000
-        t = datetime(2026, 10, 6, tzinfo=timezone.utc) + timedelta(milliseconds=start)
+        t = datetime(2026, 10, 6, tzinfo=UTC) + timedelta(milliseconds=start)
         w.update(run_id=name, window_id=f"{name}-{i}")
         w["source_artifact"]["content_hash"] = "sha256:" + hashlib.sha256(name.encode()).hexdigest()
         w["clock"].update(
@@ -63,7 +63,7 @@ def run_payload(name, offset=0, phase="degraded"):
     )
 
 
-def passive_dataset(path, *, heldout=False):
+def passive_dataset(path, *, heldout=False, heldout_offsets=None):
     p = dataset()
     p.update(
         schema_version="calibration-dataset-v2",
@@ -80,7 +80,11 @@ def passive_dataset(path, *, heldout=False):
             name = f"run-{label_i}-{i}"
             run = run_payload(
                 name,
-                10 * (i if i < 5 else 2) + 100 * label_i,
+                (
+                    (heldout_offsets or {}).get(label_i, 20 + 100 * label_i)
+                    if i == 5
+                    else 10 * i + 100 * label_i
+                ),
                 "baseline" if label == CONTROL_ID else "degraded",
             )
             w = run.windows[0]
@@ -192,7 +196,7 @@ def test_existing_cli_inspects_and_builds_passive_dataset(tmp_path):
             str(snapshot),
         ],
     ):
-        result = subprocess.run(
+        result = subprocess.run(  # noqa: S603
             [sys.executable, "-m", "latency_fingerprinting", *command],
             capture_output=True,
             text=True,
@@ -203,11 +207,16 @@ def test_existing_cli_inspects_and_builds_passive_dataset(tmp_path):
     assert len(json.loads(snapshot.read_text())["profiles"]) == 2
 
 
-def test_active_calibration_rejects_retired_paired_dataset():
+def test_active_calibration_rejects_retired_paired_dataset(tmp_path):
     from latency_fingerprinting.calibration import CalibrationDataset
 
     with pytest.raises(ValueError):
-        CalibrationDataset.model_validate(dataset())
+        path = passive_dataset(tmp_path / "dataset")
+        raw = json.loads((path / "calibration-dataset.json").read_text())
+        raw.update(
+            schema_version="calibration-dataset-v1", method_release="n6-calibration-evidence-v1"
+        )
+        CalibrationDataset.model_validate(seal_dataset(raw))
 
 
 def test_active_calibration_rejects_mixed_or_legacy_artifacts(tmp_path):

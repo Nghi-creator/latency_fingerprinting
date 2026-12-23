@@ -1,4 +1,4 @@
-"""Bounded raw sample extraction for instrumented measurements; no rate, total or gauge aggregation."""
+"""Bounded raw sample extraction without rate, total or gauge aggregation."""
 
 from __future__ import annotations
 

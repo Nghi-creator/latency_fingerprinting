@@ -78,7 +78,7 @@ def test_native_commands_build_match_and_evaluate_passive_runs(tmp_path):
         ],
     )
     for command in commands:
-        proc = subprocess.run(
+        proc = subprocess.run(  # noqa: S603
             [sys.executable, "-m", "latency_fingerprinting", *command],
             capture_output=True,
             text=True,

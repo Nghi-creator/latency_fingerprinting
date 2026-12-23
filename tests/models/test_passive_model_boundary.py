@@ -6,7 +6,7 @@ import sys
 import pytest
 
 from latency_fingerprinting.models import Observation
-from tests.models.v2_cases import window_payload
+from tests.models.observation_cases import window_payload
 
 
 @pytest.mark.parametrize("phase", ["relief", "recovery"])
@@ -21,7 +21,8 @@ def test_current_model_import_does_not_load_historical_response_modules():
             sys.executable,
             "-c",
             "import sys; from latency_fingerprinting.models import Observation, MetricRegistry; "
-            "assert not any(n.endswith(('analytical_response','observation_pair_v2','.p0.models.response')) for n in sys.modules)",
+            "assert not any(n.endswith(('analytical_response','observation_pair_v2',"
+            "'.p0.models.response')) for n in sys.modules)",
         ],
         capture_output=True,
         text=True,

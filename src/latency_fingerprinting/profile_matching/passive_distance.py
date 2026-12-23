@@ -1,5 +1,6 @@
 """Passive profile fit and runner-up acceptance checks."""
 
+
 def acceptance_failures(best, gap, *, max_fit, min_margin):
     """Shared fit and runner-up checks, after coverage and ranking."""
     reasons = []
