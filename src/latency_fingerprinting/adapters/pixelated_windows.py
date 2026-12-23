@@ -10,10 +10,10 @@ from pydantic import Field, model_validator
 from ..json_io import payload_hash
 from ..models import ContextKey, MetricSource, ObservationContext, ProvenanceKind, SourceSupport
 from ..models.support import RecordModel
-from ..models.validation_types import WindowPhase
+from ..models.validation_types import PassiveWindowPhase
 from .pixelated_bundle_common import PixelatedBundleError
 from .pixelated_measurement_samples import load_pixelated_measurement_samples
-from .pixelated_observation_v2 import _adopt_samples
+from .pixelated_observation import _adopt_samples
 
 METHOD_VERSION = "1.1.0"
 MAX_WINDOWS = 256
@@ -120,7 +120,7 @@ def ingest_pixelated_windows(
         confounder_codes = tuple(confounder_codes)
         context = ContextKey.model_validate(context)
         snapshot = ObservationContext.model_validate(context.model_dump(mode="json", by_alias=True))
-        phase = WindowPhase(phase)
+        phase = PassiveWindowPhase(phase)
         raw = load_pixelated_measurement_samples(
             bundle_path,
             context=ContextKey.model_validate(snapshot.model_dump(mode="json")),

@@ -1,14 +1,14 @@
 """Whole-component refits and total group-level outcomes from declared evidence."""
 
+from ..config import CONDITION_IDS
 from ..json_io import payload_hash
 from ..profiles.arithmetic import ratio
 from ..profiles.reconstruction import fit_profiles
-from .contracts import LABELS
 
 
 def refit_profiles(evidence, group_id, policy_hash):
     entries = evidence.report.entries
-    queries = [e for e in entries if e.group_id == group_id and e.input_kind == "response"]
+    queries = [e for e in entries if e.group_id == group_id and e.input_kind == "passive_run"]
     reasons = []
     if evidence.snapshot.lifecycle.state != "provisional":
         reasons.append("snapshot_unavailable")
@@ -89,18 +89,14 @@ def evaluation_inventory(evidence, mode):
 
 def summarize(evidence, mode, decisions, refits):
     entries = evaluation_inventory(evidence, mode)
-    responses = [e for e in entries if e.input_kind == "response"]
+    runs = [e for e in entries if e.input_kind == "passive_run"]
     by_id = {d.query_entry_id: d for d in decisions}
     groups = []
-    for group_id in sorted({e.group_id for e in responses}):
-        members = [e for e in responses if e.group_id == group_id]
+    for group_id in sorted({e.group_id for e in runs}):
+        members = [e for e in runs if e.group_id == group_id]
         reps = [e for e in members if e.representative_entry_id == e.entry_id]
         truth_reasons, prediction_reasons = [], []
-        if any(
-            e.label is None
-            or {"label_unverified", "effect_unverified", "binding_unverified"} & set(e.reason_codes)
-            for e in reps
-        ):
+        if any(e.label is None or {"label_unverified"} & set(e.reason_codes) for e in reps):
             truth_reasons.append("label_unverified")
         if len({e.label for e in reps if e.label is not None}) > 1:
             truth_reasons.append("mixed_labels")
@@ -120,8 +116,9 @@ def summarize(evidence, mode, decisions, refits):
                 prediction_reason_codes=prediction_reasons,
             )
         )
+    labels = CONDITION_IDS
     matrix = {
-        label: dict.fromkeys((*LABELS, "unknown"), 0) for label in (*LABELS, "unverified_truth")
+        label: dict.fromkeys((*labels, "unknown"), 0) for label in (*labels, "unverified_truth")
     }
     for group in groups:
         matrix[group["truth_label"] or "unverified_truth"][
@@ -142,12 +139,10 @@ def summarize(evidence, mode, decisions, refits):
         retained_entries=len(evidence.report.entries),
         global_missing_entries=sum(e.input_kind == "missing" for e in evidence.report.entries),
         evaluated_entries=len(entries),
-        response_entries=len(responses),
-        baseline_entries=sum(e.input_kind == "healthy_window" for e in entries),
+        passive_run_entries=len(runs),
         n6_excluded_entries=sum(not e.eligible for e in entries),
         duplicate_entries=sum(e.representative_entry_id != e.entry_id for e in entries),
         classification_groups=len(groups),
-        baseline_only_groups=len({e.group_id for e in entries} - {e.group_id for e in responses}),
         known_truth_groups=known,
         unverified_truth_groups=len(groups) - known,
         provisional_match_groups=len(groups) - unknown,
@@ -182,7 +177,7 @@ def refit_work_budget(evidence, group_ids):
     for group_id in group_ids:
         if not any(
             e.group_id == group_id
-            and e.input_kind == "response"
+            and e.input_kind == "passive_run"
             and e.eligible
             and e.representative_entry_id == e.entry_id
             for e in evidence.report.entries

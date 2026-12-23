@@ -21,6 +21,7 @@ from pydantic import (
     model_validator,
 )
 
+from ..config import REGISTRY_CONTENT_HASH
 from .measurement import ClockBasis, MetricSource, SemanticVersion, _timestamp
 from .validation_types import (
     ContractModel,
@@ -33,8 +34,6 @@ from .validation_types import (
 
 CAPTURE_CONTRACT_VERSION = "2.0.0"
 OBSERVATION_WINDOW_SCHEMA_VERSION = "observation-window-v2"
-OBSERVATION_PAIR_SCHEMA_VERSION = "observation-v2"
-REGISTRY_CONTENT_HASH = "sha256:50329d193303c271194b28e9164ae8627dd257d7620174c5ab136ba209864884"
 ContentHash = Annotated[str, Field(strict=True, pattern=r"^sha256:[0-9a-f]{64}$")]
 ConfounderCode = Literal["composite_profile_change", "other_setting_change", "operator_declared"]
 
@@ -172,7 +171,7 @@ class CaptureMethodReference(RecordModel):
 class SourceArtifactReference(RecordModel):
     source_type: Literal["pixelated_bundle", "synthetic_series"]
     content_hash: ContentHash
-    bundle_schema_version: Literal["1", "2"] | None
+    bundle_schema_version: Literal["2"] | None
 
     @model_validator(mode="after")
     def validate_source_type(self):

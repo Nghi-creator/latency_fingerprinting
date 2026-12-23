@@ -37,7 +37,7 @@ def validate_calibration_lineage(
     """Revalidate declarations and reject split leakage; never read artifact files.
 
     Group membership and receipt-level duplicates follow declared identities.
-    Actual bytes, semantic response IDs and physical independence remain separate
+    Actual bytes, semantic run identities and physical independence remain separate
     linked-inspection/external-review requirements.
     """
     try:
@@ -79,9 +79,6 @@ def _lineage(dataset):
             join(previous, source.source_id)
     for edge in dataset.derivations:
         join(edge.parent_source_id, edge.child_source_id)
-    for entry in dataset.entries:
-        if entry.input_kind == "response":
-            join(*(binding.source_id for binding in entry.source_bindings))
     components = {}
     for source in dataset.sources:
         components.setdefault(root(source.source_id), []).append(source)
@@ -161,8 +158,7 @@ def _byte_aliases(dataset):
         # lengths or embedded run/window/source claims. Dataset aliases are local.
         bindings = tuple(
             (
-                binding.window_role,
-                binding.window_id,
+                binding.run_id,
                 sources[binding.source_id].run_id,
                 sources[binding.source_id].source_type,
                 sources[binding.source_id].source_content_hash,

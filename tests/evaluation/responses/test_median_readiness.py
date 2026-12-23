@@ -7,6 +7,7 @@ import shutil
 import pytest
 
 from latency_fingerprinting.analytical.responses import derive_analytical_response
+from latency_fingerprinting.config import CONTROL_ID
 from latency_fingerprinting.evaluation.responses.median_readiness import (
     ERROR,
     LABELS,
@@ -33,9 +34,9 @@ def source_dataset(
 ):
     """Invented content and external-review declarations, not genuine acquisitions."""
     artifacts, sources, entries, assignments, reviews, files = [], [], [], [], [], {}
-    labels = list(LABELS) + (["healthy"] if heldout else [])
+    labels = list(LABELS) + ([CONTROL_ID] if heldout else [])
     for label_index, label in enumerate(labels):
-        role = "final_test" if label_index == 3 else "training"
+        role = "final_test" if label_index == len(LABELS) else "training"
         for i in range(count if role == "training" else 1):
             alias = f"case-{label_index}-{i}"
             pair = pair_payload(real=real)
@@ -172,15 +173,19 @@ def test_linked_reviewed_training_only_and_stable_features_are_numeric(tmp_path)
     payload = source_dataset(tmp_path)
     result = inspect(tmp_path, payload)
     assert result["state"] == "reviewed_training_summaries_available"
-    assert len(result["selected_group_ids"]) == 15
-    assert [c["reviewed_label"] for c in result["candidates"]] == list(LABELS)
+    assert len(result["selected_group_ids"]) == 5 * len(LABELS)
+    assert [c["reviewed_label"] for c in result["candidates"]] == sorted(LABELS)
     assert all(c["summary"]["numeric_feature_count"] == 22 for c in result["candidates"])
     assert all(
         c["summary"]["features"]["host.node_cpu_percent"]["raw_mad"] == 0
         for c in result["candidates"]
     )
     assert result["exclusions"] == [
-        dict(entry_id="case-3-0", selection_reason_codes=["not_training"], n6_reason_codes=[])
+        dict(
+            entry_id=f"case-{len(LABELS)}-0",
+            selection_reason_codes=["not_training"],
+            n6_reason_codes=[],
+        )
     ]
     assert result["diagnostic_label"] is None and result["accepted_diagnostic_groups"] == 0
     assert result["decision_method"].startswith("unavailable")
@@ -216,9 +221,9 @@ def test_unreviewed_or_synthetic_measurements_never_become_selected(tmp_path, co
 def test_four_reviewed_groups_per_label_remain_insufficient(tmp_path):
     payload = source_dataset(tmp_path, count=4, heldout=False)
     result = inspect(tmp_path, payload)
-    assert result["state"] == "unavailable" and len(result["selected_group_ids"]) == 12
+    assert result["state"] == "unavailable" and len(result["selected_group_ids"]) == 4 * len(LABELS)
     assert all(c["summary"]["state"] == "unavailable" for c in result["candidates"])
-    assert result["label_coverage"][0]["missing_numeric_labels"] == list(LABELS)
+    assert result["label_coverage"][0]["missing_numeric_labels"] == sorted(LABELS)
 
 
 @pytest.mark.parametrize(
@@ -317,7 +322,7 @@ def test_mixed_reviewed_labels_in_one_component_are_excluded(tmp_path):
     files = {a["file_name"]: (tmp_path / a["file_name"]).read_bytes() for a in payload["artifacts"]}
     write(tmp_path, payload, files)
     result = inspect(tmp_path, payload)
-    assert result["selected_entry_ids"] == ["case-2-0"]
+    assert result["selected_entry_ids"] == [f"case-{i}-0" for i in range(2, len(LABELS))]
     assert all(
         e["selection_reason_codes"] == ["mixed_group_labels"] and e["n6_reason_codes"] == []
         for e in result["exclusions"]

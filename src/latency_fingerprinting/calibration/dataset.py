@@ -26,7 +26,7 @@ from .evidence import (
 
 
 class CalibrationDataset(CalibrationModel):
-    schema_version: Literal["calibration-dataset-v1"]
+    schema_version: Literal["calibration-dataset-v2"]
     method_release: Release
     dataset_id: DatasetID
     content_hash: Hash
@@ -76,16 +76,8 @@ class CalibrationDataset(CalibrationModel):
         review(self.split.freeze_review_id, "split_freeze", self.split.split_id)
         for entry in self.entries:
             if entry.artifact_id is not None:
-                expected = (
-                    "analytical_response"
-                    if entry.input_kind == "response"
-                    else "observation_window"
-                )
-                self._artifact_kind(artifacts, entry.artifact_id, expected)
+                self._artifact_kind(artifacts, entry.artifact_id, "passive_run")
                 used_artifacts.add(entry.artifact_id)
-            if entry.experiment_artifact_id is not None:
-                self._artifact_kind(artifacts, entry.experiment_artifact_id, "experiment_bundle")
-                used_artifacts.add(entry.experiment_artifact_id)
             for binding in entry.source_bindings:
                 if binding.source_id not in sources:
                     raise ValueError("source binding is dangling")

@@ -6,6 +6,7 @@ from typing import Annotated, Literal
 from pydantic import Field, StrictBool, model_validator
 
 from ..calibration.contracts import Alias, Count, GroupID, Label, PartitionID, unique_order
+from ..config import FEATURE_COUNT
 from .arithmetic import candidate_support, feature_statistics, ratio
 from .contracts import (
     CANDIDATE_REASONS,
@@ -36,7 +37,11 @@ class InputSelection(ProfileModel):
     selected: StrictBool
     reason_codes: Annotated[tuple[Literal[*SELECTION_REASONS], ...], Field(max_length=7)]
     feature_values: (
-        Annotated[Mapping[FeatureName, Finite | None], Field(min_length=22, max_length=22)] | None
+        Annotated[
+            Mapping[FeatureName, Finite | None],
+            Field(min_length=FEATURE_COUNT, max_length=FEATURE_COUNT),
+        ]
+        | None
     )
 
     @model_validator(mode="after")
@@ -90,7 +95,8 @@ class Candidate(ProfileModel):
     training_group_ids: Annotated[tuple[GroupID, ...], Field(max_length=256)]
     selected_entry_ids: Annotated[tuple[Alias, ...], Field(max_length=256)]
     features: Annotated[
-        Mapping[FeatureName, FeatureStatistics], Field(min_length=22, max_length=22)
+        Mapping[FeatureName, FeatureStatistics],
+        Field(min_length=FEATURE_COUNT, max_length=FEATURE_COUNT),
     ]
     active_feature_count: FeatureCount
     active_feature_coverage: Ratio
@@ -119,7 +125,6 @@ class SelectionCounts(ProfileModel):
     selected_entries: Count
     excluded_entries: Count
     selected_groups: Count
-    baseline_entries: Count
     missing_entries: Count
-    heldout_response_entries: Count
+    heldout_run_entries: Count
     mixed_label_groups: Count

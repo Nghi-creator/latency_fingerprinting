@@ -111,33 +111,6 @@ def validate_cross_file_identity(
         raise PixelatedBundleError("stream-events.csv never binds to the metadata session")
 
 
-def validate_packet_loss_deltas(telemetry_rows: Sequence[Mapping[str, str]]) -> None:
-    previous_total: float | None = None
-    for index, row in enumerate(telemetry_rows, start=2):
-        total = finite_number(
-            row["packets_lost_total"],
-            source=f"stream-telemetry.csv row {index} packets_lost_total",
-        )
-        delta = finite_number(
-            row["packets_lost_delta"],
-            source=f"stream-telemetry.csv row {index} packets_lost_delta",
-        )
-        if total < 0 or delta < 0:
-            raise PixelatedBundleError("stream telemetry packet-loss counters cannot be negative")
-        if previous_total is None:
-            expected_delta = 0.0
-        else:
-            expected_delta = total - previous_total
-            if expected_delta < 0:
-                raise PixelatedBundleError("packet-loss counter reset during the telemetry window")
-        if not math.isclose(delta, expected_delta, rel_tol=0, abs_tol=1e-9):
-            raise PixelatedBundleError(
-                f"stream-telemetry.csv row {index} packets_lost_delta "
-                "disagrees with cumulative counter"
-            )
-        previous_total = total
-
-
 def validity_reasons(
     telemetry_rows: Sequence[Mapping[str, str]],
     event_rows: Sequence[Mapping[str, str]],
@@ -163,6 +136,5 @@ def validity_reasons(
 
 __all__ = [
     "validate_cross_file_identity",
-    "validate_packet_loss_deltas",
     "validity_reasons",
 ]

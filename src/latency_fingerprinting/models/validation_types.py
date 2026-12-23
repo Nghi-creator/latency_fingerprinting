@@ -75,22 +75,12 @@ class ContractModel(BaseModel):
         return self
 
 
-class WindowPhase(StrEnum):
+class PassiveWindowPhase(StrEnum):
     BASELINE = "baseline"
     DEGRADED = "degraded"
-    RELIEF = "relief"
-    RECOVERY = "recovery"
 
 
 class ProvenanceKind(StrEnum):
     SYNTHETIC = "synthetic"
     CONTROLLED_REAL = "controlled_real"
     ORGANIC_REAL = "organic_real"
-
-
-class RestorationStatus(StrEnum):
-    NOT_APPLICABLE = "not_applicable"
-    NOT_EXECUTED = "not_executed"
-    RESTORED = "restored"
-    NOT_RESTORED = "not_restored"
-    UNKNOWN = "unknown"

@@ -1,34 +1,26 @@
-"""Verified observation and response bindings, compatibility projections and controlled label
-support.
-"""
+"""Passive run bindings, shared compatibility context and independently reviewed labels."""
 
 from ..json_io import payload_hash
-from ..models.support import thaw_json
 
 
 def windows(record, kind):
-    if kind == "response":
-        observation = record.observation
-        return observation.degraded_window, observation.relief_window
-    return (record,)
+    if kind != "passive_run":
+        raise ValueError("only passive calibration runs are supported")
+    return record.windows
 
 
 def verify_bindings(entry, record, sources):
-    for binding, window in zip(
-        entry.source_bindings, windows(record, entry.input_kind), strict=True
+    binding = entry.source_bindings[0]
+    source = sources[binding.source_id]
+    artifact = record.windows[0].source_artifact
+    if (
+        binding.run_id != record.run_id
+        or source.run_id != record.run_id
+        or source.source_type != artifact.source_type
+        or source.source_content_hash != artifact.content_hash
+        or source.bundle_schema_version != artifact.bundle_schema_version
     ):
-        source = sources[binding.source_id]
-        artifact = window.source_artifact
-        if (
-            binding.window_id != window.window_id
-            or ("baseline" if binding.window_role == "healthy" else binding.window_role)
-            != window.phase.value
-            or source.run_id != window.run_id
-            or source.source_type != artifact.source_type
-            or source.source_content_hash != artifact.content_hash
-            or source.bundle_schema_version != artifact.bundle_schema_version
-        ):
-            raise ValueError("calibration source/window binding mismatch")
+        raise ValueError("passive run source binding mismatch")
 
 
 def partition_id(record, kind):
@@ -36,52 +28,29 @@ def partition_id(record, kind):
     context = window.context.model_dump(mode="json")
     for field in ("context_id", "node_id", "network_scenario"):
         del context[field]
-    probe, policy_hash = None, None
-    if kind == "response":
-        intervention = record.observation.intervention.model_dump(mode="json")
-        probe = {
-            key: intervention[key]
-            for key in (
-                "probe_type",
-                "probe_version",
-                "application_method",
-                "intensity",
-                "requested_settings",
-                "observed_settings",
+    return (
+        "partition-"
+        + payload_hash(
+            dict(
+                input_kind=kind,
+                registry=window.registry.model_dump(mode="json"),
+                provenance=window.provenance.value,
+                capture_method=window.capture_method.model_dump(mode="json"),
+                clock=dict(basis=window.clock.basis.value, provenance=window.clock.provenance),
+                context=context,
             )
-        }
-        policy_hash = record.policy.content_hash
-    payload = dict(
-        input_kind=kind,
-        registry=window.registry.model_dump(mode="json"),
-        policy_hash=policy_hash,
-        provenance=window.provenance.value,
-        capture_method=window.capture_method.model_dump(mode="json"),
-        clock=dict(basis=window.clock.basis.value, provenance=window.clock.provenance),
-        context=context,
-        probe=probe,
-        effective_settings={
-            w.phase.value: thaw_json(w.effective_settings) for w in windows(record, kind)
-        },
+        )[7:]
     )
-    return "partition-" + payload_hash(payload)[7:]
 
 
 def semantic_identity(record, kind):
-    return (
-        kind,
-        record.response_id
-        if kind == "response"
-        else payload_hash(record.model_dump(mode="json", by_alias=True)),
-    )
+    return kind, payload_hash(record.model_dump(mode="json", by_alias=True))
 
 
-def label_reasons(entry, record, experiment, reviews):
+def label_reasons(entry, reviews):
     review = reviews.get(entry.label_review_id)
     confirmed = review is not None and review.outcome == "confirmed"
     reasons = []
     if entry.label_basis in ("unknown", "declared_only") or not confirmed:
         reasons.append("label_unverified")
-    if entry.label_basis == "controlled_effect":
-        raise ValueError("historical controlled-effect evidence is not a passive calibration input")
     return reasons

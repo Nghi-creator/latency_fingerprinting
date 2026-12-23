@@ -29,10 +29,10 @@ def reconstruct(report, inputs, policy_hash):
         selected_entries=len(selected),
         excluded_entries=len(entries) - len(selected),
         selected_groups=len({entry.group_id for entry in selected}),
-        baseline_entries=sum(e.input_kind == "healthy_window" for e in entries),
         missing_entries=sum(e.input_kind == "missing" for e in entries),
-        heldout_response_entries=sum(
-            e.input_kind == "response" and e.role in ("validation", "final_test") for e in entries
+        heldout_run_entries=sum(
+            e.input_kind == "passive_run" and e.role in ("validation", "final_test")
+            for e in entries
         ),
         mixed_label_groups=len(mixed),
     )
@@ -47,7 +47,7 @@ def fit_profiles(report, selected, vectors, policy_hash):
         {
             (entry.partition_id, entry.label)
             for entry in entries
-            if entry.input_kind == "response"
+            if entry.input_kind == "passive_run"
             and entry.role == "training"
             and entry.label is not None
         }

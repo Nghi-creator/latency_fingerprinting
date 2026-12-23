@@ -278,8 +278,19 @@ def test_all_old_schema_bytes_are_pinned_and_three_exports_are_additive():
         "profile-evaluation-result-v1.schema.json",
     }
     assert len(SCHEMA_MODELS) == 42
+
+    def pinned_bytes(path):
+        archived = (
+            DEFAULT_SCHEMA_DIRECTORY.parent
+            / "legacy/schemas/pre-condition-catalog"
+            / path.relative_to(DEFAULT_SCHEMA_DIRECTORY)
+            if path.is_relative_to(DEFAULT_SCHEMA_DIRECTORY)
+            else path
+        )
+        return (archived if archived.is_file() else path).read_bytes()
+
     old = {
-        p.name: hashlib.sha256(p.read_bytes()).hexdigest()
+        p.name: hashlib.sha256(pinned_bytes(p)).hexdigest()
         for p in (schema_file_path(DEFAULT_SCHEMA_DIRECTORY, name) for name in SCHEMA_MODELS)
         if p.parent.name != "evaluation"
         and p.name

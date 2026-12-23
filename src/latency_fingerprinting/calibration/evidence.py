@@ -5,7 +5,6 @@ from typing import Annotated, Literal
 from pydantic import Field, model_validator
 
 from .contracts import (
-    ARCHIVE_BYTES,
     JSON_BYTES,
     Alias,
     CalibrationModel,
@@ -24,19 +23,15 @@ from .contracts import (
 
 class CalibrationArtifact(CalibrationModel):
     artifact_id: Alias
-    kind: Literal["analytical_response", "observation_window", "experiment_bundle"]
+    kind: Literal["passive_run"]
     file_name: Annotated[str, Field(strict=True, max_length=135)]
     sha256: Hash
-    bytes: Annotated[int, Field(strict=True, ge=1, le=ARCHIVE_BYTES)]
+    bytes: Annotated[int, Field(strict=True, ge=1, le=JSON_BYTES)]
 
     @model_validator(mode="after")
     def consistency(self):
-        archive = self.kind == "experiment_bundle"
-        suffix = ".tar.gz" if archive else ".json"
-        if self.file_name != self.artifact_id + suffix:
+        if self.file_name != self.artifact_id + ".json":
             raise ValueError("artifact filename must follow its identity and kind")
-        if self.bytes > (ARCHIVE_BYTES if archive else JSON_BYTES):
-            raise ValueError("artifact exceeds kind byte limit")
         return self
 
 
@@ -48,7 +43,7 @@ class CalibrationSource(CalibrationModel):
     independence_group: Alias
     source_type: Literal["pixelated_bundle", "synthetic_series"]
     source_content_hash: Hash
-    bundle_schema_version: Literal["1", "2"] | None
+    bundle_schema_version: Literal["2"] | None
     review_id: Alias | None
 
     @model_validator(mode="after")
@@ -96,30 +91,26 @@ class EvidenceReview(CalibrationModel):
 
 
 class SourceBinding(CalibrationModel):
-    window_role: Literal["degraded", "relief", "healthy"]
     source_id: Alias
-    window_id: OriginalID
+    run_id: OriginalID
 
 
 class CalibrationEntry(CalibrationModel):
     entry_id: Alias
     input_kind: InputKind
     artifact_id: Alias | None
-    source_bindings: Annotated[tuple[SourceBinding, ...], Field(max_length=2)]
+    source_bindings: Annotated[tuple[SourceBinding, ...], Field(max_length=1)]
     label: Label | None
-    label_basis: Literal["controlled_effect", "external_confirmation", "declared_only", "unknown"]
+    label_basis: Literal["external_confirmation", "declared_only", "unknown"]
     label_review_id: Alias | None
-    experiment_artifact_id: Alias | None
-    experiment_phase: Literal["healthy", "degraded"] | None
 
     @model_validator(mode="after")
     def consistency(self):
         missing = self.input_kind == "missing"
-        roles = {"response": ("degraded", "relief"), "healthy_window": ("healthy",), "missing": ()}
-        if (self.artifact_id is None) != missing or tuple(
-            binding.window_role for binding in self.source_bindings
-        ) != roles[self.input_kind]:
-            raise ValueError("entry input and source roles disagree")
+        if (self.artifact_id is None) != missing or len(self.source_bindings) != (
+            0 if missing else 1
+        ):
+            raise ValueError("each measured entry requires exactly one run source")
         if missing and (
             self.label is not None
             or self.label_basis != "unknown"
@@ -128,15 +119,6 @@ class CalibrationEntry(CalibrationModel):
             raise ValueError("missing entry cannot claim label evidence")
         if (self.label is None) != (self.label_basis == "unknown"):
             raise ValueError("label and support basis disagree")
-        if self.input_kind == "healthy_window" and self.label not in (None, "healthy"):
-            raise ValueError("healthy window cannot carry a fault label")
-        controlled = self.label_basis == "controlled_effect"
-        if controlled:
-            expected_phase = "healthy" if self.input_kind == "healthy_window" else "degraded"
-            if self.experiment_artifact_id is None or self.experiment_phase != expected_phase:
-                raise ValueError("controlled support requires an experiment and matching phase")
-        elif self.experiment_artifact_id is not None or self.experiment_phase is not None:
-            raise ValueError("uncontrolled support cannot borrow an experiment")
         return self
 
 

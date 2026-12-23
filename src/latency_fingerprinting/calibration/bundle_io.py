@@ -18,8 +18,7 @@ def inventory(descriptor):
         for entry in entries:
             if (
                 len(names) >= 257
-                or re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,127}\.(json|tar\.gz)", entry.name)
-                is None
+                or re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,127}\.json", entry.name) is None
             ):
                 raise ValueError("invalid calibration directory inventory")
             names.add(entry.name)

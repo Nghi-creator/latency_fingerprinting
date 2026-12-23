@@ -1,0 +1,97 @@
+{
+  "evaluation": {
+    "accuracy": "correct_groups_over_all_known_truth_groups",
+    "automatic_tuning": false,
+    "fold_candidate_inventory": "original_training_keys",
+    "group_prediction": "unanimous_nonduplicate_passive_run_decisions",
+    "modes": [
+      "validation",
+      "final_test",
+      "leave_training_group_out"
+    ],
+    "refit": "remove_whole_component_then_n7_statistics",
+    "trust_promotion": false,
+    "truth_coverage": "known_truth_groups_over_all_passive_run_groups",
+    "truth_invalid_reasons": [
+      "label_unverified"
+    ],
+    "unknown_rate": "unknown_groups_over_all_passive_run_groups",
+    "voting_unit": "one_n6_source_group"
+  },
+  "gates": {
+    "maximum_best_distance": 0.4,
+    "minimum_absolute_margin": 0.2,
+    "minimum_common_coverage": {
+      "denominator": 1,
+      "numerator": 0
+    },
+    "minimum_common_features": 0,
+    "minimum_scored_labels": 2
+  },
+  "limits": {
+    "maximum_candidates": 256,
+    "maximum_entries": 256,
+    "maximum_features": 22,
+    "maximum_json_bytes": 10485760,
+    "maximum_json_depth": 32,
+    "maximum_refits": 64,
+    "maximum_total_candidate_rows": 4096,
+    "maximum_total_feature_rows": 5632,
+    "maximum_total_refit_candidates": 256,
+    "maximum_total_refit_entry_references": 32768,
+    "maximum_total_refit_group_values": 32768
+  },
+  "method_release": "passive-profile-matching-v2",
+  "operating_mode": "offline_provisional",
+  "parameter_provenance": "software_provisional",
+  "policy_version": "2.0.0",
+  "schema_version": "profile-match-policy-v2",
+  "scoring": {
+    "absolute_deviation": "exact_binary64_difference_round_once",
+    "computed_zero": "positive_zero",
+    "distance": "positive_weight_mean_absolute_standardized_deviation",
+    "finite_arithmetic": "reject_unrepresentable",
+    "imputation": null,
+    "label_aggregation": "one_candidate_per_exact_partition_label",
+    "margin": "rounded_score_difference_round_once",
+    "nonzero_to_zero": "reject",
+    "rank_order": [
+      "distance",
+      "label",
+      "profile_id"
+    ],
+    "scale": "n7_raw_mad",
+    "scale_floor": null,
+    "shared_features": "intersection_across_all_prequalified_labels",
+    "standardized_deviation": "exact_binary64_ratio_round_once",
+    "weighted_mean": "exact_binary64_weighted_sum_and_division_round_once"
+  },
+  "scoring_feature_names": [
+    "client.decode_time_mean_ms",
+    "client.frames_dropped_rate_fps",
+    "client.jitter_buffer_delay_mean_ms",
+    "client.received_bitrate_kbps",
+    "encoder.frames_dropped_rate_fps",
+    "encoder.queue_level_buffers",
+    "host.camera_cpu_percent",
+    "host.game_cpu_percent",
+    "host.node_cpu_percent",
+    "transport.jitter_ms",
+    "transport.packets_lost_rate_per_s",
+    "transport.round_trip_time_ms"
+  ],
+  "source": {
+    "compatibility": "passive_context_v2",
+    "exclude_duplicates": true,
+    "label_use": "evaluation_truth_only",
+    "overlap": "whole_n6_connected_component_and_receipts",
+    "query_roles": [
+      "validation",
+      "final_test"
+    ],
+    "require_n6_eligible": true,
+    "scope": "one_fresh_n6_dataset",
+    "snapshot_selection": "one_explicit_revision",
+    "snapshot_state": "provisional"
+  }
+}

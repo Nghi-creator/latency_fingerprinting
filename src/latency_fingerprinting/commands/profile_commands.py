@@ -24,7 +24,7 @@ class _Operands:
     def __init__(self):
         self.names, self.files, self.directories = set(), set(), set()
 
-    def read(self, path, model):
+    def read_bytes(self, path, maximum):
         path = Path(path).absolute()
         parent = _open_bundle(path.parent)
         try:
@@ -35,12 +35,15 @@ class _Operands:
                 self.names.add((_identity(os.fstat(parent)), path.name))
                 self.files.add(_identity(os.fstat(descriptor)))
                 with os.fdopen(descriptor, "rb", closefd=False) as source:
-                    raw = read_bounded_file(source, MAX_CONTRACT_JSON_BYTES)
+                    raw = read_bounded_file(source, maximum)
             finally:
                 os.close(descriptor)
         finally:
             os.close(parent)
-        return model.model_validate_json(raw)
+        return raw
+
+    def read(self, path, model):
+        return model.model_validate_json(self.read_bytes(path, MAX_CONTRACT_JSON_BYTES))
 
     def protect_target(self, parent, name, metadata):
         origin = _identity(os.fstat(parent))

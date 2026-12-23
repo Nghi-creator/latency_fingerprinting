@@ -5,6 +5,7 @@ snapshot.
 from types import SimpleNamespace
 
 from ..calibration.inspection import _inspect_calibration_snapshot
+from ..calibration.passive_run import feature_values
 from ..json_io import payload_hash
 from ..profiles.operations import _fit_inspected_profile_snapshot
 from ..profiles.snapshot import ProfileSnapshot
@@ -41,26 +42,13 @@ def _query(evidence, records, identifier, mode):
     record_id, values = None, None
     if entry.input_kind != "missing":
         record = records[declaration.artifact_id]
-        if entry.input_kind == "response":
-            record_id = record.response_id
-            policy = evidence.snapshot.policy
-            if (
-                record.policy.content_hash != policy.response_policy_hash
-                or record.observation.degraded_window.registry.model_dump(mode="json")
-                != policy.registry.model_dump(mode="json")
-            ):
-                raise ValueError("query source registry/policy mismatch")
-            if evidence.snapshot.lifecycle.state == "provisional" and not query_reasons(
-                entry, mode
-            ):
-                values = {
-                    name: record.features[name].normalized_value
-                    if record.features[name].state == "eligible"
-                    else None
-                    for name in policy.feature_names
-                }
-        else:
-            record_id = record.window_id
+        record_id = record.run_id
+        if record.windows[0].registry.model_dump(
+            mode="json"
+        ) != evidence.snapshot.policy.registry.model_dump(mode="json"):
+            raise ValueError("query source registry mismatch")
+        if evidence.snapshot.lifecycle.state == "provisional" and not query_reasons(entry, mode):
+            values = feature_values(record)
     return SimpleNamespace(
         query_entry_id=identifier,
         query_artifact_id=declaration.artifact_id,
@@ -72,9 +60,9 @@ def _query(evidence, records, identifier, mode):
 def _seal(policy, evidence, model, **fields):
     payload = dict(
         schema_version=(
-            "profile-match-result-v1"
+            "profile-match-result-v2"
             if model is ProfileMatchResult
-            else "profile-evaluation-result-v1"
+            else "profile-evaluation-result-v2"
         ),
         method_release=RELEASE,
         policy=policy.model_dump(mode="json"),
@@ -131,7 +119,7 @@ def _evaluate_profile_snapshot(directory, snapshot, policy, *, mode, **anchors):
     if len(entries) * len(evidence.snapshot.profiles) > 4096:
         raise ValueError("profile matching actual candidate work exceeds global budget")
     fold = mode == "leave_training_group_out"
-    groups = sorted({e.group_id for e in entries if e.input_kind == "response"}) if fold else []
+    groups = sorted({e.group_id for e in entries if e.input_kind == "passive_run"}) if fold else []
     if len(groups) > 64:
         raise ValueError("profile matching refit inventory exceeds global budget")
     refit_work_budget(evidence, groups)

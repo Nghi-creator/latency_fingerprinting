@@ -6,7 +6,7 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime, timedelta
 from typing import Any
 
-from ..models import WindowPhase
+from ..models import PassiveWindowPhase
 from .pixelated_bundle_common import (
     PixelatedBundleError,
     finite_json_number,
@@ -81,7 +81,7 @@ def validate_manifest(
     files: Mapping[str, bytes],
     *,
     comparison_case_id: str,
-    phase: WindowPhase,
+    phase: PassiveWindowPhase,
     run_id: str,
 ) -> None:
     if type(manifest.get("schemaVersion")) is not int or manifest["schemaVersion"] != 2:
@@ -92,7 +92,7 @@ def validate_manifest(
         raise PixelatedBundleError("bundle manifest run identity disagrees with metadata")
     if manifest.get("comparisonCaseId") != comparison_case_id:
         raise PixelatedBundleError("bundle manifest comparison case disagrees with ingestion")
-    expected_phase = "healthy" if phase is WindowPhase.BASELINE else phase.value
+    expected_phase = "healthy" if phase is PassiveWindowPhase.BASELINE else phase.value
     if manifest.get("phase") != expected_phase:
         raise PixelatedBundleError("bundle manifest phase disagrees with ingestion")
     declared_files = manifest.get("files")

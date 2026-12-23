@@ -1,0 +1,54 @@
+{
+  "schema_version": "condition-catalog-v1",
+  "conditions": [
+    {
+      "id": "normal_playback",
+      "role": "control",
+      "description": "Normal playback without an added fault."
+    },
+    {
+      "id": "fixed_relay_delay",
+      "role": "fault",
+      "description": "Fixed hold at the relay without an additional browser hold."
+    },
+    {
+      "id": "client_delay_before_draw",
+      "role": "fault",
+      "description": "Browser waits before drawing without an added relay hold."
+    },
+    {
+      "id": "host_frame_production_slowdown",
+      "role": "fault",
+      "description": "Frame production or publication slows upstream of capture."
+    },
+    {
+      "id": "capture_pre_encode_delay",
+      "role": "fault",
+      "description": "Delay after frame publication and before encoder admission."
+    },
+    {
+      "id": "sender_queue_buildup",
+      "role": "fault",
+      "description": "Sender backlog builds up, distinct from encoder queue depth."
+    },
+    {
+      "id": "variable_path_delay",
+      "role": "fault",
+      "description": "Variable network timing without sender backlog."
+    }
+  ],
+  "historical_v1": [
+    {
+      "id": "healthy",
+      "role": "control"
+    },
+    {
+      "id": "host_contention",
+      "role": "fault"
+    },
+    {
+      "id": "render_capture_slowdown",
+      "role": "fault"
+    }
+  ]
+}

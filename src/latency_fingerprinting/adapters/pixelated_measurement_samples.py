@@ -1,5 +1,4 @@
-"""Bounded raw sample extraction for instrumented measurements; no rate, total or gauge aggregation.
-"""
+"""Bounded raw sample extraction for instrumented measurements; no rate, total or gauge aggregation."""
 
 from __future__ import annotations
 
@@ -11,8 +10,26 @@ from pathlib import Path
 from types import MappingProxyType
 
 from ..measurement.metric_registry import CANONICAL_METRIC_REGISTRY
-from ..models import ContextKey, MeasurementSample, MetricDefinition, MetricSource, WindowPhase
+from ..models import (
+    ContextKey,
+    MeasurementSample,
+    MetricDefinition,
+    MetricSource,
+    PassiveWindowPhase,
+)
 from .pixelated_adoption_metadata import PixelatedAdoptionMetadata, _available, adoption_metadata
+from .pixelated_bundle import (
+    ENGINE_TELEMETRY_COLUMNS,
+    V2_REQUIRED_FILES,
+    engine_effective_settings,
+    validate_engine_rows,
+    validate_engine_window_alignment,
+    validate_event_privacy,
+    validate_manifest,
+    validate_metadata_privacy,
+    validate_summary,
+    validity_reasons,
+)
 from .pixelated_bundle_common import (
     PixelatedBundleError,
     finite_number,
@@ -23,21 +40,9 @@ from .pixelated_bundle_contract import (
     EVENT_COLUMNS,
     READABLE_FILES,
     TELEMETRY_COLUMNS,
-    V1_REQUIRED_FILES,
     validate_metadata,
 )
 from .pixelated_bundle_io import bundle_checksum, csv_rows, json_object, read_bundle
-from .pixelated_bundle_v2 import (
-    ENGINE_TELEMETRY_COLUMNS,
-    engine_effective_settings,
-    validate_engine_rows,
-    validate_engine_window_alignment,
-    validate_event_privacy,
-    validate_manifest,
-    validate_metadata_privacy,
-    validate_summary,
-    validity_reasons,
-)
 from .pixelated_bundle_validation import validate_cross_file_identity
 
 
@@ -174,7 +179,7 @@ def _samples(
 def load_pixelated_measurement_samples(
     bundle_path: Path,
     *,
-    phase: WindowPhase,
+    phase: PassiveWindowPhase,
     comparison_case_id: str,
     context: ContextKey,
     include_adoption_metadata: bool = False,
@@ -188,21 +193,13 @@ def load_pixelated_measurement_samples(
     if not comparison_case_id.strip():
         raise PixelatedBundleError("comparison_case_id cannot be empty")
     files = read_bundle(
-        bundle_path, readable_files=READABLE_FILES, required_files=V1_REQUIRED_FILES
+        bundle_path, readable_files=READABLE_FILES, required_files=V2_REQUIRED_FILES
     )
     metadata = json_object(files, "run-metadata.json")
     summary = json_object(files, "summary.json")
-    manifest = (
-        json_object(files, "bundle-manifest.json") if "bundle-manifest.json" in files else None
-    )
-    version = "2" if manifest is not None else "1"
-    declared_version = context.versions.get("pixelatedBundleSchema")
-    if declared_version not in {"1", "2"}:
-        raise PixelatedBundleError("context requires pixelatedBundleSchema version '1' or '2'")
-    if version != declared_version:
-        raise PixelatedBundleError(
-            "context pixelatedBundleSchema disagrees with the ingested bundle"
-        )
+    manifest = json_object(files, "bundle-manifest.json")
+    if context.versions.get("pixelatedBundleSchema") != "2":
+        raise PixelatedBundleError("current passive ingestion requires bundle schema 2")
     browser_rows = csv_rows(files, "stream-telemetry.csv", TELEMETRY_COLUMNS)
     events = csv_rows(files, "stream-events.csv", EVENT_COLUMNS)
     if not browser_rows:
@@ -239,44 +236,43 @@ def load_pixelated_measurement_samples(
         MetricSource.ENCODER_PIPELINE: (),
     }
     source_times = {MetricSource.BROWSER_WEBRTC: browser_times}
-    if manifest is not None:
-        validate_metadata_privacy(metadata)
-        validate_manifest(
-            manifest, files, comparison_case_id=comparison_case_id, phase=phase, run_id=run_id
+    validate_metadata_privacy(metadata)
+    validate_manifest(
+        manifest, files, comparison_case_id=comparison_case_id, phase=phase, run_id=run_id
+    )
+    validate_event_privacy(events)
+    engine_rows = csv_rows(files, "engine-telemetry.csv", ENGINE_TELEMETRY_COLUMNS)
+    for source in (MetricSource.ENGINE_RUNTIME, MetricSource.ENCODER_PIPELINE):
+        selected = [
+            (index, row)
+            for index, row in enumerate(engine_rows, start=2)
+            if row["source"] == source
+        ]
+        source_rows[source] = [row for _, row in selected]
+        source_indices[source] = tuple(index for index, _ in selected)
+        source_times[source] = _timestamps(
+            source_rows[source], source_indices[source], "engine-telemetry.csv"
         )
-        validate_event_privacy(events)
-        engine_rows = csv_rows(files, "engine-telemetry.csv", ENGINE_TELEMETRY_COLUMNS)
-        for source in (MetricSource.ENGINE_RUNTIME, MetricSource.ENCODER_PIPELINE):
-            selected = [
-                (index, row)
-                for index, row in enumerate(engine_rows, start=2)
-                if row["source"] == source
-            ]
-            source_rows[source] = [row for _, row in selected]
-            source_indices[source] = tuple(index for index, _ in selected)
-            source_times[source] = _timestamps(
-                source_rows[source], source_indices[source], "engine-telemetry.csv"
-            )
-        validate_engine_rows(
-            engine_rows,
-            run_id=run_id,
-            session_id=session_id,
-            workload_id=workload_id,
-            allow_empty=metadata.get("scenario") == "browser_only_baseline",
-        )
-        settings.update(engine_effective_settings(engine_rows))
-        validate_engine_window_alignment(
-            engine_rows,
-            started_at=started_at,
-            ended_at=ended_at,
-            elapsed_start_ms=elapsed_start,
-            elapsed_end_ms=elapsed_end,
-        )
-        validate_summary(
-            summary, engine_rows, telemetry_count=len(browser_rows), duration_ms=duration_ms
-        )
-        # Also cross-check declared source support against actual availability.
-        validity_reasons(metadata, manifest, engine_rows)
+    validate_engine_rows(
+        engine_rows,
+        run_id=run_id,
+        session_id=session_id,
+        workload_id=workload_id,
+        allow_empty=metadata.get("scenario") == "browser_only_baseline",
+    )
+    settings.update(engine_effective_settings(engine_rows))
+    validate_engine_window_alignment(
+        engine_rows,
+        started_at=started_at,
+        ended_at=ended_at,
+        elapsed_start_ms=elapsed_start,
+        elapsed_end_ms=elapsed_end,
+    )
+    validate_summary(
+        summary, engine_rows, telemetry_count=len(browser_rows), duration_ms=duration_ms
+    )
+    # Also cross-check declared source support against actual availability.
+    validity_reasons(metadata, manifest, engine_rows)
     series: dict[str, MetricSampleSeries] = {}
     cache: dict[tuple[MetricSource, tuple[str, ...], bool], tuple[MeasurementSample, ...]] = {}
     for definition in CANONICAL_METRIC_REGISTRY.definitions:
@@ -288,7 +284,7 @@ def load_pixelated_measurement_samples(
                 source_rows[source],
                 source_indices[source],
                 source_times.get(source, ()),
-                manifest["measurementSupport"] if manifest is not None else {},
+                manifest["measurementSupport"],
             )
         series[definition.name] = MetricSampleSeries(
             metric_name=definition.name,
@@ -298,11 +294,11 @@ def load_pixelated_measurement_samples(
             missing_reason="source has no supplied rows" if not source_rows[source] else None,
         )
     return PixelatedMeasurementSamples(
-        private_acquisition=manifest is not None and "privateHealthyAcquisition" in manifest,
+        private_acquisition="privateHealthyAcquisition" in manifest,
         source_local_phase_json=json.dumps(
             manifest["sourceLocalPhase"], sort_keys=True, allow_nan=False
         ).encode()
-        if manifest is not None and "sourceLocalPhase" in manifest
+        if "sourceLocalPhase" in manifest
         else None,
         registry_version=CANONICAL_METRIC_REGISTRY.registry_version,
         checksum=bundle_checksum(files),
@@ -323,7 +319,6 @@ def load_pixelated_measurement_samples(
         ),
         adoption=adoption_metadata(
             run_id=run_id,
-            version=version,
             metadata=metadata,
             summary=summary,
             manifest=manifest,

@@ -6,8 +6,7 @@ import shutil
 import tarfile
 from pathlib import Path
 
-from latency_fingerprinting.models import ContextKey, WindowPhase
-from latency_fingerprinting.p0.adapters.pixelated_bundle import ingest_pixelated_bundle
+from latency_fingerprinting.models import ContextKey, PassiveWindowPhase
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 FIXTURE_ROOT = PROJECT_ROOT / "tests" / "data" / "pixelated_bundle"
@@ -16,9 +15,11 @@ VALID_V2_BUNDLE = FIXTURE_ROOT / "valid-v2"
 
 
 def ingest(path: Path, context: ContextKey):
+    from latency_fingerprinting.p0.adapters.pixelated_bundle import ingest_pixelated_bundle
+
     return ingest_pixelated_bundle(
         path,
-        phase=WindowPhase.DEGRADED,
+        phase=PassiveWindowPhase.DEGRADED,
         comparison_case_id="controlled-case-001",
         context=context,
     )

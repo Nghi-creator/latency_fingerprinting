@@ -15,11 +15,11 @@ from ..models import (
     MetricSupport,
     Observation,
     ObservationContext,
+    PassiveWindowPhase,
     ProvenanceKind,
     RegistryReference,
     SourceArtifactReference,
     WindowClock,
-    WindowPhase,
     WindowValidity,
 )
 from ..models.observation import MISSING_DIAGNOSTIC, PROVENANCE_DIAGNOSTIC, REJECTED_DIAGNOSTIC
@@ -32,7 +32,7 @@ def ingest_pixelated_v2(
     bundle_path: Path,
     *,
     context: ContextKey,
-    phase: WindowPhase,
+    phase: PassiveWindowPhase,
     comparison_case_id: str,
     provenance: ProvenanceKind = ProvenanceKind.CONTROLLED_REAL,
     confounder_codes: Sequence[ConfounderCode] = (),
@@ -40,7 +40,7 @@ def ingest_pixelated_v2(
     """Read once and publish registered evidence; no P0 aggregate conversion or matching."""
     if provenance not in {ProvenanceKind.CONTROLLED_REAL, ProvenanceKind.ORGANIC_REAL}:
         raise PixelatedBundleError("Pixelated v2 adoption requires real provenance")
-    phase = WindowPhase(phase)
+    phase = PassiveWindowPhase(phase)
     if not isinstance(confounder_codes, (list, tuple)):
         raise PixelatedBundleError("confounder codes must be an ordered list or tuple")
     # Snapshot explicit caller context before file I/O; no mutable caller data survives.

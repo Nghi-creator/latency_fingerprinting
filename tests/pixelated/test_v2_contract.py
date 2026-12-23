@@ -353,7 +353,7 @@ def test_v2_phase_contract_ingests_every_controlled_run_phase(
 def test_engine_window_alignment_handles_datetime_extremes(edge: str) -> None:
     from datetime import UTC, datetime, timedelta
 
-    from latency_fingerprinting.adapters.pixelated_bundle_v2 import (
+    from latency_fingerprinting.adapters.pixelated_bundle import (
         validate_engine_window_alignment,
     )
 
@@ -370,7 +370,7 @@ def test_engine_window_alignment_handles_datetime_extremes(edge: str) -> None:
 
 
 def test_support_validation_uses_the_same_boolean_cell_normalization() -> None:
-    from latency_fingerprinting.adapters.pixelated_bundle_v2 import validity_reasons
+    from latency_fingerprinting.adapters.pixelated_bundle import validity_reasons
 
     rows = [
         {"source": source, "available": " True "}
@@ -388,7 +388,7 @@ def test_support_validation_uses_the_same_boolean_cell_normalization() -> None:
 
 @pytest.mark.parametrize("kind", ["manifest", "summary"])
 def test_v2_schema_versions_reject_float_equivalents(kind: str) -> None:
-    from latency_fingerprinting.adapters.pixelated_bundle_v2 import (
+    from latency_fingerprinting.adapters.pixelated_bundle import (
         validate_manifest,
         validate_summary,
     )

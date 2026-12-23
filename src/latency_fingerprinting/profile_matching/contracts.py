@@ -7,11 +7,15 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, Field, field_serializer, field_validator
 
 from ..calibration.contracts import exact_string
+from ..config import CONDITION_IDS, FEATURE_COUNT
 from ..profiles.contracts import ProfileModel, calibration_excluded
 from ..profiles.policy_release import FEATURE_NAMES
 
-RELEASE = "n8-profile-matching-v1"
-LABELS = ("healthy", "host_contention", "render_capture_slowdown")
+RELEASE = "passive-profile-matching-v2"
+LABELS = CONDITION_IDS
+TruthLabel = Literal[*CONDITION_IDS, "unverified_truth"]
+PredictionLabel = Literal[*CONDITION_IDS, "unknown"]
+MIN_MATRIX_SIZE = MAX_MATRIX_SIZE = len(CONDITION_IDS) + 1
 ASSURANCE = "software_provisional_external_reviews_not_authenticated"
 CandidateID = exact_string(r"profile-(?:fold-)?[a-f0-9]{64}")
 FoldID = exact_string(r"profile-fold-[a-f0-9]{64}")
@@ -20,7 +24,6 @@ Mode = Literal["validation", "final_test", "leave_training_group_out"]
 DECISION_REASONS = (
     "snapshot_unavailable",
     "missing_measurements",
-    "baseline_only",
     "not_held_out",
     calibration_excluded,
     "duplicate_evidence",
@@ -55,7 +58,7 @@ class MatchModel(ProfileModel):
         "reason_codes": 12,
         "candidates": 256,
         "ranked_profile_ids": 256,
-        "common_feature_names": 22,
+        "common_feature_names": FEATURE_COUNT,
         "decisions": 256,
         "refits": 64,
         "group_outcomes": 256,
@@ -83,7 +86,7 @@ class MatchModel(ProfileModel):
         if value is not None:
             if (
                 not isinstance(value, Mapping)
-                or len(value) != 22
+                or len(value) != FEATURE_COUNT
                 or set(value) != set(FEATURE_NAMES)
             ):
                 raise ValueError("query requires the exact feature map")
@@ -123,13 +126,14 @@ def sequence(value, maximum):
 
 
 def result_budget(value):
-    """Bound all additive profile matching trees before nested models or arithmetic are constructed.
-    """
+    """Bound profile matching trees before constructing nested models or arithmetic."""
     matrix = field(value, "confusion_matrix")
     if matrix is not None and (
         not isinstance(matrix, Mapping)
-        or len(matrix) > 4
-        or any(not isinstance(row, Mapping) or len(row) > 4 for row in matrix.values())
+        or len(matrix) > MAX_MATRIX_SIZE
+        or any(
+            not isinstance(row, Mapping) or len(row) > MAX_MATRIX_SIZE for row in matrix.values()
+        )
     ):
         raise ValueError("profile matching confusion matrix exceeds bound")
     decisions = field(value, "decisions", None)
@@ -143,7 +147,7 @@ def result_budget(value):
         for row in rows:
             features = field(row, "features")
             if features is not None:
-                if not isinstance(features, Mapping) or len(features) > 22:
+                if not isinstance(features, Mapping) or len(features) > FEATURE_COUNT:
                     raise ValueError("profile matching feature map exceeds bound")
                 feature_rows += len(features)
                 if feature_rows > 5632:
@@ -159,7 +163,7 @@ def result_budget(value):
             if refit_candidates > 256:
                 raise ValueError("profile matching global refit candidate budget exceeded")
             features = field(profile, "features", {})
-            if not isinstance(features, Mapping) or len(features) > 22:
+            if not isinstance(features, Mapping) or len(features) > FEATURE_COUNT:
                 raise ValueError("profile matching refit feature map exceeds bound")
             for feature in features.values():
                 rows = sequence(field(feature, "group_values", ()), 256)

@@ -6,7 +6,7 @@ from ..calibration import CalibrationDataset, CalibrationReport
 from ..calibration.lineage import validate_calibration_lineage
 from ..profiles import ProfileSnapshot
 from .contracts import MatchModel
-from .policy_release import approved_policy_payload
+from .policy_release import current_policy_payload
 
 
 class Evidence(MatchModel):
@@ -66,7 +66,7 @@ class Evidence(MatchModel):
                     raise ValueError("profile matching declared review reasons disagree")
         if self.snapshot.source_report is not None and self.snapshot.source_report != report:
             raise ValueError("profile matching snapshot/report mismatch")
-        if self.snapshot.policy.content_hash != approved_policy_payload()["profile_policy_hash"]:
+        if self.snapshot.policy.content_hash != current_policy_payload()["profile_policy_hash"]:
             raise ValueError("profile matching profile policy mismatch")
         return self
 

@@ -7,6 +7,7 @@ from pydantic import Field, model_validator
 
 from ..calibration.contracts import Hash, check_identity, check_json_size, unique_order
 from ..calibration.report import CalibrationReport
+from ..config import FEATURE_COUNT
 from .contracts import ProfileModel, SnapshotID
 from .evidence import Candidate, InputSelection, SelectionCounts
 from .lifecycle import Lifecycle
@@ -15,8 +16,8 @@ from .reconstruction import reconstruct
 
 
 class ProfileSnapshot(ProfileModel):
-    schema_version: Literal["profile-snapshot-v1"]
-    method_release: Literal["n7-profile-statistics-v1"]
+    schema_version: Literal["profile-snapshot-v2"]
+    method_release: Literal["passive-profile-statistics-v2"]
     snapshot_id: SnapshotID
     content_hash: Hash
     policy: ProfilePolicy
@@ -42,11 +43,11 @@ class ProfileSnapshot(ProfileModel):
             or max(len(inputs), len(profiles)) > 256
         ):
             raise ValueError("profile top-level collection exceeds bound")
-        limit = 22 * sum(field(item, "selected") is True for item in inputs)
+        limit = FEATURE_COUNT * sum(field(item, "selected") is True for item in inputs)
         group_records = entry_references = 0
         for profile in profiles:
             features = field(profile, "features", {})
-            if not isinstance(features, Mapping) or len(features) > 22:
+            if not isinstance(features, Mapping) or len(features) > FEATURE_COUNT:
                 raise ValueError("profile feature map exceeds bound")
             for feature in features.values():
                 rows = field(feature, "group_values", ())
@@ -77,6 +78,8 @@ class ProfileSnapshot(ProfileModel):
             ):
                 raise ValueError("unbuilt draft cannot invent source evidence")
         else:
+            if self.source_report.method_release != self.policy.calibration_method_release:
+                raise ValueError("profile snapshot calibration method mismatch")
             if self.lifecycle.operation == "create":
                 raise ValueError("created draft cannot contain acquired evidence")
             expected, counts = reconstruct(

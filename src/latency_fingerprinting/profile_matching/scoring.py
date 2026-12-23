@@ -1,18 +1,17 @@
 """Pure label-blind scoring and exact reconstruction from retained declared values."""
 
-from ..passive_distance import acceptance_failures
+from ..config import FEATURE_COUNT
 from ..profiles.arithmetic import ratio
 from ..profiles.contracts import calibration_excluded
 from ..profiles.policy_release import FEATURE_NAMES
 from .arithmetic import deviation, margin, mean, standardize
+from .passive_distance import acceptance_failures
 
 
 def query_reasons(entry, mode):
     if entry.input_kind == "missing":
         return ["missing_measurements"]
     reasons = []
-    if entry.input_kind == "healthy_window":
-        reasons.append("baseline_only")
     if entry.role not in (
         ("training",) if mode == "leave_training_group_out" else ("validation", "final_test")
     ):
@@ -35,6 +34,11 @@ def reconstruct_decision(
     maximum_feature_rows=5632,
     policy=None,
 ):
+    if policy is None:
+        from .policy import ProfileMatchPolicy
+        from .policy_release import current_policy_payload
+
+        policy = ProfileMatchPolicy.model_validate(current_policy_payload())
     declaration, entry = evidence.entry(query.query_entry_id)
     if mode == "leave_training_group_out" and (
         entry.role != "training" or excluded_group_id != entry.group_id
@@ -48,13 +52,8 @@ def reconstruct_decision(
             raise ValueError("missing query cannot invent record")
     elif identifier is None:
         raise ValueError("measured query requires record ID")
-    elif entry.input_kind == "response":
-        import re
-
-        if re.fullmatch(r"response-v2-[a-f0-9]{64}", identifier) is None:
-            raise ValueError("invalid response ID")
-    elif identifier != declaration.source_bindings[0].window_id:
-        raise ValueError("baseline record ID mismatch")
+    elif identifier != declaration.source_bindings[0].run_id:
+        raise ValueError("query run ID mismatch")
     reasons = [] if evidence.snapshot.lifecycle.state == "provisional" else ["snapshot_unavailable"]
     unavailable = query_reasons(entry, mode)
     reasons += unavailable
@@ -101,11 +100,7 @@ def reconstruct_decision(
         rows.append(row)
         if not codes:
             prequalified.append((profile, row))
-    scoring_features = (
-        policy.scoring_feature_names
-        if policy is not None and policy.scoring_feature_names is not None
-        else FEATURE_NAMES
-    )
+    scoring_features = policy.scoring_feature_names
     common = []
     if not reasons and prequalified:
         common = [
@@ -124,18 +119,16 @@ def reconstruct_decision(
         if not prequalified:
             reasons = ["no_compatible_profiles"]
         else:
-            gates = policy.gates if policy is not None else None
-            minimum_count = gates.minimum_common_features if gates is not None else 17
-            fraction = gates.minimum_common_coverage if gates is not None else None
-            numerator, denominator = (
-                (fraction.numerator, fraction.denominator) if fraction else (3, 4)
-            )
+            gates = policy.gates
+            minimum_count = gates.minimum_common_features
+            fraction = gates.minimum_common_coverage
+            numerator, denominator = fraction.numerator, fraction.denominator
             # A distance is undefined on an empty shared-feature set.
             if len(common) < max(1, minimum_count):
                 reasons.append("insufficient_common_features")
             if len(common) * denominator < len(scoring_features) * numerator:
                 reasons.append("insufficient_common_coverage")
-            if not reasons and len(prequalified) * 22 > maximum_feature_rows:
+            if not reasons and len(prequalified) * FEATURE_COUNT > maximum_feature_rows:
                 raise ValueError("profile matching actual feature work exceeds global budget")
             for profile, row in prequalified:
                 if reasons:
@@ -189,8 +182,8 @@ def reconstruct_decision(
             acceptance_failures(
                 best["distance"],
                 gap,
-                max_fit=policy.gates.maximum_best_distance if policy is not None else 3.0,
-                min_margin=policy.gates.minimum_absolute_margin if policy is not None else 0.25,
+                max_fit=policy.gates.maximum_best_distance,
+                min_margin=policy.gates.minimum_absolute_margin,
             )
         )
     return dict(

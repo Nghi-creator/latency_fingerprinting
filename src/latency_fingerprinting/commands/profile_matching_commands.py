@@ -1,5 +1,4 @@
-"""Bounded linked profile matching commands with pinned input protection and private atomic output.
-"""
+"""Bounded linked profile matching commands with pinned input protection and private atomic output."""
 
 import sys
 from pathlib import Path
@@ -29,9 +28,7 @@ def register_profile_matching_commands(subparsers):
         )
         for argument in ("directory", "snapshot", "output"):
             parser.add_argument("--" + argument, type=Path, required=True)
-        parser.add_argument(
-            "--policy", type=Path, help="override the current policy for a historical replay"
-        )
+        parser.add_argument("--policy", type=Path, help="explicit current passive matching policy")
         parser.add_argument("--expected-split-id")
         parser.add_argument("--expected-dataset-content-hash")
         if name == "match-profiles":

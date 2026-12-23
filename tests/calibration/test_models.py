@@ -16,7 +16,7 @@ from latency_fingerprinting.calibration import (
     EvidenceReview,
     SourceEdge,
 )
-from latency_fingerprinting.calibration.contracts import ARCHIVE_BYTES, JSON_BYTES
+from latency_fingerprinting.calibration.contracts import JSON_BYTES
 from latency_fingerprinting.models import CalibrationDataset as PublicDataset
 
 from .cases import HASH, canonical, dataset, report, seal_dataset
@@ -86,14 +86,15 @@ def test_artifact_limits_and_filenames():
         **payload,
         "kind": "experiment_bundle",
         "file_name": "response-a.tar.gz",
-        "bytes": ARCHIVE_BYTES,
+        "bytes": JSON_BYTES,
     }
-    assert CalibrationArtifact.model_validate(archive).bytes == ARCHIVE_BYTES
+    with pytest.raises(ValidationError):
+        CalibrationArtifact.model_validate(archive)
     for name in ("../response-a.json", "other.json", "response-a.json\n", "/response-a.json"):
         with pytest.raises(ValidationError):
             CalibrationArtifact.model_validate({**payload, "file_name": name})
     with pytest.raises(ValidationError):
-        CalibrationArtifact.model_validate({**archive, "bytes": ARCHIVE_BYTES + 1})
+        CalibrationArtifact.model_validate({**archive, "bytes": JSON_BYTES + 1})
 
 
 @pytest.mark.parametrize("bad", ["bad id", "bad/id", "a\n", " a", "a" * 129, "é", ""])
@@ -288,48 +289,28 @@ def test_directed_cycles_reject_but_declared_ancestors_are_retained():
 
 def test_declared_aggregate_bound_before_any_artifact_is_opened():
     payload = dataset()
-    payload["entries"][0].update(
-        label_basis="controlled_effect",
-        experiment_artifact_id="z-bundle",
-        experiment_phase="degraded",
-    )
-    payload["artifacts"].append(
-        dict(
-            artifact_id="z-bundle",
-            kind="experiment_bundle",
-            file_name="z-bundle.tar.gz",
-            sha256=HASH,
-            bytes=ARCHIVE_BYTES,
+    # Passive JSON receipts still obey the 256 MiB declared aggregate limit.
+    template_entry = deepcopy(payload["entries"][0])
+    template_artifact = deepcopy(payload["artifacts"][0])
+    payload["entries"] = []
+    payload["artifacts"] = []
+    for i in range(26):
+        name = f"response-{i:02d}"
+        payload["entries"].append(
+            {**template_entry, "entry_id": f"entry-{i:02d}", "artifact_id": name}
         )
-    )
-    for i in range(4):
-        name = f"response-{i}"
-        entry = {**deepcopy(payload["entries"][0]), "entry_id": f"entry-{i}", "artifact_id": name}
-        artifact = {
-            **payload["artifacts"][0],
-            "artifact_id": name,
-            "file_name": name + ".json",
-            "bytes": JSON_BYTES,
-        }
-        payload["entries"].append(entry)
-        payload["artifacts"].append(artifact)
-    payload["entries"].sort(key=lambda item: item["entry_id"])
-    payload["artifacts"].sort(key=lambda item: item["artifact_id"])
-    assert CalibrationDataset.model_validate(seal_dataset(payload))
-    # Four distinct 64 MiB bundles exceed the aggregate once JSON and manifest are included.
-    for i in range(3):
-        name = f"z-extra-{i}"
         payload["artifacts"].append(
-            dict(
-                artifact_id=name,
-                kind="experiment_bundle",
-                file_name=name + ".tar.gz",
-                sha256=HASH,
-                bytes=ARCHIVE_BYTES,
-            )
+            {
+                **template_artifact,
+                "artifact_id": name,
+                "file_name": name + ".json",
+                "bytes": JSON_BYTES,
+            }
         )
-        payload["entries"][i]["experiment_artifact_id"] = name
-    payload["artifacts"].sort(key=lambda item: item["artifact_id"])
+    fits = deepcopy(payload)
+    fits["entries"].pop()
+    fits["artifacts"].pop()
+    assert CalibrationDataset.model_validate(seal_dataset(fits))
     with pytest.raises(ValidationError, match="aggregate"):
         CalibrationDataset.model_validate(seal_dataset(payload))
 
@@ -356,7 +337,7 @@ def test_prospective_split_can_retain_explicit_external_review_declarations():
         CalibrationDataset.model_validate(seal_dataset(p))
 
 
-def test_confirmed_controlled_label_is_only_a_declaration_until_linked_inspection():
+def test_retired_controlled_effect_cannot_be_declared():
     p = dataset()
     p["entries"][0].update(
         label_basis="controlled_effect",
@@ -372,10 +353,5 @@ def test_confirmed_controlled_label_is_only_a_declaration_until_linked_inspectio
             bytes=100,
         )
     )
-    assert (
-        CalibrationDataset.model_validate(seal_dataset(p)).entries[0].label_basis
-        == "controlled_effect"
-    )
-    p["entries"][0]["experiment_phase"] = "healthy"
-    with pytest.raises(ValidationError, match="phase"):
+    with pytest.raises(ValidationError):
         CalibrationDataset.model_validate(seal_dataset(p))

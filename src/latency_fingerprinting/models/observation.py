@@ -31,7 +31,7 @@ from .support import (
     resolve_metric_support,
     trusted_registry,
 )
-from .validation_types import NonEmptyStr, ProvenanceKind, WindowPhase
+from .validation_types import NonEmptyStr, PassiveWindowPhase, ProvenanceKind
 
 MISSING_DIAGNOSTIC = "Missing source evidence."
 REJECTED_DIAGNOSTIC = "Rejected source evidence."
@@ -129,7 +129,7 @@ class Observation(RecordModel):
     window_id: NonEmptyStr
     comparison_case_id: NonEmptyStr
     context: ObservationContext
-    phase: WindowPhase
+    phase: PassiveWindowPhase
     provenance: ProvenanceKind
     registry: RegistryReference
     capture_method: CaptureMethodReference

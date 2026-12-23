@@ -70,7 +70,8 @@ def test_schema_additions_are_deterministic_and_old_schema_bytes_are_unchanged()
         assert render_schema(cls) == render_schema(cls)
         schema = json.loads(render_schema(cls))
         assert schema["additionalProperties"] is False
-        assert schema["properties"]["schema_version"]["const"].startswith("calibration-")
+        kind = "dataset" if cls is CalibrationDataset else "report"
+        assert schema["properties"]["schema_version"]["const"] == f"calibration-{kind}-v2"
 
 
 def test_review_subjects_must_exist_and_match_reference_kind():

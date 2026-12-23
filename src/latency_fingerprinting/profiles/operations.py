@@ -2,6 +2,7 @@
 dataset files.
 """
 
+from ..calibration.passive_run import feature_values
 from ..json_io import payload_hash
 from .evidence import InputSelection, SelectionCounts
 from .lifecycle import LifecycleReview
@@ -22,8 +23,8 @@ def _seal(payload):
 
 def _draft(policy):
     return dict(
-        schema_version="profile-snapshot-v1",
-        method_release="n7-profile-statistics-v1",
+        schema_version="profile-snapshot-v2",
+        method_release="passive-profile-statistics-v2",
         policy=policy.model_dump(mode="json"),
         source_report=None,
         inputs=[],
@@ -50,7 +51,7 @@ def create_profile_snapshot(policy):
 
 
 def _inspect_dataset(directory, **anchors):
-    # Lazy to keep importing models independent of observation and response inspector import cycles.
+    # Lazy to keep importing models independent of calibration inspector import cycles.
     from ..calibration.inspection import _inspect_calibration_snapshot
 
     return _inspect_calibration_snapshot(directory, **anchors)
@@ -77,6 +78,8 @@ def _build_profile_snapshot(
 
 def _fit_inspected_profile_snapshot(inspected, policy, *, parent=None):
     """Fit from one already inspected dataset; never reopen its source directory."""
+    if inspected.report.method_release != policy.calibration_method_release:
+        raise ValueError("profile policy and calibration method mismatch")
     reasons, _ = selection_reasons(inspected.report.entries)
     declarations = {e.entry_id: e for e in inspected.dataset.entries}
     records = {a.artifact_id: a.record for a in inspected.artifacts}
@@ -85,20 +88,13 @@ def _fit_inspected_profile_snapshot(inspected, policy, *, parent=None):
         codes = reasons[entry.entry_id]
         values = None
         if not codes:
-            # Do not touch .features/.observation on any unselected artifact.
+            # Never read values from an unselected run.
             record = records[declarations[entry.entry_id].artifact_id]
-            if (
-                record.policy.content_hash != policy.response_policy_hash
-                or record.observation.degraded_window.registry.model_dump(mode="json")
-                != policy.registry.model_dump(mode="json")
+            if record.windows[0].registry.model_dump(mode="json") != policy.registry.model_dump(
+                mode="json"
             ):
-                raise ValueError("profile source registry/policy mismatch")
-            values = {
-                name: record.features[name].normalized_value
-                if record.features[name].state == "eligible"
-                else None
-                for name in policy.feature_names
-            }
+                raise ValueError("passive profile registry mismatch")
+            values = feature_values(record)
         inputs.append(
             InputSelection.model_validate(
                 dict(

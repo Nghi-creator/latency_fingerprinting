@@ -169,12 +169,9 @@ def test_aggregate_raw_budget_is_enforced_before_artifact_read(tmp_path, monkeyp
 
 
 def test_aggregate_decoded_budget_is_enforced(tmp_path, monkeypatch):
-    p, files = case(controlled=True)
+    p, files = case()
     path = write(tmp_path, p, files)
-    # Raw gzip fits comfortably; its actual TAR expansion cannot fit this budget.
-    raw_size = sum(f.stat().st_size for f in path.iterdir())
-    assert len(gzip.decompress(files["experiment-a.tar.gz"])) > len(files["experiment-a.tar.gz"])
-    monkeypatch.setattr(inspection, "AGGREGATE_BYTES", raw_size)
+    monkeypatch.setattr(inspection, "AGGREGATE_BYTES", len(files["response-a.json"]) - 1)
     invalid(path)
 
 

@@ -5,33 +5,29 @@ from typing import Annotated, Literal
 from pydantic import Field, StrictBool, model_validator
 
 from ..calibration.contracts import check_json_size
+from ..config import FEATURE_COUNT
 from ..profiles.contracts import FeatureName, Finite
 from .contracts import MatchModel
-from .policy_release import (
-    approved_policy_payload,
-    current_policy_payload,
-    full_registry_passive_policy_payload,
-    passive_policy_payload,
-)
+from .policy_release import DIAGNOSTIC_FEATURES, SCORING_FEATURES, current_policy_payload
 
 
 class ProfileMatchPolicyEvaluation(MatchModel):
     accuracy: Literal["correct_groups_over_all_known_truth_groups"]
     automatic_tuning: StrictBool
     fold_candidate_inventory: Literal["original_training_keys"]
-    group_prediction: Literal["unanimous_nonduplicate_response_decisions"]
+    group_prediction: Literal["unanimous_nonduplicate_passive_run_decisions"]
     modes: Annotated[
         tuple[Literal["validation", "final_test", "leave_training_group_out"], ...],
         Field(max_length=3),
     ]
     refit: Literal["remove_whole_component_then_n7_statistics"]
     trust_promotion: StrictBool
-    truth_coverage: Literal["known_truth_groups_over_all_response_groups"]
+    truth_coverage: Literal["known_truth_groups_over_all_passive_run_groups"]
     truth_invalid_reasons: Annotated[
-        tuple[Literal["label_unverified", "effect_unverified", "binding_unverified"], ...],
+        tuple[Literal["label_unverified"], ...],
         Field(max_length=3),
     ]
-    unknown_rate: Literal["unknown_groups_over_all_response_groups"]
+    unknown_rate: Literal["unknown_groups_over_all_passive_run_groups"]
     voting_unit: Literal["one_n6_source_group"]
 
 
@@ -63,7 +59,7 @@ class ProfileMatchPolicyLimits(MatchModel):
 
 
 class ProfileMatchPolicyRegistry(MatchModel):
-    content_hash: Literal["sha256:50329d193303c271194b28e9164ae8627dd257d7620174c5ab136ba209864884"]
+    content_hash: str
     registry_version: Literal["latency-metrics-v2.0.0"]
 
 
@@ -87,7 +83,7 @@ class ProfileMatchPolicyScoring(MatchModel):
 
 
 class ProfileMatchPolicySource(MatchModel):
-    compatibility: Literal["n6_exact_partition_v1"]
+    compatibility: Literal["passive_context_v2"]
     exclude_duplicates: StrictBool
     label_use: Literal["evaluation_truth_only"]
     overlap: Literal["whole_n6_connected_component_and_receipts"]
@@ -99,43 +95,43 @@ class ProfileMatchPolicySource(MatchModel):
 
 
 class ProfileMatchPolicy(MatchModel):
-    calibration_method_release: Literal["n6-calibration-evidence-v1"]
+    calibration_method_release: Literal["passive-calibration-evidence-v2"]
     content_hash: str
     evaluation: ProfileMatchPolicyEvaluation
-    feature_names: Annotated[tuple[FeatureName, ...], Field(min_length=22, max_length=22)]
+    feature_names: Annotated[
+        tuple[FeatureName, ...], Field(min_length=FEATURE_COUNT, max_length=FEATURE_COUNT)
+    ]
     gates: ProfileMatchPolicyGates
     limits: ProfileMatchPolicyLimits
-    method_release: Literal["n8-profile-matching-v1"]
+    method_release: Literal["passive-profile-matching-v2"]
     operating_mode: Literal["offline_provisional"]
     parameter_provenance: Literal["software_provisional"]
     policy_id: str
-    policy_version: Literal["1.0.0", "1.1.0", "1.2.0", "1.3.0"]
+    policy_version: Literal["2.0.0"]
     scoring_feature_names: (
-        Annotated[tuple[FeatureName, ...], Field(min_length=12, max_length=12)] | None
+        Annotated[
+            tuple[FeatureName, ...],
+            Field(min_length=len(SCORING_FEATURES), max_length=len(SCORING_FEATURES)),
+        ]
+        | None
     ) = Field(default=None, exclude_if=lambda value: value is None)
     diagnostic_feature_names: (
-        Annotated[tuple[FeatureName, ...], Field(min_length=10, max_length=10)] | None
+        Annotated[
+            tuple[FeatureName, ...],
+            Field(min_length=len(DIAGNOSTIC_FEATURES), max_length=len(DIAGNOSTIC_FEATURES)),
+        ]
+        | None
     ) = Field(default=None, exclude_if=lambda value: value is None)
-    profile_method_release: Literal["n7-profile-statistics-v1"]
-    profile_policy_hash: Literal[
-        "sha256:8e805ffb205e7808559c0eac30d286f3395f006c358b100aef1e95fc705ec641"
-    ]
+    profile_method_release: Literal["passive-profile-statistics-v2"]
+    profile_policy_hash: str
     registry: ProfileMatchPolicyRegistry
-    response_policy_hash: Literal[
-        "sha256:96457b318cc714f3d9d0d63a35b12548f6e030b10057b2c8e5a3a77e352fe1af"
-    ]
-    schema_version: Literal["profile-match-policy-v1"]
+    schema_version: Literal["profile-match-policy-v2"]
     scoring: ProfileMatchPolicyScoring
     source: ProfileMatchPolicySource
 
     @model_validator(mode="after")
     def approved(self):
-        if self.model_dump(mode="json") not in (
-            approved_policy_payload(),
-            passive_policy_payload(),
-            full_registry_passive_policy_payload(),
-            current_policy_payload(),
-        ):
+        if self.model_dump(mode="json") != current_policy_payload():
             raise ValueError("profile match policy is not an approved release")
         check_json_size(self)
         return self
