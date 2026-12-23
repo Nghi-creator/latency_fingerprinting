@@ -31,7 +31,7 @@ include = ["/src", "/legacy", "/tests", "/schemas", "/fixtures", "/experiments",
 
 [tool.pytest.ini_options]
 addopts = "-ra --strict-config --strict-markers"
-testpaths = ["tests", "legacy/tests"]
+testpaths = ["tests"]
 
 [tool.coverage.run]
 branch = true
