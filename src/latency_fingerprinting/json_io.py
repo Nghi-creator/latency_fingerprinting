@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import os
@@ -22,6 +23,16 @@ def canonical_json(model: BaseModel) -> str:
 
     payload = model.model_dump(mode="json", by_alias=True)
     return json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
+
+
+def canonical_payload_bytes(payload: dict) -> bytes:
+    return (
+        json.dumps(payload, sort_keys=True, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
+    ).encode("utf-8")
+
+
+def payload_hash(payload: dict) -> str:
+    return "sha256:" + hashlib.sha256(canonical_payload_bytes(payload)).hexdigest()
 
 
 def _reject_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
@@ -84,6 +95,47 @@ def strict_json_loads(text: str) -> Any:
         raise ValueError("JSON nesting exceeds the decoder's safe limit") from error
 
 
+def decode_bounded_json(data):
+    """Read previously bounded JSON bytes or text using the artifact depth limit."""
+    if isinstance(data, (bytes, bytearray)):
+        if len(data) > MAX_CONTRACT_JSON_BYTES:
+            raise ValueError("trace JSON exceeds byte limit")
+        data = data.decode("utf-8")
+    if not isinstance(data, str):
+        raise ValueError("trace JSON must be text or UTF-8 bytes")
+    if len(data.encode("utf-8")) > MAX_CONTRACT_JSON_BYTES:
+        raise ValueError("trace JSON exceeds byte limit")
+    depth, quoted, escaped = 0, False, False
+    for char in data:
+        if quoted:
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == '"':
+                quoted = False
+        elif char == '"':
+            quoted = True
+        elif char in "[{":
+            depth += 1
+            if depth > 32:
+                raise ValueError("trace JSON exceeds depth 32")
+        elif char in "]}":
+            depth -= 1
+    return strict_json_loads(data)
+
+
+def read_bounded_file(source, maximum):
+    """Read bounded bytes from an already-open regular file."""
+    metadata = os.fstat(source.fileno())
+    if not stat.S_ISREG(metadata.st_mode) or metadata.st_size > maximum:
+        raise ValueError("input must be a bounded regular file")
+    payload = source.read(maximum + 1)
+    if len(payload) > maximum:
+        raise ValueError("input exceeds byte limit")
+    return payload
+
+
 def read_bounded_text(
     path: Path,
     *,
@@ -129,10 +181,14 @@ def load_model_file(path: Path, model: type[ModelT]) -> ModelT:
 
 __all__ = [
     "canonical_json",
+    "decode_bounded_json",
+    "canonical_payload_bytes",
+    "payload_hash",
     "MAX_CONTRACT_JSON_BYTES",
     "MAX_JSON_NESTING_DEPTH",
     "load_json_file",
     "load_model_file",
+    "read_bounded_file",
     "read_bounded_text",
     "strict_json_loads",
 ]

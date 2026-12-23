@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pydantic import Field, JsonValue, model_validator
 
-from .common import (
+from .validation_types import (
     ContractModel,
     NonEmptyStr,
     json_values_equal,

@@ -1,6 +1,6 @@
 """Reconstruct every profile and denominator from selected immutable input values."""
 
-from ..analytical.policy_release import payload_hash
+from ..json_io import payload_hash
 from .arithmetic import candidate_support, feature_statistics, median
 from .policy_release import FEATURE_NAMES
 from .selection import selection_reasons
@@ -10,7 +10,7 @@ def reconstruct(report, inputs, policy_hash):
     entries = report.entries
     reasons, mixed = selection_reasons(entries)
     if tuple(item.entry_id for item in inputs) != tuple(entry.entry_id for entry in entries):
-        raise ValueError("profile input inventory disagrees with N6 report")
+        raise ValueError("profile input inventory disagrees with calibration report")
     vectors, selected = {}, []
     for entry, item in zip(entries, inputs, strict=True):
         if list(item.reason_codes) != reasons[entry.entry_id]:
@@ -20,7 +20,7 @@ def reconstruct(report, inputs, policy_hash):
                 sum(value is not None for value in item.feature_values.values())
                 != entry.eligible_feature_count
             ):
-                raise ValueError("selected feature count disagrees with N6")
+                raise ValueError("selected feature count disagrees with the calibration report")
             vectors[entry.entry_id] = item.feature_values
             selected.append(entry)
     profiles = fit_profiles(report, selected, vectors, policy_hash)
@@ -29,10 +29,10 @@ def reconstruct(report, inputs, policy_hash):
         selected_entries=len(selected),
         excluded_entries=len(entries) - len(selected),
         selected_groups=len({entry.group_id for entry in selected}),
-        baseline_entries=sum(e.input_kind == "healthy_window" for e in entries),
         missing_entries=sum(e.input_kind == "missing" for e in entries),
-        heldout_response_entries=sum(
-            e.input_kind == "response" and e.role in ("validation", "final_test") for e in entries
+        heldout_run_entries=sum(
+            e.input_kind == "passive_run" and e.role in ("validation", "final_test")
+            for e in entries
         ),
         mixed_label_groups=len(mixed),
     )
@@ -40,14 +40,14 @@ def reconstruct(report, inputs, policy_hash):
 
 
 def fit_profiles(report, selected, vectors, policy_hash):
-    """Shared internal N7 fitting over already selected bounded entries and vectors."""
+    """Shared internal profile fitting over already selected bounded entries and vectors."""
     entries = report.entries
     profiles = []
     keys = sorted(
         {
             (entry.partition_id, entry.label)
             for entry in entries
-            if entry.input_kind == "response"
+            if entry.input_kind == "passive_run"
             and entry.role == "training"
             and entry.label is not None
         }

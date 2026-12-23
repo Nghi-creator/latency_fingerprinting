@@ -21,7 +21,7 @@ from latency_fingerprinting.models import (
     MetricDefinition,
     MetricSeriesStatus,
     MetricSeriesSummary,
-    WindowPhase,
+    PassiveWindowPhase,
 )
 
 RATE = get_metric_definition("client.frames_decoded_rate_fps")
@@ -394,7 +394,7 @@ def test_sanitized_bundle_counter_pairs_have_identical_interval_evidence():
     bundle = load_pixelated_measurement_samples(
         fixture / "valid-v2",
         context=load_model_file(fixture / "context-v2.json", ContextKey),
-        phase=WindowPhase.DEGRADED,
+        phase=PassiveWindowPhase.DEGRADED,
         comparison_case_id="controlled-case-001",
     )
     summaries = []

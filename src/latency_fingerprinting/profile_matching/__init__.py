@@ -1,4 +1,4 @@
-"""N8 provisional matching, offline evaluation and immutable standalone roots."""
+"""Provisional profile matching, offline evaluation and immutable standalone roots."""
 
 from .models import ProfileEvaluationResult, ProfileMatchResult
 from .policy import ProfileMatchPolicy

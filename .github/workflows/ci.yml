@@ -83,37 +83,11 @@ jobs:
 
       - name: Lint and formatting
         run: |
-          ruff check .
-          ruff format --check .
-
-      - name: Reproduce pinned N4 stage traces and independent expectations
-        run: |
-          python -m tests.observability.check_reproduction
-          python -m tests.observability.check_browser_execution
-
-      - name: Reproduce pinned N5 experiments and independent expectations
-        run: python -m tests.scenarios.check_reproduction
-
-      - name: Reproduce pinned N6 calibration evidence and independent expectations
-        run: python -m tests.calibration.check_reproduction
-
-      - name: Reproduce pinned N7 profiles and independent expectations
-        run: python -m tests.profiles.check_reproduction
-
-      - name: Reproduce pinned N8 matching and independent expectations
-        run: python -m tests.profile_matching.check_reproduction
-
-      - name: Reproduce pinned N9 passive gate and independent expectations
-        run: python -m tests.passive_gating.check_reproduction
-
-      - name: Reproduce pinned N11 offline evaluation and independent expectations
-        run: python -m tests.evaluation.support.check_reproduction
-
-      - name: Verify published interim N11 results
-        run: python experiments/n11/receiver-ack-baseline-v1/verify_results.py
+          ruff check src tests
+          ruff format --check src tests
 
       - name: Verify isolated installed wheel
-        run: python -m tests.packaging.check_wheel
+        run: python -m tests.check_wheel
 
       - name: Check installed dependencies
         run: python -m pip check
@@ -124,45 +98,10 @@ jobs:
       - name: Check canonical metric registry
         run: python -m latency_fingerprinting export-metric-registry --output schemas/measurement/metric-registry-v1.json --check
 
-      - name: Check synthetic fixture drift
-        run: >-
-          python -c "from latency_fingerprinting.p0.synthetic import fixture_drift;
-          assert fixture_drift() == {}"
-
       - name: Check N1 arithmetic fixture drift
         run: >-
           python -c "from tests.measurement.fixture_cases import fixture_drift;
           assert fixture_drift() == {}"
-
-      - name: Reproduce pinned N1 registry and shadow report
-        run: python -m tests.measurement.check_reproduction
-
-      - name: Reproduce pinned N2 observation fixtures
-        run: python -m tests.observation_v2.check_reproduction
-
-      - name: Reproduce pinned N3 analytical fixtures and independent expectations
-        run: python -m tests.analytical.check_reproduction
-
-      - name: Validate controlled-real P0 artifacts
-        run: |
-          python -m latency_fingerprinting validate legacy/experiments/p0/controlled-run-001/observation.json > /dev/null
-          python -m latency_fingerprinting validate legacy/experiments/p0/controlled-run-001/match-result.json > /dev/null
-          python -m latency_fingerprinting validate legacy/experiments/p0/controlled-run-001/fingerprint.json > /dev/null
-          python -m latency_fingerprinting validate legacy/experiments/p0/controlled-run-002/observation.json > /dev/null
-          python -m latency_fingerprinting validate legacy/experiments/p0/controlled-run-002/match-result.json > /dev/null
-
-      - name: Check run 001 seed fingerprint drift
-        run: python legacy/experiments/p0/controlled-run-001/record_seed_fingerprint.py --check
-
-      - name: Reproduce run 002 match result
-        run: |
-          python -m latency_fingerprinting match \
-            legacy/experiments/p0/controlled-run-002/observation.json \
-            --fingerprints legacy/experiments/p0/controlled-run-001 \
-            > /tmp/controlled-run-002-match-result.json
-          cmp \
-            legacy/experiments/p0/controlled-run-002/match-result.json \
-            /tmp/controlled-run-002-match-result.json
 
   coverage:
     # Preserve the existing required check names and fail if any prerequisite fails.

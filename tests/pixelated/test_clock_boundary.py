@@ -2,8 +2,8 @@
 
 import pytest
 
+from latency_fingerprinting.adapters.pixelated_bundle import _validate_source_sequence
 from latency_fingerprinting.adapters.pixelated_bundle_common import PixelatedBundleError
-from latency_fingerprinting.adapters.pixelated_bundle_v2 import _validate_source_sequence
 from latency_fingerprinting.adapters.pixelated_measurement_samples import _timestamps
 
 

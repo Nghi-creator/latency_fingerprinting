@@ -3,6 +3,8 @@
 import math
 from fractions import Fraction
 
+from .policy_release import FEATURE_COUNT, PROFILE_GATES
+
 
 def _number(value):
     if type(value) not in (float, int) or (type(value) is int and value.bit_length() > 1024):
@@ -65,9 +67,14 @@ def feature_statistics(group_values, denominator):
     reasons = []
     if not values:
         reasons.append("missing_measurements")
-    if len(values) < 5:
+    if len(values) < PROFILE_GATES["minimum_feature_groups"]:
         reasons.append("insufficient_group_support")
-    if denominator == 0 or len(values) * 5 < denominator * 4:
+    availability_gate = PROFILE_GATES["minimum_feature_availability"]
+    if (
+        denominator == 0
+        or len(values) * availability_gate["denominator"]
+        < denominator * availability_gate["numerator"]
+    ):
         reasons.append("insufficient_availability")
     if dispersion == 0:
         reasons.append("zero_dispersion")
@@ -87,19 +94,20 @@ def candidate_support(groups, active):
         type(groups) is not int
         or type(active) is not int
         or not 0 <= groups <= 256
-        or not 0 <= active <= 22
+        or not 0 <= active <= FEATURE_COUNT
     ):
         raise ValueError("invalid_profile_arithmetic")
     reasons = []
-    if groups < 5:
+    if groups < PROFILE_GATES["minimum_training_groups"]:
         reasons.append("insufficient_training_groups")
-    if active < 17:
+    if active < PROFILE_GATES["minimum_active_features"]:
         reasons.append("insufficient_active_features")
-    if active * 4 < 22 * 3:
+    coverage_gate = PROFILE_GATES["minimum_active_coverage"]
+    if active * coverage_gate["denominator"] < FEATURE_COUNT * coverage_gate["numerator"]:
         reasons.append("insufficient_active_coverage")
     return dict(
         state="rejected" if reasons else "provisional",
         reason_codes=reasons,
         active_feature_count=active,
-        active_feature_coverage=ratio(active, 22),
+        active_feature_coverage=ratio(active, FEATURE_COUNT),
     )

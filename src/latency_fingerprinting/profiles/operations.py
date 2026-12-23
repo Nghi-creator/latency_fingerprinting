@@ -1,6 +1,9 @@
-"""Explicit immutable N7 revisions; linked fitting always inspects actual N6 files."""
+"""Explicit immutable profile snapshot revisions; linked fitting always inspects the calibration
+dataset files.
+"""
 
-from ..analytical.policy_release import payload_hash
+from ..calibration.passive_run import feature_values
+from ..json_io import payload_hash
 from .evidence import InputSelection, SelectionCounts
 from .lifecycle import LifecycleReview
 from .policy import ProfilePolicy
@@ -20,8 +23,8 @@ def _seal(payload):
 
 def _draft(policy):
     return dict(
-        schema_version="profile-snapshot-v1",
-        method_release="n7-profile-statistics-v1",
+        schema_version="profile-snapshot-v2",
+        method_release="passive-profile-statistics-v2",
         policy=policy.model_dump(mode="json"),
         source_report=None,
         inputs=[],
@@ -48,7 +51,7 @@ def create_profile_snapshot(policy):
 
 
 def _inspect_dataset(directory, **anchors):
-    # Lazy to keep importing models independent of N2/N3 inspector import cycles.
+    # Lazy to keep importing models independent of calibration inspector import cycles.
     from ..calibration.inspection import _inspect_calibration_snapshot
 
     return _inspect_calibration_snapshot(directory, **anchors)
@@ -57,7 +60,7 @@ def _inspect_dataset(directory, **anchors):
 def _build_profile_snapshot(
     directory, policy, *, parent=None, expected_split_id=None, expected_dataset_content_hash=None
 ):
-    """Return snapshot plus the actual pinned N6 root identity for output protection."""
+    """Return snapshot plus the actual pinned calibration root identity for output protection."""
     policy = ProfilePolicy.model_validate(policy)
     if parent is not None:
         parent = ProfileSnapshot.model_validate(parent)
@@ -74,7 +77,9 @@ def _build_profile_snapshot(
 
 
 def _fit_inspected_profile_snapshot(inspected, policy, *, parent=None):
-    """Fit from one already inspected N6 object; never reopen its source directory."""
+    """Fit from one already inspected dataset; never reopen its source directory."""
+    if inspected.report.method_release != policy.calibration_method_release:
+        raise ValueError("profile policy and calibration method mismatch")
     reasons, _ = selection_reasons(inspected.report.entries)
     declarations = {e.entry_id: e for e in inspected.dataset.entries}
     records = {a.artifact_id: a.record for a in inspected.artifacts}
@@ -83,20 +88,13 @@ def _fit_inspected_profile_snapshot(inspected, policy, *, parent=None):
         codes = reasons[entry.entry_id]
         values = None
         if not codes:
-            # Do not touch .features/.observation on any unselected artifact.
+            # Never read values from an unselected run.
             record = records[declarations[entry.entry_id].artifact_id]
-            if (
-                record.policy.content_hash != policy.response_policy_hash
-                or record.observation.degraded_window.registry.model_dump(mode="json")
-                != policy.registry.model_dump(mode="json")
+            if record.windows[0].registry.model_dump(mode="json") != policy.registry.model_dump(
+                mode="json"
             ):
-                raise ValueError("profile source registry/policy mismatch")
-            values = {
-                name: record.features[name].normalized_value
-                if record.features[name].state == "eligible"
-                else None
-                for name in policy.feature_names
-            }
+                raise ValueError("passive profile registry mismatch")
+            values = feature_values(record)
         inputs.append(
             InputSelection.model_validate(
                 dict(
@@ -130,7 +128,7 @@ def _fit_inspected_profile_snapshot(inspected, policy, *, parent=None):
 def build_profile_snapshot(
     directory, policy, *, parent=None, expected_split_id=None, expected_dataset_content_hash=None
 ):
-    """Inspect bounded N6 artifacts; fit only selected training source-group votes."""
+    """Inspect bounded calibration artifacts; fit only selected training source-group votes."""
     try:
         return _build_profile_snapshot(
             directory,

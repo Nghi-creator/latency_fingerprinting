@@ -22,7 +22,7 @@ from latency_fingerprinting.models import (
     MetricDefinition,
     MetricSeriesStatus,
     MetricSeriesSummary,
-    WindowPhase,
+    PassiveWindowPhase,
 )
 
 DEFINITION = get_metric_definition("transport.jitter_ms")
@@ -312,7 +312,7 @@ def test_sanitized_bundle_gauges_use_the_same_sample_median_in_shadow() -> None:
     bundle = load_pixelated_measurement_samples(
         fixture / "valid-v2",
         context=load_model_file(fixture / "context-v2.json", ContextKey),
-        phase=WindowPhase.DEGRADED,
+        phase=PassiveWindowPhase.DEGRADED,
         comparison_case_id="controlled-case-001",
     )
     for name, expected in (

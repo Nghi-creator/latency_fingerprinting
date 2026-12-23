@@ -1,0 +1,69 @@
+{
+  "calibration_method_release": "passive-calibration-evidence-v2",
+  "feature_names": [
+    "client.available_incoming_bitrate_kbps",
+    "client.decode_time_mean_ms",
+    "client.frames_decoded_rate_fps",
+    "client.frames_dropped_rate_fps",
+    "client.freeze_count_rate_per_min",
+    "client.freeze_duration_rate_ms_per_s",
+    "client.jitter_buffer_delay_mean_ms",
+    "client.received_bitrate_kbps",
+    "client.received_fps",
+    "encoder.frames_dropped_rate_fps",
+    "encoder.frames_in_rate_fps",
+    "encoder.frames_out_rate_fps",
+    "encoder.queue_level_buffers",
+    "host.camera_cpu_percent",
+    "host.camera_rss_mib",
+    "host.game_cpu_percent",
+    "host.game_rss_mib",
+    "host.node_cpu_percent",
+    "host.node_rss_mib",
+    "transport.jitter_ms",
+    "transport.packets_lost_rate_per_s",
+    "transport.round_trip_time_ms"
+  ],
+  "gates": {
+    "minimum_active_coverage": {
+      "denominator": 4,
+      "numerator": 3
+    },
+    "minimum_active_features": 17,
+    "minimum_feature_availability": {
+      "denominator": 5,
+      "numerator": 4
+    },
+    "minimum_feature_groups": 5,
+    "minimum_training_groups": 5
+  },
+  "method_release": "passive-profile-statistics-v2",
+  "parameter_provenance": "software_provisional",
+  "policy_version": "2.0.0",
+  "schema_version": "profile-policy-v2",
+  "selection": {
+    "exclude_duplicates": true,
+    "input_kind": "passive_run",
+    "mixed_group_labels": "exclude_partition_group",
+    "partition_method": "passive_context_v2",
+    "require_n6_eligible": true,
+    "role": "training"
+  },
+  "statistics": {
+    "absolute_deviation": "exact_binary64_difference_round_once",
+    "center": "median",
+    "computed_zero": "positive_zero",
+    "dispersion": "raw_mad",
+    "dispersion_floor": null,
+    "empty_feature": "unavailable",
+    "even_median": "exact_binary64_midpoint_round_once",
+    "finite_arithmetic": "reject_unrepresentable",
+    "nonzero_to_zero": "reject",
+    "within_group": "median",
+    "zero_dispersion": "exclude"
+  },
+  "weights": {
+    "excluded": 0.0,
+    "supported": 1.0
+  }
+}

@@ -26,15 +26,12 @@ dev = [
 [tool.hatch.build.targets.wheel]
 packages = ["src/latency_fingerprinting"]
 
-[tool.hatch.build.targets.wheel.force-include]
-"legacy/src/latency_fingerprinting/p0" = "latency_fingerprinting/p0"
-
 [tool.hatch.build.targets.sdist]
 include = ["/src", "/legacy", "/tests", "/schemas", "/fixtures", "/experiments", "/docs", "/README.md", "/pyproject.toml"]
 
 [tool.pytest.ini_options]
 addopts = "-ra --strict-config --strict-markers"
-testpaths = ["tests", "legacy/tests"]
+testpaths = ["tests"]
 
 [tool.coverage.run]
 branch = true

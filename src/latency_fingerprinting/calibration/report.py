@@ -4,7 +4,8 @@ from typing import Annotated, Literal
 
 from pydantic import Field, StrictBool, model_validator
 
-from ..analytical.policy_release import payload_hash
+from ..config import FEATURE_COUNT, PROFILE_GATES
+from ..json_io import payload_hash
 from .contracts import (
     REASONS,
     Alias,
@@ -55,7 +56,7 @@ class EntryInspection(CalibrationModel):
     eligible: StrictBool
     reason_codes: Annotated[tuple[Reason, ...], Field(max_length=len(REASONS))]
     representative_entry_id: Alias
-    eligible_feature_count: Annotated[int, Field(strict=True, ge=0, le=22)] | None
+    eligible_feature_count: Annotated[int, Field(strict=True, ge=0, le=FEATURE_COUNT)] | None
 
     @model_validator(mode="after")
     def consistency(self):
@@ -78,23 +79,11 @@ class EntryInspection(CalibrationModel):
             raise ValueError("measured evidence requires group, role and partition")
         if "missing_measurements" in self.reason_codes:
             raise ValueError("measured entry cannot claim missing input")
-        response = self.input_kind == "response"
-        if response != (self.eligible_feature_count is not None):
-            raise ValueError("only responses retain analytical feature counts")
-        if not response and (
-            self.label not in (None, "healthy")
-            or {"confounded_response", "insufficient_response_features"} & set(self.reason_codes)
+        if self.eligible_feature_count is None or (
+            (self.eligible_feature_count < PROFILE_GATES["minimum_active_features"])
+            != ("insufficient_passive_features" in self.reason_codes)
         ):
-            raise ValueError("healthy baseline cannot claim response evidence")
-        if response and (
-            "baseline_invalid" in self.reason_codes
-            or ("confounded_response" in self.reason_codes and self.eligible_feature_count != 0)
-            or (
-                self.eligible_feature_count < 17
-                and "insufficient_response_features" not in self.reason_codes
-            )
-        ):
-            raise ValueError("response feature support contradicts eligibility")
+            raise ValueError("passive feature support contradicts eligibility")
         if self.label is None and "label_unverified" not in self.reason_codes:
             raise ValueError("missing label requires unverified support")
         if (self.role == "engineering") != ("engineering_only" in self.reason_codes):
@@ -138,7 +127,7 @@ class CalibrationCounts(EvidenceCounts):
 
 class PartitionInspection(CalibrationModel):
     partition_id: PartitionID
-    input_kind: Literal["response", "healthy_window"]
+    input_kind: Literal["passive_run"]
     retained_entries: Count
     eligible_entries: Count
     eligible_groups: Count
@@ -154,7 +143,7 @@ class PartitionInspection(CalibrationModel):
 
 
 class CalibrationReport(CalibrationModel):
-    schema_version: Literal["calibration-report-v1"]
+    schema_version: Literal["calibration-report-v2"]
     method_release: Release
     report_id: ReportID
     dataset_id: DatasetID

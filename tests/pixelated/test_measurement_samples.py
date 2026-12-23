@@ -12,14 +12,17 @@ import pytest
 from latency_fingerprinting.adapters import pixelated_bundle_io as bundle_io
 from latency_fingerprinting.adapters import pixelated_measurement_samples as extraction
 from latency_fingerprinting.adapters.pixelated_bundle_common import PixelatedBundleError
-from latency_fingerprinting.models import ContextKey, WindowPhase
+from latency_fingerprinting.models import ContextKey, PassiveWindowPhase
 
-from .support import VALID_BUNDLE, VALID_V2_BUNDLE, copy_v2_bundle, write_tar
+from .support import VALID_V2_BUNDLE, copy_v2_bundle, write_tar
 
 
 def load(path: Path, context: ContextKey) -> extraction.PixelatedMeasurementSamples:
     return extraction.load_pixelated_measurement_samples(
-        path, phase=WindowPhase.DEGRADED, comparison_case_id="controlled-case-001", context=context
+        path,
+        phase=PassiveWindowPhase.DEGRADED,
+        comparison_case_id="controlled-case-001",
+        context=context,
     )
 
 
@@ -46,13 +49,13 @@ def edit_json(bundle: Path, filename: str, edit) -> None:
 def test_all_sources_extract_raw_samples_with_original_rows_and_no_aggregation(
     context_v2: ContextKey, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from latency_fingerprinting.p0.adapters import pixelated_bundle_metrics
+    from latency_fingerprinting.measurement import aggregation
 
     def no_aggregation(*args: object, **kwargs: object) -> None:
         pytest.fail("raw extraction must not aggregate")
 
-    for name in ("mapped_metrics", "counter_metrics", "engine_metrics", "_aggregate"):
-        monkeypatch.setattr(pixelated_bundle_metrics, name, no_aggregation)
+    for name in ("aggregate_gauge", "aggregate_counter"):
+        monkeypatch.setattr(aggregation, name, no_aggregation)
     result = load(VALID_V2_BUNDLE, context_v2)
     assert len(result.series) == 31
     expectations = {
@@ -104,17 +107,6 @@ def test_bundle_is_read_once_and_counter_pairs_share_immutable_samples(
         rate.metric_name = "changed"
     with pytest.raises(FrozenInstanceError):
         result.clock_provenance = "monotonic"
-
-
-def test_v1_missing_engine_sources_and_optional_browser_fields_stay_explicit(
-    context: ContextKey,
-) -> None:
-    result = load(VALID_BUNDLE, context)
-    assert result.series["host.node_cpu_percent"].samples == ()
-    assert result.series["host.node_cpu_percent"].missing_reason
-    frames = result.series["client.frames_decoded_rate_fps"]
-    assert len(frames.samples) == 3
-    assert all(sample.value is None and sample.missing_reason for sample in frames.samples)
 
 
 @pytest.mark.parametrize(
@@ -342,14 +334,20 @@ def test_duplicate_json_and_directory_links_remain_rejected(
         load(bundle, context_v2)
 
 
-def test_context_and_request_validation_guards(context_v2: ContextKey, context: ContextKey) -> None:
+def test_context_and_request_validation_guards(context_v2: ContextKey) -> None:
     with pytest.raises(PixelatedBundleError, match="comparison_case_id cannot be empty"):
         extraction.load_pixelated_measurement_samples(
-            VALID_V2_BUNDLE, phase=WindowPhase.DEGRADED, comparison_case_id=" ", context=context_v2
+            VALID_V2_BUNDLE,
+            phase=PassiveWindowPhase.DEGRADED,
+            comparison_case_id=" ",
+            context=context_v2,
         )
-    with pytest.raises(PixelatedBundleError, match="pixelatedBundleSchema disagrees"):
+    context = context_v2.model_copy(
+        update={"versions": {**context_v2.versions, "pixelatedBundleSchema": "1"}}
+    )
+    with pytest.raises(PixelatedBundleError, match="requires bundle schema 2"):
         load(VALID_V2_BUNDLE, context)
-    with pytest.raises(PixelatedBundleError, match="requires pixelatedBundleSchema"):
+    with pytest.raises(PixelatedBundleError, match="requires bundle schema 2"):
         load(VALID_V2_BUNDLE, context_v2.model_copy(update={"versions": {}}))
     with pytest.raises(PixelatedBundleError, match="workload identity disagrees"):
         load(VALID_V2_BUNDLE, context_v2.model_copy(update={"workload_id": "different"}))

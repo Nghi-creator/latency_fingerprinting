@@ -1,4 +1,4 @@
-"""Bounded immutable primitives for additive N7 policy/snapshot models."""
+"""Bounded immutable primitives for additive profile policy/snapshot models."""
 
 from collections.abc import Mapping
 from types import MappingProxyType
@@ -7,21 +7,24 @@ from typing import Annotated, Literal
 from pydantic import Field, field_serializer, field_validator
 
 from ..calibration.contracts import exact_string
-from ..observability.contracts import TraceModel
+from ..config import FEATURE_COUNT
+from ..contracts import ArtifactModel
 from .policy_release import FEATURE_NAMES
 
-RELEASE = "n7-profile-statistics-v1"
+RELEASE = "passive-profile-statistics-v2"
 FeatureName = Literal[*FEATURE_NAMES]
 ProfileID = exact_string(r"profile-[a-f0-9]{64}")
 PolicyID = exact_string(r"profile-policy-[a-f0-9]{64}")
 SnapshotID = exact_string(r"profile-snapshot-[a-f0-9]{64}")
 Finite = Annotated[float, Field(strict=True, allow_inf_nan=False)]
-FeatureCount = Annotated[int, Field(strict=True, ge=0, le=22)]
+FeatureCount = Annotated[int, Field(strict=True, ge=0, le=FEATURE_COUNT)]
+# Keep the serialized spelling for existing profile snapshots.
+calibration_excluded = "n6_excluded"
+
 SELECTION_REASONS = (
     "missing_measurements",
-    "baseline_only",
     "not_training",
-    "n6_excluded",
+    calibration_excluded,
     "duplicate_evidence",
     "unknown_label",
     "mixed_group_labels",
@@ -39,9 +42,9 @@ CANDIDATE_REASONS = (
 )
 
 
-class ProfileModel(TraceModel):
+class ProfileModel(ArtifactModel):
     collection_limits = {
-        "feature_names": 22,
+        "feature_names": FEATURE_COUNT,
         "inputs": 256,
         "profiles": 256,
         "reason_codes": 7,
@@ -56,7 +59,11 @@ class ProfileModel(TraceModel):
     def bound_maps(cls, value):
         if value is None:
             return value
-        if not isinstance(value, Mapping) or len(value) != 22 or set(value) != set(FEATURE_NAMES):
+        if (
+            not isinstance(value, Mapping)
+            or len(value) != FEATURE_COUNT
+            or set(value) != set(FEATURE_NAMES)
+        ):
             raise ValueError("profile maps require the exact feature inventory")
         return dict(value)
 

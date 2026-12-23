@@ -477,6 +477,14 @@
       "title": "MetricUnit",
       "type": "string"
     },
+    "PassiveWindowPhase": {
+      "enum": [
+        "baseline",
+        "degraded"
+      ],
+      "title": "PassiveWindowPhase",
+      "type": "string"
+    },
     "ProvenanceKind": {
       "enum": [
         "synthetic",
@@ -513,10 +521,7 @@
         "bundleSchemaVersion": {
           "anyOf": [
             {
-              "enum": [
-                "1",
-                "2"
-              ],
+              "const": "2",
               "type": "string"
             },
             {
@@ -944,16 +949,6 @@
       "title": "WindowClock",
       "type": "object"
     },
-    "WindowPhase": {
-      "enum": [
-        "baseline",
-        "degraded",
-        "relief",
-        "recovery"
-      ],
-      "title": "WindowPhase",
-      "type": "string"
-    },
     "WindowValidityV2": {
       "additionalProperties": false,
       "properties": {
@@ -1037,7 +1032,7 @@
       "type": "object"
     },
     "phase": {
-      "$ref": "#/$defs/WindowPhase"
+      "$ref": "#/$defs/PassiveWindowPhase"
     },
     "provenance": {
       "$ref": "#/$defs/ProvenanceKind"

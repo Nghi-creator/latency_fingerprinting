@@ -1,0 +1,6 @@
+{
+  "heldout_runs_per_condition": 3,
+  "warmup_ms": 15000,
+  "window_count": 6,
+  "window_duration_ms": 10000
+}

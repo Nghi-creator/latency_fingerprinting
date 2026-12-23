@@ -257,7 +257,7 @@ def test_wraparound_can_only_be_declared_with_a_width(bits: int) -> None:
 @pytest.mark.parametrize("kind", ["event_count", "derived"])
 def test_unimplemented_kinds_are_reserved(kind: str) -> None:
     assert MetricKind(kind).value == kind
-    with pytest.raises(ValidationError, match="reserved beyond N1"):
+    with pytest.raises(ValidationError, match="not supported by this measurement version"):
         MetricDefinition.model_validate(gauge_payload(kind=kind))
 
 

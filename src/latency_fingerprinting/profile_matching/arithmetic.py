@@ -1,7 +1,9 @@
-"""Exact bounded binary64 N8 arithmetic; each declared stage rounds once."""
+"""Exact bounded binary64 profile matching arithmetic; each declared stage rounds once."""
 
 import math
 from fractions import Fraction
+
+from ..config import FEATURE_COUNT
 
 
 def number(value):
@@ -38,7 +40,7 @@ def standardize(value, scale):
 
 
 def mean(values):
-    if not isinstance(values, (list, tuple)) or not 1 <= len(values) <= 22:
+    if not isinstance(values, (list, tuple)) or not 1 <= len(values) <= FEATURE_COUNT:
         raise ValueError("invalid_profile_match_arithmetic")
     values = [number(v) for v in values]
     if any(v < 0 for v in values):

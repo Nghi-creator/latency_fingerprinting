@@ -2,22 +2,16 @@
 
 import hashlib
 import os
-import tarfile
-import tempfile
-import zlib
 from dataclasses import dataclass
 from pathlib import Path
 
-from ..analytical.policy_release import canonical_payload_bytes, payload_hash
-from ..models.analytical_response_v2 import AnalyticalResponseV2
-from ..models.observation_v2 import ObservationWindowV2
-from ..observability.json import decode_trace_json
-from ..scenarios.bundle_io import read_members
-from ..scenarios.inspect import _inspect_experiment_members
+from ..config import PROFILE_GATES
+from ..json_io import canonical_payload_bytes, decode_bounded_json, payload_hash
 from .bundle_io import DatasetSnapshot
-from .contracts import AGGREGATE_BYTES, ARCHIVE_BYTES, REASONS, RELEASE, ROLES
+from .contracts import AGGREGATE_BYTES, REASONS, ROLES
 from .dataset import CalibrationDataset
 from .lineage import validate_calibration_lineage
+from .passive_run import PassiveRun, feature_values
 from .records import label_reasons, partition_id, semantic_identity, verify_bindings, windows
 from .report import CalibrationReport, _counts
 
@@ -69,7 +63,7 @@ def _inspect_calibration_snapshot(
             tuple(ValidatedArtifact(identifier, record) for identifier, record in records.items()),
             frozenset(snapshot.file_identities),
         ), (metadata.st_dev, metadata.st_ino)
-    except (OSError, ValueError, TypeError, KeyError, EOFError, tarfile.TarError, zlib.error):
+    except (OSError, ValueError, TypeError, KeyError, EOFError):
         raise ValueError("invalid_calibration_dataset") from None
     finally:
         if snapshot is not None:
@@ -89,31 +83,10 @@ def _records(snapshot):
         ):
             raise ValueError("calibration artifact bytes/hash mismatch")
         remaining = AGGREGATE_BYTES - snapshot.decoded_bytes
-        if artifact.kind == "experiment_bundle":
-            # Existing USTAR reader/validator, on the exact pinned bytes just hashed.
-            with tempfile.TemporaryDirectory(prefix="n6-") as temporary:
-                staged = Path(temporary).resolve() / "experiment.tar.gz"
-                descriptor = os.open(
-                    staged, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600
-                )
-                try:
-                    with os.fdopen(descriptor, "wb", closefd=False) as target:
-                        target.write(raw)
-                finally:
-                    os.close(descriptor)
-                files = read_members(staged, max_expanded_bytes=min(ARCHIVE_BYTES, remaining))
-            snapshot.decoded_bytes += sum(map(len, files.values()))
-            record = _inspect_experiment_members(files)
-        else:
-            if len(raw) > remaining:
-                raise ValueError("calibration decoded JSON aggregate exceeds bound")
-            snapshot.decoded_bytes += len(raw)
-            cls = (
-                AnalyticalResponseV2
-                if artifact.kind == "analytical_response"
-                else ObservationWindowV2
-            )
-            record = cls.model_validate(decode_trace_json(raw))
+        if len(raw) > remaining:
+            raise ValueError("calibration decoded JSON aggregate exceeds bound")
+        snapshot.decoded_bytes += len(raw)
+        record = PassiveRun.model_validate(decode_bounded_json(raw))
         records[artifact.artifact_id] = record
     return records
 
@@ -156,7 +129,7 @@ def _report(dataset, lineage, records):
             item["representative_entry_id"] = representative
             semantic[identity] = (representative, label or entry.label)
         reasons = _evidence_reasons(entry, record, lineage, groups[link.group_id], item)
-        reasons += label_reasons(entry, record, records.get(entry.experiment_artifact_id), reviews)
+        reasons += label_reasons(entry, reviews)
         if item["representative_entry_id"] != entry.entry_id:
             reasons.append("duplicate_evidence")
         item["reason_codes"] = [code for code in REASONS if code in reasons]
@@ -178,28 +151,13 @@ def _evidence_reasons(entry, record, lineage, group, item):
     window = windows(record, entry.input_kind)[0]
     if window.provenance.value == "synthetic":
         reasons.append("synthetic_only")
-    if entry.input_kind == "response":
-        count = sum(f.state == "eligible" for f in record.features.values())
-        item["eligible_feature_count"] = count
-        if "confounded_pair" in record.invalid_reason_codes:
-            reasons.append("confounded_response")
-        if (
-            not record.is_valid
-            or count < record.policy.decision.minimum_shared_features
-            or count / len(record.policy.features) < record.policy.decision.minimum_feature_coverage
-        ):
-            reasons.append("insufficient_response_features")
-    elif (
-        not window.validity.is_valid
-        or window.confounder_codes
-        or not any(
-            m.support.state == "supported"
-            and m.summary.status.value == "complete"
-            and m.summary.value is not None
-            for m in window.measurements.values()
-        )
-    ):
-        reasons.append("baseline_invalid")
+    invalid = any(not w.validity.is_valid or w.confounder_codes for w in record.windows)
+    count = sum(value is not None for value in feature_values(record).values())
+    item["eligible_feature_count"] = count
+    if invalid:
+        reasons.append("invalid_passive_run")
+    if count < PROFILE_GATES["minimum_active_features"]:
+        reasons.append("insufficient_passive_features")
     return reasons
 
 
@@ -222,8 +180,8 @@ def _build_report(dataset, lineage, entries):
             )
         )
     payload = dict(
-        schema_version="calibration-report-v1",
-        method_release=RELEASE,
+        schema_version="calibration-report-v2",
+        method_release=dataset.method_release,
         dataset_id=dataset.dataset_id,
         dataset_content_hash=dataset.content_hash,
         split_id=dataset.split.split_id,
@@ -258,7 +216,7 @@ def register_calibration_command(subparsers):
     parser.add_argument("--expected-dataset-content-hash")
 
     def run(args):
-        from ..observability.output import write_trace_output
+        from ..output import write_output
 
         try:
             _reject_input_output(args.directory, args.output)
@@ -267,7 +225,7 @@ def register_calibration_command(subparsers):
                 expected_split_id=args.expected_split_id,
                 expected_dataset_content_hash=args.expected_dataset_content_hash,
             )
-            write_trace_output(
+            write_output(
                 args.output, canonical_payload_bytes(result.report.model_dump(mode="json"))
             )
         except (OSError, ValueError):

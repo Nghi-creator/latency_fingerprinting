@@ -1,23 +1,15 @@
-"""Shared raw bundle layouts and run-metadata v1 validation for Pixelated ingestion."""
+"""Current bundle layout and nested run-metadata validation."""
 
 from __future__ import annotations
 
 from collections.abc import Mapping
 from typing import Any
 
+from .pixelated_bundle import V2_REQUIRED_FILES
 from .pixelated_bundle_common import PixelatedBundleError
 from .pixelated_bundle_common import finite_json_number as _finite_json_number
 from .pixelated_bundle_common import required_string as _required_string
-from .pixelated_bundle_v2 import V2_REQUIRED_FILES
 
-V1_REQUIRED_FILES = frozenset(
-    {
-        "run-metadata.json",
-        "stream-telemetry.csv",
-        "stream-events.csv",
-        "summary.json",
-    }
-)
 READABLE_FILES = V2_REQUIRED_FILES
 TELEMETRY_COLUMNS = frozenset(
     {

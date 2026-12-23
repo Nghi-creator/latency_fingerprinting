@@ -1,4 +1,4 @@
-"""Regression tests for checked-in P0 JSON Schemas."""
+"""Regression tests for current exported JSON Schemas."""
 
 from __future__ import annotations
 
@@ -22,28 +22,6 @@ def test_schema_generation_is_deterministic() -> None:
 
 def test_checked_in_schemas_match_models() -> None:
     assert schema_drift() == {}
-
-
-def test_root_schemas_use_contract_json_aliases() -> None:
-    for model in SCHEMA_MODELS.values():
-        schema = json.loads(render_schema(model))
-        if "schema_version" in schema["properties"]:
-            metadata = {
-                SCHEMA_MODELS[name]
-                for name in (
-                    "scenarios/n5-campaign-plan-v1.schema.json",
-                    "scenarios/n5-campaign-index-v1.schema.json",
-                    "scenarios/n5-campaign-report-v1.schema.json",
-                    "scenarios/n4-overhead-evidence-v1.schema.json",
-                    "scenarios/n4-overhead-report-v1.schema.json",
-                )
-            }
-            assert ("method_release" in schema["properties"]) == (model not in metadata)
-            assert "schemaVersion" not in schema["properties"]
-            continue
-        assert "schemaVersion" in schema["properties"]
-        if model is not SCHEMA_MODELS["measurement/metric-registry-v1.schema.json"]:
-            assert "contractVersion" in schema["properties"]
 
 
 def test_schema_export_uses_sibling_atomic_replacements(
@@ -73,7 +51,7 @@ def test_schema_export_cleans_temporary_file_when_replacement_fails(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    target = tmp_path / "p0" / "fingerprint-v1.schema.json"
+    target = tmp_path / "profiles" / "profile-policy-v2.schema.json"
     target.parent.mkdir()
     target.write_text("existing\n", encoding="utf-8")
 
@@ -91,3 +69,16 @@ def test_schema_export_cleans_temporary_file_when_replacement_fails(
 
     assert target.read_text(encoding="utf-8") == "existing\n"
     assert list(tmp_path.rglob(".*.tmp")) == []
+
+
+def test_current_export_schema_versions_and_inventory():
+    from latency_fingerprinting.cli import ROOT_MODELS
+
+    for name, model in SCHEMA_MODELS.items():
+        schema = json.loads(render_schema(model))
+        props = schema["properties"]
+        version = props.get("schema_version", props.get("schemaVersion"))["const"]
+        assert ROOT_MODELS[version] is model
+        assert version in name
+        assert schema["additionalProperties"] is False
+    assert set(SCHEMA_MODELS.values()) == set(ROOT_MODELS.values())

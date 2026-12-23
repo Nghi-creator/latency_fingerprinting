@@ -12,7 +12,7 @@ from .support import FIXTURE_ROOT
 @pytest.fixture
 def context() -> ContextKey:
     return ContextKey.model_validate_json(
-        (FIXTURE_ROOT / "context.json").read_text(encoding="utf-8")
+        (FIXTURE_ROOT / "context-v2.json").read_text(encoding="utf-8")
     )
 
 

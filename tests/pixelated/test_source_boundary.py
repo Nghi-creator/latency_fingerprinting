@@ -4,17 +4,14 @@ import csv
 
 import pytest
 
-from latency_fingerprinting.adapters import load_pixelated_measurement_samples
-from latency_fingerprinting.models import WindowPhase
-from latency_fingerprinting.p0.adapters.pixelated_bundle import (
-    PixelatedBundleError,
-    ingest_pixelated_bundle,
-)
+from latency_fingerprinting.adapters import ingest_pixelated_v2, load_pixelated_measurement_samples
+from latency_fingerprinting.adapters.pixelated_bundle_common import PixelatedBundleError
+from latency_fingerprinting.models import PassiveWindowPhase
 
 from .support import copy_v2_bundle
 
 
-@pytest.mark.parametrize("loader", [ingest_pixelated_bundle, load_pixelated_measurement_samples])
+@pytest.mark.parametrize("loader", [ingest_pixelated_v2, load_pixelated_measurement_samples])
 @pytest.mark.parametrize(
     ("changes", "message"),
     [
@@ -48,6 +45,6 @@ def test_engine_contract_failures_reject_both_paths(tmp_path, context_v2, loader
         loader(
             bundle,
             context=context_v2,
-            phase=WindowPhase.DEGRADED,
+            phase=PassiveWindowPhase.DEGRADED,
             comparison_case_id="controlled-case-001",
         )

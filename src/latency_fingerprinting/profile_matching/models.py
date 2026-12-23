@@ -1,11 +1,10 @@
-"""Immutable N8 roots reconstruct every decision, refit, identity and denominator."""
+"""Immutable profile matching roots reconstruct every decision, refit, identity and denominator."""
 
 from collections.abc import Mapping
 from typing import Annotated, Literal
 
 from pydantic import Field, field_validator, model_validator
 
-from ..analytical.policy_release import canonical_payload_bytes
 from ..calibration.contracts import (
     Alias,
     Count,
@@ -18,6 +17,8 @@ from ..calibration.contracts import (
     check_json_size,
     exact_string,
 )
+from ..config import FEATURE_COUNT
+from ..json_io import canonical_payload_bytes
 from ..profiles.contracts import SELECTION_REASONS, FeatureName, Finite
 from ..profiles.evidence import Candidate, Ratio
 from .contracts import (
@@ -25,12 +26,16 @@ from .contracts import (
     CANDIDATE_REASONS,
     DECISION_REASONS,
     FEATURE_REASONS,
+    MAX_MATRIX_SIZE,
+    MIN_MATRIX_SIZE,
     CandidateID,
     FoldID,
     MatchModel,
     Mode,
     Nonnegative,
+    PredictionLabel,
     RefitID,
+    TruthLabel,
     result_budget,
 )
 from .evaluation import evaluation_inventory, refit_profiles, refit_work_budget, summarize
@@ -42,7 +47,7 @@ from .scoring import reconstruct_decision
 def same(actual, expected):
     payload = actual.model_dump(mode="json") if hasattr(actual, "model_dump") else actual
     if canonical_payload_bytes(payload) != canonical_payload_bytes(expected):
-        raise ValueError("N8 result does not reconstruct")
+        raise ValueError("profile matching result does not reconstruct")
 
 
 class FeatureScore(MatchModel):
@@ -65,9 +70,13 @@ class CandidateScore(MatchModel):
     state: Literal["excluded", "scored"]
     reason_codes: Annotated[tuple[Literal[*CANDIDATE_REASONS], ...], Field(max_length=7)]
     features: (
-        Annotated[Mapping[FeatureName, FeatureScore], Field(min_length=22, max_length=22)] | None
+        Annotated[
+            Mapping[FeatureName, FeatureScore],
+            Field(min_length=FEATURE_COUNT, max_length=FEATURE_COUNT),
+        ]
+        | None
     )
-    weight_sum: Annotated[Finite, Field(gt=0, le=22)] | None
+    weight_sum: Annotated[Finite, Field(gt=0, le=FEATURE_COUNT)] | None
     distance: Nonnegative | None
 
 
@@ -79,10 +88,14 @@ class QueryDecision(MatchModel):
     excluded_group_id: GroupID | None
     refit_id: RefitID | None
     query_feature_values: (
-        Annotated[Mapping[FeatureName, Finite | None], Field(min_length=22, max_length=22)] | None
+        Annotated[
+            Mapping[FeatureName, Finite | None],
+            Field(min_length=FEATURE_COUNT, max_length=FEATURE_COUNT),
+        ]
+        | None
     )
     candidates: Annotated[tuple[CandidateScore, ...], Field(max_length=256)]
-    common_feature_names: Annotated[tuple[FeatureName, ...], Field(max_length=22)]
+    common_feature_names: Annotated[tuple[FeatureName, ...], Field(max_length=FEATURE_COUNT)]
     common_coverage: Ratio
     ranked_profile_ids: Annotated[tuple[CandidateID, ...], Field(max_length=256)]
     best_label: Label | None
@@ -102,7 +115,11 @@ class FoldInput(MatchModel):
         tuple[Literal[*SELECTION_REASONS, "leave_source_group_out"], ...], Field(max_length=8)
     ]
     feature_values: (
-        Annotated[Mapping[FeatureName, Finite | None], Field(min_length=22, max_length=22)] | None
+        Annotated[
+            Mapping[FeatureName, Finite | None],
+            Field(min_length=FEATURE_COUNT, max_length=FEATURE_COUNT),
+        ]
+        | None
     )
 
 
@@ -156,12 +173,10 @@ class EvaluationCounts(MatchModel):
     retained_entries: Count
     global_missing_entries: Count
     evaluated_entries: Count
-    response_entries: Count
-    baseline_entries: Count
+    passive_run_entries: Count
     n6_excluded_entries: Count
     duplicate_entries: Count
     classification_groups: Count
-    baseline_only_groups: Count
     known_truth_groups: Count
     unverified_truth_groups: Count
     provisional_match_groups: Count
@@ -179,7 +194,7 @@ class EvaluationMetrics(MatchModel):
 
 
 class ResultBase(MatchModel):
-    method_release: Literal["n8-profile-matching-v1"]
+    method_release: Literal["passive-profile-matching-v2"]
     content_hash: Hash
     policy: ProfileMatchPolicy
     evidence: Evidence
@@ -193,12 +208,12 @@ class ResultBase(MatchModel):
     def identity(self, prefix):
         digest = check_identity(self, "result_id", prefix, ("result_id", "content_hash"))
         if self.content_hash != digest:
-            raise ValueError("N8 content hash mismatch")
+            raise ValueError("profile matching content hash mismatch")
         check_json_size(self)
 
 
 class ProfileMatchResult(ResultBase):
-    schema_version: Literal["profile-match-result-v1"]
+    schema_version: Literal["profile-match-result-v2"]
     result_id: exact_string(r"profile-match-[a-f0-9]{64}")
     decision: QueryDecision
 
@@ -217,7 +232,7 @@ class ProfileMatchResult(ResultBase):
 
 
 class ProfileEvaluationResult(ResultBase):
-    schema_version: Literal["profile-evaluation-result-v1"]
+    schema_version: Literal["profile-evaluation-result-v2"]
     result_id: exact_string(r"profile-evaluation-[a-f0-9]{64}")
     mode: Mode
     refits: Annotated[tuple[Refit, ...], Field(max_length=64)]
@@ -225,16 +240,16 @@ class ProfileEvaluationResult(ResultBase):
     group_outcomes: Annotated[tuple[GroupOutcome, ...], Field(max_length=256)]
     confusion_matrix: Annotated[
         Mapping[
-            Literal["healthy", "host_contention", "render_capture_slowdown", "unverified_truth"],
+            TruthLabel,
             Annotated[
                 Mapping[
-                    Literal["healthy", "host_contention", "render_capture_slowdown", "unknown"],
+                    PredictionLabel,
                     Count,
                 ],
-                Field(min_length=4, max_length=4),
+                Field(min_length=MIN_MATRIX_SIZE, max_length=MAX_MATRIX_SIZE),
             ],
         ],
-        Field(min_length=4, max_length=4),
+        Field(min_length=MIN_MATRIX_SIZE, max_length=MAX_MATRIX_SIZE),
     ]
     counts: EvaluationCounts
     metrics: EvaluationMetrics
@@ -243,13 +258,15 @@ class ProfileEvaluationResult(ResultBase):
     def reconstruct(self):
         entries = evaluation_inventory(self.evidence, self.mode)
         if tuple(d.query_entry_id for d in self.decisions) != tuple(e.entry_id for e in entries):
-            raise ValueError("N8 evaluation query inventory mismatch")
+            raise ValueError("profile matching evaluation query inventory mismatch")
         if len(entries) * len(self.evidence.snapshot.profiles) > 4096:
-            raise ValueError("N8 actual candidate work exceeds global budget")
+            raise ValueError("profile matching actual candidate work exceeds global budget")
         fold = self.mode == "leave_training_group_out"
-        groups = sorted({e.group_id for e in entries if e.input_kind == "response"}) if fold else []
+        groups = (
+            sorted({e.group_id for e in entries if e.input_kind == "passive_run"}) if fold else []
+        )
         if tuple(r.excluded_group_id for r in self.refits) != tuple(groups):
-            raise ValueError("N8 refit inventory mismatch")
+            raise ValueError("profile matching refit inventory mismatch")
         refit_work_budget(self.evidence, groups)
         for refit, group in zip(self.refits, groups, strict=True):
             same(refit, refit_profiles(self.evidence, group, self.policy.content_hash))

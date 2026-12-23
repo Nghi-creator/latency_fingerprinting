@@ -5,8 +5,9 @@ from typing import Annotated, Literal
 from pydantic import Field, StrictBool, model_validator
 
 from ..calibration.contracts import Count, Hash, check_json_size
+from ..config import FEATURE_COUNT
 from .contracts import FeatureName, Finite, PolicyID, ProfileModel
-from .policy_release import approved_policy_payload
+from .policy_release import passive_run_policy_payload
 
 
 class Registry(ProfileModel):
@@ -20,12 +21,12 @@ class Threshold(ProfileModel):
 
 
 class SelectionPolicy(ProfileModel):
-    input_kind: Literal["response"]
+    input_kind: Literal["passive_run"]
     role: Literal["training"]
     require_n6_eligible: StrictBool
     exclude_duplicates: StrictBool
     mixed_group_labels: Literal["exclude_partition_group"]
-    partition_method: Literal["n6_exact_partition_v1"]
+    partition_method: Literal["passive_context_v2"]
 
 
 class StatisticsPolicy(ProfileModel):
@@ -56,16 +57,17 @@ class Weights(ProfileModel):
 
 
 class ProfilePolicy(ProfileModel):
-    schema_version: Literal["profile-policy-v1"]
-    method_release: Literal["n7-profile-statistics-v1"]
+    schema_version: Literal["profile-policy-v2"]
+    method_release: Literal["passive-profile-statistics-v2"]
     policy_id: PolicyID
     content_hash: Hash
-    policy_version: Literal["1.0.0"]
+    policy_version: Literal["2.0.0"]
     parameter_provenance: Literal["software_provisional"]
-    calibration_method_release: Literal["n6-calibration-evidence-v1"]
+    calibration_method_release: Literal["passive-calibration-evidence-v2"]
     registry: Registry
-    response_policy_hash: Hash
-    feature_names: Annotated[tuple[FeatureName, ...], Field(min_length=22, max_length=22)]
+    feature_names: Annotated[
+        tuple[FeatureName, ...], Field(min_length=FEATURE_COUNT, max_length=FEATURE_COUNT)
+    ]
     selection: SelectionPolicy
     statistics: StatisticsPolicy
     gates: Gates
@@ -73,7 +75,7 @@ class ProfilePolicy(ProfileModel):
 
     @model_validator(mode="after")
     def approved(self):
-        if self.model_dump(mode="json") != approved_policy_payload():
+        if self.model_dump(mode="json") != passive_run_policy_payload():
             raise ValueError("profile policy is not an approved release")
         check_json_size(self)
         return self

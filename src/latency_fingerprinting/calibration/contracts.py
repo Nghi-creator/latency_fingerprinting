@@ -5,14 +5,14 @@ from typing import Annotated, Literal
 
 from pydantic import AfterValidator, Field
 
-from ..analytical.policy_release import canonical_payload_bytes, payload_hash
-from ..observability.contracts import TraceModel, ordered
+from ..config import CONDITION_IDS
+from ..contracts import ArtifactModel, ordered
+from ..json_io import canonical_payload_bytes, payload_hash
 
-RELEASE = "n6-calibration-evidence-v1"
-DATASET_SCHEMA_VERSION = "calibration-dataset-v1"
-REPORT_SCHEMA_VERSION = "calibration-report-v1"
+RELEASE = "passive-calibration-evidence-v2"
+DATASET_SCHEMA_VERSION = "calibration-dataset-v2"
+REPORT_SCHEMA_VERSION = "calibration-report-v2"
 JSON_BYTES = 10 * 1024 * 1024
-ARCHIVE_BYTES = 64 * 1024 * 1024
 AGGREGATE_BYTES = 256 * 1024 * 1024
 ROLES = ("engineering", "training", "validation", "final_test")
 REASONS = (
@@ -22,19 +22,16 @@ REASONS = (
     "split_unverified",
     "independence_unverified",
     "synthetic_only",
-    "confounded_response",
-    "insufficient_response_features",
-    "baseline_invalid",
     "label_unverified",
-    "effect_unverified",
-    "binding_unverified",
     "duplicate_evidence",
+    "invalid_passive_run",
+    "insufficient_passive_features",
 )
 Role = Literal[*ROLES]
 Reason = Literal[*REASONS]
 Release = Literal[RELEASE]
-Label = Literal["healthy", "host_contention", "render_capture_slowdown"]
-InputKind = Literal["response", "healthy_window", "missing"]
+Label = Literal[*CONDITION_IDS]
+InputKind = Literal["passive_run", "missing"]
 SplitMode = Literal["prospective", "retrospective"]
 ReviewState = Literal["confirmed", "rejected", "uncertain", "missing"]
 Count = Annotated[int, Field(strict=True, ge=0, le=256)]
@@ -71,7 +68,7 @@ OriginalID = Annotated[
 ]
 
 
-class CalibrationModel(TraceModel):
+class CalibrationModel(ArtifactModel):
     collection_limits = {
         "artifacts": 256,
         "sources": 256,
@@ -80,7 +77,7 @@ class CalibrationModel(TraceModel):
         "entries": 256,
         "assignments": 256,
         "subject_ids": 256,
-        "source_bindings": 2,
+        "source_bindings": 1,
         "artifact_receipts": 256,
         "groups": 256,
         "source_ids": 256,

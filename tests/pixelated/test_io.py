@@ -10,11 +10,11 @@ from pathlib import Path
 import pytest
 
 from latency_fingerprinting.adapters import pixelated_bundle_io
+from latency_fingerprinting.adapters.pixelated_bundle_common import PixelatedBundleError
 from latency_fingerprinting.models import ContextKey
-from latency_fingerprinting.p0.adapters.pixelated_bundle import PixelatedBundleError
 
 from .support import (
-    VALID_BUNDLE,
+    VALID_V2_BUNDLE,
     copy_bundle,
     copy_v2_bundle,
     ingest,
@@ -99,7 +99,7 @@ def test_duplicate_tar_members_are_rejected(tmp_path: Path, context: ContextKey)
 
 def test_bundle_root_symlinks_are_rejected(tmp_path: Path, context: ContextKey) -> None:
     link = tmp_path / "bundle-link"
-    link.symlink_to(VALID_BUNDLE, target_is_directory=True)
+    link.symlink_to(VALID_V2_BUNDLE, target_is_directory=True)
 
     with pytest.raises(PixelatedBundleError, match="bundle links are not allowed"):
         ingest(link, context)
@@ -272,14 +272,14 @@ def test_malformed_csv_header_is_a_clean_cli_failure(
     (bundle / "stream-telemetry.csv").write_bytes(b'"unterminated')
     result = main(
         [
-            "ingest-pixelated",
+            "ingest-pixelated-v2",
             str(bundle),
             "--context",
-            str(FIXTURE_ROOT / "context.json"),
+            str(FIXTURE_ROOT / "context-v2.json"),
             "--phase",
             "degraded",
             "--comparison-case-id",
-            "test",
+            "controlled-case-001",
         ]
     )
     output = capsys.readouterr()

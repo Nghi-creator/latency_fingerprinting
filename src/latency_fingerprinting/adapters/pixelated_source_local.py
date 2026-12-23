@@ -2,22 +2,22 @@
 
 from typing import Literal
 
-from ..analytical.policy_release import payload_hash
-from ..models import ContextKey, ProvenanceKind, V2ContextSnapshot, WindowPhase
-from ..models.common import NonEmptyStr, NonNegativeFiniteFloat
-from ..models.v2_common import ContentHash, V2Model
+from ..json_io import payload_hash
+from ..models import ContextKey, ObservationContext, PassiveWindowPhase, ProvenanceKind
+from ..models.support import ContentHash, RecordModel
+from ..models.validation_types import NonEmptyStr, NonNegativeFiniteFloat
 from .pixelated_bundle_common import PixelatedBundleError
 from .pixelated_measurement_samples import load_pixelated_measurement_samples
-from .pixelated_observation_v2 import _adopt_samples
+from .pixelated_observation import _adopt_samples
 
 METHOD_VERSION = "1.2.0"
 TEMPORAL_CONTRACT = "source_local_stable_phase_v1"
 
 
-class SourceLocalPhaseDeclaration(V2Model):
+class SourceLocalPhaseDeclaration(RecordModel):
     schema_version: Literal["source-local-stable-phase-v1"]
     basis: Literal["operator_declared_not_authenticated"]
-    phase: Literal["healthy", "degraded", "relief", "recovery"]
+    phase: Literal["healthy", "degraded"]
     comparison_case_id: NonEmptyStr
     elapsed_start_ms: NonNegativeFiniteFloat
     elapsed_end_ms: NonNegativeFiniteFloat
@@ -46,8 +46,8 @@ def ingest_pixelated_source_local(
         context = ContextKey.model_validate(context)
         if context.versions.get("pixelatedTemporalContract") != TEMPORAL_CONTRACT:
             raise ValueError("explicit source-local context required")
-        snapshot = V2ContextSnapshot.model_validate(context.model_dump(mode="json", by_alias=True))
-        phase = WindowPhase(phase)
+        snapshot = ObservationContext.model_validate(context.model_dump(mode="json", by_alias=True))
+        phase = PassiveWindowPhase(phase)
         raw = load_pixelated_measurement_samples(
             bundle_path,
             context=context,
@@ -59,7 +59,8 @@ def ingest_pixelated_source_local(
             raise ValueError("explicit v2 stable-phase declaration required")
         declaration = SourceLocalPhaseDeclaration.model_validate_json(raw.source_local_phase_json)
         if (
-            declaration.phase != ("healthy" if phase is WindowPhase.BASELINE else phase.value)
+            declaration.phase
+            != ("healthy" if phase is PassiveWindowPhase.BASELINE else phase.value)
             or declaration.comparison_case_id != comparison_case_id
             or declaration.elapsed_start_ms != raw.elapsed_start_ms
             or declaration.elapsed_end_ms != raw.elapsed_end_ms

@@ -1,4 +1,4 @@
-"""N7 policy, linked training-only profile builds and explicit immutable revisions."""
+"""Profile policy, linked training-only profile builds and explicit immutable revisions."""
 
 from .policy import ProfilePolicy
 from .snapshot import ProfileSnapshot

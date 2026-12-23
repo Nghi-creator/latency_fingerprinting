@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
+from latency_fingerprinting.adapters.pixelated_bundle_common import PixelatedBundleError
 from latency_fingerprinting.models import ContextKey
-from latency_fingerprinting.p0.adapters.pixelated_bundle import PixelatedBundleError
 
 from .support import copy_v2_bundle as copy_bundle
 from .support import ingest
@@ -79,23 +79,4 @@ def test_formal_capture_events_must_use_final_session(
     events_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
     with pytest.raises(PixelatedBundleError, match="formal capture event"):
-        ingest(bundle, context_v2)
-
-
-def test_packet_loss_first_sample_is_a_zero_delta_baseline(
-    tmp_path: Path,
-    context_v2: ContextKey,
-) -> None:
-    bundle = copy_bundle(tmp_path)
-    telemetry_path = bundle / "stream-telemetry.csv"
-    telemetry_path.write_text(
-        telemetry_path.read_text(encoding="utf-8").replace(
-            ",0,0,8,connected",
-            ",5,5,8,connected",
-            1,
-        ),
-        encoding="utf-8",
-    )
-
-    with pytest.raises(PixelatedBundleError, match="packets_lost_delta disagrees"):
         ingest(bundle, context_v2)

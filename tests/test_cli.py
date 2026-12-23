@@ -1,0 +1,78 @@
+"""Current public CLI roots, deterministic failures, and schema exports."""
+
+import importlib.util
+
+import pytest
+
+from latency_fingerprinting.cli import build_parser, main
+from latency_fingerprinting.json_io import MAX_JSON_NESTING_DEPTH
+from latency_fingerprinting.models import Observation
+from tests.models.observation_cases import window_payload
+
+
+def test_current_validate_roundtrip_and_schema_version(tmp_path, capsys):
+    observation = Observation.model_validate(window_payload())
+    path = tmp_path / "observation.json"
+    path.write_text(observation.model_dump_json(by_alias=True))
+    assert main(["validate", str(path)]) == 0
+    assert Observation.model_validate_json(capsys.readouterr().out) == observation
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        '{"schemaVersion":"not-a-current-contract"}',
+        '{"schemaVersion":"observation-v2"}',
+        '{"schemaVersion":"observation-window-v2","schemaVersion":"different"}',
+        "[" * (MAX_JSON_NESTING_DEPTH + 1) + "0" + "]" * (MAX_JSON_NESTING_DEPTH + 1),
+    ],
+)
+def test_invalid_validation_inputs_fail_cleanly(tmp_path, capsys, raw):
+    p = tmp_path / "input.json"
+    p.write_text(raw)
+    assert main(["validate", str(p)]) == 1
+    out, err = capsys.readouterr()
+    assert not out and err.startswith("error:") and "Traceback" not in err
+
+
+def test_current_schema_export_and_drift(tmp_path, capsys):
+    assert main(["export-schemas", "--output", str(tmp_path)]) == 0
+    capsys.readouterr()
+    assert main(["export-schemas", "--output", str(tmp_path), "--check"]) == 0
+    capsys.readouterr()
+    p = tmp_path / "calibration/calibration-dataset-v2.schema.json"
+    p.write_text("{}")
+    assert main(["export-schemas", "--output", str(tmp_path), "--check"]) == 1
+    assert p.read_text() == "{}"
+    assert "schema drift" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "build-response",
+        "match",
+        "match-v2",
+        "evaluate-study",
+        "inspect-campaign",
+        "fit-passive-queue",
+        "inspect-measurements",
+    ],
+)
+def test_retired_command_is_not_registered(command):
+    with pytest.raises(SystemExit) as exc:
+        build_parser().parse_args([command])
+    assert exc.value.code == 2
+
+
+def test_no_historical_modules_on_current_import_path():
+    for name in (
+        "p0",
+        "evaluation",
+        "scenarios",
+        "live_probes",
+        "analytical",
+        "trace_tools",
+        "passive_gating",
+    ):
+        assert importlib.util.find_spec("latency_fingerprinting." + name) is None

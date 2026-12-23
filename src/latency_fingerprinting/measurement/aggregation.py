@@ -1,4 +1,4 @@
-"""Pure, definition-driven finite aggregation for N1's shadow measurement path."""
+"""Pure, definition-driven finite aggregation for the instrumented measurement path."""
 
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ from ..models import (
     MissingDataPolicy,
 )
 from ..models.measurement import _counter_rate
-from .feature_config import _finite_number
+from ._numeric import _finite_number
 
 
 def _median(ordered: Sequence[float]) -> float:

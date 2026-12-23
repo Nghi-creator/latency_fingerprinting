@@ -1,11 +1,11 @@
-"""Pinned flat-directory snapshots for N6; reuse existing no-follow file readers."""
+"""Pinned flat-directory snapshots for calibration; reuse existing no-follow file readers."""
 
 import os
 import re
 import stat
 
 from ..adapters.pixelated_bundle_io import _open_bundle
-from ..observability.bundle import _read_file
+from ..json_io import read_bounded_file
 from .contracts import AGGREGATE_BYTES, JSON_BYTES
 from .dataset import CalibrationDataset
 
@@ -18,8 +18,7 @@ def inventory(descriptor):
         for entry in entries:
             if (
                 len(names) >= 257
-                or re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,127}\.(json|tar\.gz)", entry.name)
-                is None
+                or re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,127}\.json", entry.name) is None
             ):
                 raise ValueError("invalid calibration directory inventory")
             names.add(entry.name)
@@ -33,7 +32,7 @@ def read_at(descriptor, name, maximum, *, identities=None):
             metadata = os.fstat(child)
             identities.add((metadata.st_dev, metadata.st_ino))
         with os.fdopen(child, "rb", closefd=False) as source:
-            return _read_file(source, maximum)
+            return read_bounded_file(source, maximum)
     finally:
         os.close(child)
 

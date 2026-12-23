@@ -6,7 +6,7 @@ import math
 from dataclasses import dataclass
 from enum import StrEnum
 
-from ..models.common import json_values_equal as _json_values_equal
+from ..models.validation_types import json_values_equal as _json_values_equal
 from .models import ObservationWindow, Probe, WindowPhase
 
 DEFAULT_DURATION_RELATIVE_TOLERANCE = 0.10
