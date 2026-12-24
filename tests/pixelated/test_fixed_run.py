@@ -202,3 +202,15 @@ def test_packet_evidence_across_window_boundary(tmp_path, context_v2, change):
     _write(path, rows)
     with pytest.raises(ValueError, match="packet evidence"):
         ingest_pixelated_passive_run(bundle, context=context_v2, phase="degraded")
+
+
+def test_compatibility_groups_partition_identical_synthetic_inputs(tmp_path, context_v2):
+    from latency_fingerprinting.calibration.records import partition_id
+
+    bundle = _fixture(tmp_path)
+    partitions = set()
+    for group in ("synthetic-visible", "synthetic-hidden"):
+        context = context_v2.model_copy(update={"compatibility_group": group})
+        run = ingest_pixelated_passive_run(bundle, context=context, phase="degraded")
+        partitions.add(partition_id(run, "passive_run"))
+    assert len(partitions) == 2
