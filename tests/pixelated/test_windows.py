@@ -199,3 +199,41 @@ def test_slicing_preserves_private_acquisition_restriction(tmp_path):
     edit_json(directory, "bundle-manifest.json", lambda d: d.update(privateHealthyAcquisition={}))
     with pytest.raises(PixelatedBundleError, match="invalid_pixelated_windows"):
         adopt(directory)
+
+
+def test_run_preflight_reports_exact_missing_bounds_without_adopting(tmp_path, capsys):
+    import json
+
+    archive = tmp_path / "bundle.tar"
+    write_tar(VALID_V2_BUNDLE, archive)
+    ctx = tmp_path / "context.json"
+    ctx.write_text(canonical_json(context()))
+    output = tmp_path / "preflight.json"
+    args = [
+        "inspect-pixelated-run",
+        "--bundle",
+        str(archive),
+        "--context",
+        str(ctx),
+        "--phase",
+        "degraded",
+        "--comparison-case-id",
+        "controlled-case-001",
+    ]
+    before = archive.read_bytes()
+    assert main([*args, "--output", str(output)]) == 0
+    report = json.loads(output.read_text())
+    assert report["inspection_only"] is True
+    assert report["required_anchors_ms"] == [0, 10000, 20000, 30000, 40000, 50000, 60000]
+    assert report["missing_exact_browser_anchors_ms"] == [20000, 30000, 40000, 50000, 60000]
+    assert report["exact_anchor_check_passed"] is False
+    assert len(report["scoring_metrics"]) == 12
+    assert len(report["diagnostic_metrics"]) == 10
+    assert archive.read_bytes() == before
+    assert capsys.readouterr() == ("", "")
+    # Prevent output from replacing an input even through a hardlink.
+    alias = tmp_path / "alias"
+    alias.hardlink_to(archive)
+    assert main([*args, "--output", str(alias)]) == 1
+    assert archive.read_bytes() == before
+    assert main([*args, "--output", str(output), "--start-ms", "-1"]) == 1

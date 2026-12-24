@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "latency-fingerprinting"
 version = "0.1.0"
-description = "Interpretable perturbation-response fingerprinting for latency diagnosis."
+description = "Passive telemetry fingerprinting for latency diagnosis."
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [

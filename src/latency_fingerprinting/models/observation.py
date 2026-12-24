@@ -8,6 +8,7 @@ from typing import Literal
 
 from pydantic import FieldSerializationInfo, field_serializer, field_validator, model_validator
 
+from ..config import read_config
 from .measurement import (
     AggregationKind,
     MetricKind,
@@ -189,10 +190,22 @@ class Observation(RecordModel):
         definitions = {item.name: item for item in trusted_registry().definitions}
         if set(self.measurements) != set(definitions):
             raise ValueError("measurements must contain exactly the 31 registered outputs")
-        local = self.capture_method.method_version == "1.2.0"
+        method_version = self.capture_method.method_version
+        fixed = method_version == "1.3.0"
+        local = method_version in {"1.2.0", "1.3.0"}
         marker = self.context.versions.get("pixelatedTemporalContract")
-        if local != (marker == "source_local_stable_phase_v1"):
+        expected_marker = {
+            "1.2.0": "source_local_stable_phase_v1",
+            "1.3.0": "recording_event_fixed_windows_v1",
+        }.get(method_version)
+        if (expected_marker is not None and marker != expected_marker) or (
+            expected_marker is None
+            and marker in {"source_local_stable_phase_v1", "recording_event_fixed_windows_v1"}
+        ):
             raise ValueError("temporal contract and capture method disagree")
+        protocol = read_config("passive_protocol.json") if fixed else None
+        if fixed and self.clock.duration_ms != protocol["window_duration_ms"]:
+            raise ValueError("fixed window duration must match the protocol")
         if local and not 1000 <= self.clock.duration_ms <= 10000:
             raise ValueError("source-local phase must be 1–10 seconds")
         source_bounds = {}
@@ -214,7 +227,8 @@ class Observation(RecordModel):
                 if source_bounds.setdefault(definition.source, bounds) != bounds:
                     raise ValueError("all metrics of one source require identical local bounds")
                 if (
-                    definition.source is MetricSource.BROWSER_WEBRTC or source.row_count < 2
+                    (not fixed and definition.source is MetricSource.BROWSER_WEBRTC)
+                    or source.row_count < 2
                 ) and bounds != phase_bounds:
                     raise ValueError("browser/insufficient source must retain phase bounds")
                 if source.row_count < 2:
@@ -227,6 +241,20 @@ class Observation(RecordModel):
                         )
                 elif not 1000 <= summary.window_duration_ms <= 10000:
                     raise ValueError("source-local duration must be 1–10 seconds")
+            if fixed and (
+                not protocol["min_samples_per_window"]
+                <= source.row_count
+                <= protocol["max_samples_per_window"]
+                or source.available_row_count != source.row_count
+                or summary.window_start_ms - self.clock.elapsed_start_ms
+                > protocol["max_sample_gap_ms"]
+                or self.clock.elapsed_end_ms - summary.window_end_ms > protocol["max_sample_gap_ms"]
+                or (
+                    summary.cadence_maximum_ms is not None
+                    and summary.cadence_maximum_ms > protocol["max_sample_gap_ms"]
+                )
+            ):
+                raise ValueError("fixed window sample coverage violates protocol")
             if summary.source_sample_count != source.row_count or summary.usable_sample_count > (
                 source.available_row_count
             ):
