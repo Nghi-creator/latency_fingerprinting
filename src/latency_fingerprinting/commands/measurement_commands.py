@@ -23,12 +23,12 @@ from ..profile_matching.policy_release import DIAGNOSTIC_FEATURES, SCORING_FEATU
 from .profile_commands import _Operands
 
 
-def _arguments(parser, *, inspection_only=False):
+def _arguments(parser, *, inspection_only=False, require_comparison_id=True):
     parser.add_argument("--context", type=Path, required=True)
     parser.add_argument(
         "--phase", choices=[phase.value for phase in PassiveWindowPhase], required=True
     )
-    parser.add_argument("--comparison-case-id", required=True)
+    parser.add_argument("--comparison-case-id", required=require_comparison_id)
     if inspection_only:
         return
     parser.add_argument(
@@ -69,7 +69,7 @@ def register_measurement_commands(subparsers):
     )
     run.add_argument("--bundle", type=Path, required=True)
     run.add_argument("--output", type=Path, required=True)
-    _arguments(run)
+    _arguments(run, require_comparison_id=False)
     run.set_defaults(handler=_window, source_local=False, fixed_run=True)
     inspect = subparsers.add_parser(
         "inspect-pixelated-run", help="inspect fixed coverage and legacy anchors"
@@ -77,7 +77,7 @@ def register_measurement_commands(subparsers):
     inspect.add_argument("--bundle", type=Path, required=True)
     inspect.add_argument("--output", type=Path, required=True)
     inspect.add_argument("--start-ms", type=int, default=0)
-    _arguments(inspect, inspection_only=True)
+    _arguments(inspect, inspection_only=True, require_comparison_id=False)
     inspect.set_defaults(handler=_inspect_run)
 
 

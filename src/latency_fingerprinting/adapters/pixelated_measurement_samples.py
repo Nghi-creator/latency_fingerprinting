@@ -79,6 +79,7 @@ class PixelatedMeasurementSamples:
     )
     private_acquisition: bool = False
     recording_events: tuple[tuple[str, str, str], ...] = ()
+    comparison_case_id: str | None = None
 
 
 def _source_file(source: MetricSource) -> str:
@@ -181,7 +182,7 @@ def load_pixelated_measurement_samples(
     bundle_path: Path,
     *,
     phase: PassiveWindowPhase,
-    comparison_case_id: str,
+    comparison_case_id: str | None,
     context: ContextKey,
     include_adoption_metadata: bool = False,
 ) -> PixelatedMeasurementSamples:
@@ -191,7 +192,7 @@ def load_pixelated_measurement_samples(
     cells become missing/rejected sample evidence. No P0 aggregation is invoked.
     """
 
-    if not comparison_case_id.strip():
+    if comparison_case_id is not None and not comparison_case_id.strip():
         raise PixelatedBundleError("comparison_case_id cannot be empty")
     files = read_bundle(
         bundle_path, readable_files=READABLE_FILES, required_files=V2_REQUIRED_FILES
@@ -199,6 +200,11 @@ def load_pixelated_measurement_samples(
     metadata = json_object(files, "run-metadata.json")
     summary = json_object(files, "summary.json")
     manifest = json_object(files, "bundle-manifest.json")
+    if comparison_case_id is None:
+        declared_case = manifest.get("comparisonCaseId")
+        if not isinstance(declared_case, str) or not declared_case.strip():
+            raise PixelatedBundleError("bundle manifest comparison identity is missing")
+        comparison_case_id = declared_case
     if context.versions.get("pixelatedBundleSchema") != "2":
         raise PixelatedBundleError("current passive ingestion requires bundle schema 2")
     browser_rows = csv_rows(files, "stream-telemetry.csv", TELEMETRY_COLUMNS)
@@ -295,6 +301,7 @@ def load_pixelated_measurement_samples(
             missing_reason="source has no supplied rows" if not source_rows[source] else None,
         )
     return PixelatedMeasurementSamples(
+        comparison_case_id=comparison_case_id,
         private_acquisition="privateHealthyAcquisition" in manifest,
         recording_events=tuple(
             (row["event"], row["captured_at"], row["details_json"])

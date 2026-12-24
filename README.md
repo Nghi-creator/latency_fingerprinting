@@ -70,8 +70,12 @@ fields are retained only for the older exact-window adapter.
 
 ```sh
 latency-fingerprint ingest-pixelated-run --bundle capture.tar --context context.json \
-  --phase baseline --comparison-case-id comparison-id --output passive-run.json
+  --phase baseline --output passive-run.json
 ```
+
+The current run and inspection commands read the retained comparison identity directly
+from the validated native manifest. Supplying an explicit comparison ID still verifies it
+for older callers. A separate manually entered ID is no longer needed.
 
 Method 1.3.0 uses the native recording-start event, six half-open 10-second
 windows, 9–11 valid rows per source per window, at least 60 per source in the

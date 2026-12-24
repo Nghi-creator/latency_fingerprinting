@@ -129,7 +129,7 @@ def ingest_pixelated_passive_run(
     *,
     context,
     phase,
-    comparison_case_id,
+    comparison_case_id=None,
     provenance=ProvenanceKind.CONTROLLED_REAL,
     confounder_codes=(),
 ):
@@ -160,6 +160,7 @@ def ingest_pixelated_passive_run(
         comparison_case_id=comparison_case_id,
         include_adoption_metadata=True,
     )
+    comparison_case_id = raw.comparison_case_id
     if raw.private_acquisition or raw.adoption.invalid_reason_codes:
         raise ValueError("producer capture is not valid for protocol adoption")
     start, completed = _recording_start(raw)

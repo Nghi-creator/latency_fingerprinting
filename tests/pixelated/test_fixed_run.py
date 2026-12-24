@@ -159,8 +159,6 @@ def test_real_shape_fixture_adopts_six_windows_without_boundary_anchors(tmp_path
                 str(ctx),
                 "--phase",
                 "degraded",
-                "--comparison-case-id",
-                "controlled-case-001",
                 "--output",
                 str(dest),
             ]
@@ -168,6 +166,11 @@ def test_real_shape_fixture_adopts_six_windows_without_boundary_anchors(tmp_path
         == 0
     )
     assert PassiveRun.model_validate_json(dest.read_text()) == run
+    # A supplied legacy identity still must match the manifest.
+    with pytest.raises(ValueError, match="comparison case disagrees"):
+        ingest_pixelated_passive_run(
+            archive, context=context_v2, phase="degraded", comparison_case_id="wrong-case"
+        )
     assert archive.read_bytes() == before
 
 
