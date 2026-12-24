@@ -58,7 +58,7 @@
     "kind": "synthetic",
     "purpose": "offline arithmetic regression; not experimental evidence"
   },
-  "registryVersion": "latency-metrics-v2.0.0",
+  "registryVersion": "latency-metrics-v2.1.0",
   "samples": [
     {
       "available": true,

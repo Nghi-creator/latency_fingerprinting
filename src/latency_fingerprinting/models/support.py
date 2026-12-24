@@ -140,7 +140,7 @@ def trusted_registry():
 
 
 class RegistryReference(RecordModel):
-    registry_version: Literal["latency-metrics-v2.0.0"]
+    registry_version: Literal["latency-metrics-v2.1.0"]
     content_hash: ContentHash
 
     @model_validator(mode="after")

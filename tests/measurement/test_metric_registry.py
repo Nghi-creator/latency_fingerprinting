@@ -40,7 +40,9 @@ def test_canonical_registry_matches_each_reviewed_output_and_policy() -> None:
     for output in outputs:
         definition = definitions[output["proposed v2 feature"]]
         p0 = mapping[output["P0 feature"]]
-        assert definition.semantic_version == "1.0.0"
+        assert definition.semantic_version == (
+            "2.0.0" if definition.raw_fields == ("packets_lost_total",) else "1.0.0"
+        )
         assert definition.source == output["source"]
         assert definition.raw_fields == (output["raw field"],)
         assert definition.kind == output["metric kind"]
@@ -85,12 +87,12 @@ def test_canonical_fields_belong_to_the_declared_fixture_source() -> None:
 def test_fixed_release_and_versioned_bytes_require_explicit_review_to_change() -> None:
     registry = build_metric_registry()
     assert registry == CANONICAL_METRIC_REGISTRY == build_metric_registry()
-    assert registry.registry_version == METRIC_REGISTRY_VERSION == "latency-metrics-v2.0.0"
-    assert registry.created_at == datetime(2026, 10, 6, tzinfo=UTC)
+    assert registry.registry_version == METRIC_REGISTRY_VERSION == "latency-metrics-v2.1.0"
+    assert registry.created_at == datetime(2026, 12, 24, tzinfo=UTC)
     # This release pin is deliberately independent of the checked-in artifact.
-    # Changing source and regenerating the artifact cannot silently change v2.0.0.
+    # Changing source and regenerating the artifact cannot silently change v2.1.0.
     assert hashlib.sha256(render_metric_registry().encode()).hexdigest() == (
-        "50329d193303c271194b28e9164ae8627dd257d7620174c5ab136ba209864884"
+        "726f4fa86edede6312a068904b29179165b35aafcfa67337f052ccf2dcd47253"
     )
 
 

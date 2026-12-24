@@ -62,7 +62,6 @@
       "description": "Accepted counter transition; rate units are declared by its summary.",
       "properties": {
         "delta": {
-          "minimum": 0,
           "title": "Delta",
           "type": "number"
         },
@@ -81,8 +80,12 @@
           "title": "Endsourcerow",
           "type": "integer"
         },
+        "lossCorrection": {
+          "default": false,
+          "title": "Losscorrection",
+          "type": "boolean"
+        },
         "rate": {
-          "minimum": 0,
           "title": "Rate",
           "type": "number"
         },
@@ -628,7 +631,7 @@
           "type": "string"
         },
         "registryVersion": {
-          "const": "latency-metrics-v2.0.0",
+          "const": "latency-metrics-v2.1.0",
           "title": "Registryversion",
           "type": "string"
         }

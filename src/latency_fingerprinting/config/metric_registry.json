@@ -1,5 +1,5 @@
 {
-  "createdAt": "2026-10-06T00:00:00Z",
+  "createdAt": "2026-12-24T00:00:00Z",
   "definitions": [
     {
       "availableAggregations": [
@@ -666,9 +666,9 @@
       "cadenceToleranceRatio": null,
       "canonicalUnit": "packets/s",
       "clockBasis": "source_elapsed_ms",
-      "counterResetPolicy": "reject_segment",
+      "counterResetPolicy": "reconcile_estimated_loss",
       "counterWidthBits": null,
-      "description": "Producer rounded non-negative packet-loss count summed across inbound streams; missing per-report counters may contribute upstream zeros. Derive from cumulative totals, excluding the synthetic first-row interval delta: time-weighted rate over accepted elapsed intervals; analytical shadow output. Exported elapsed clock provenance is required.",
+      "description": "Producer non-negative RTP expected-minus-received loss estimate (RFC 3550 §6.4.1); late arrivals can reduce it. Reconcile all signed adjacent changes over the observed continuous span, then clip negative net change to zero. Divide net change by observed elapsed seconds, no extrapolation.",
       "expectedCadenceMs": null,
       "kind": "cumulative_counter",
       "missingDataPolicy": "break_counter_continuity",
@@ -678,7 +678,7 @@
       "rawFields": [
         "packets_lost_total"
       ],
-      "semanticVersion": "1.0.0",
+      "semanticVersion": "2.0.0",
       "source": "browser_webrtc"
     },
     {
@@ -688,9 +688,9 @@
       "cadenceToleranceRatio": null,
       "canonicalUnit": "packets",
       "clockBasis": "source_elapsed_ms",
-      "counterResetPolicy": "reject_segment",
+      "counterResetPolicy": "reconcile_estimated_loss",
       "counterWidthBits": null,
-      "description": "Producer rounded non-negative packet-loss count summed across inbound streams; missing per-report counters may contribute upstream zeros. Derive from cumulative totals, excluding the synthetic first-row interval delta: sum of accepted interval deltas; audit-only, with no extrapolation. Exported elapsed clock provenance is required.",
+      "description": "Producer non-negative RTP expected-minus-received loss estimate (RFC 3550 §6.4.1); late arrivals can reduce it. Reconcile all signed adjacent changes over the observed continuous span, then clip negative net change to zero. Report net estimated packets lost, audit only; no extrapolation.",
       "expectedCadenceMs": null,
       "kind": "cumulative_counter",
       "missingDataPolicy": "break_counter_continuity",
@@ -700,7 +700,7 @@
       "rawFields": [
         "packets_lost_total"
       ],
-      "semanticVersion": "1.0.0",
+      "semanticVersion": "2.0.0",
       "source": "browser_webrtc"
     },
     {
@@ -729,6 +729,6 @@
       "source": "browser_webrtc"
     }
   ],
-  "registryVersion": "latency-metrics-v2.0.0",
+  "registryVersion": "latency-metrics-v2.1.0",
   "schemaVersion": "metric-registry-v1"
 }

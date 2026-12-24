@@ -534,3 +534,26 @@ def test_ambiguous_duplicate_rows_reject_without_inconsistent_audit_metadata(val
     assert result.value is None
     assert result.usable_source_rows == ()
     assert result.reset_source_rows == result.gap_source_rows == ()
+
+
+@pytest.mark.parametrize(
+    "name", ["transport.packets_lost_rate_per_s", "transport.packets_lost_window_total"]
+)
+def test_rtp_estimated_loss_late_arrivals_are_reconciled(name):
+    result = summarize([2, 13, 2], metric=get_metric_definition(name))
+    assert result.status is MetricSeriesStatus.COMPLETE
+    assert result.value == 0
+    assert [pair.delta for pair in result.counter_intervals] == [11, -11]
+    assert result.counter_intervals[1].loss_correction
+    assert result.reset_source_rows == ()
+    assert result.observed_duration_ms == 2000
+    assert summarize([13, 2, 2], metric=get_metric_definition(name)).value == 0
+    net = summarize([2, 13, 6], metric=get_metric_definition(name))
+    assert net.value == (2 if name.endswith("per_s") else 4)
+    assert MetricSeriesSummary.model_validate_json(net.model_dump_json()) == net
+
+
+def test_loss_correction_policy_cannot_be_used_for_actual_monotonic_counter():
+    with pytest.raises(ValidationError):
+        definition(counter_reset_policy="reconcile_estimated_loss")
+    assert summarize([2, 13, 2]).status is MetricSeriesStatus.INCOMPLETE

@@ -24,7 +24,8 @@
       "enum": [
         "reject_segment",
         "reject_series",
-        "allow_declared_wraparound"
+        "allow_declared_wraparound",
+        "reconcile_estimated_loss"
       ],
       "title": "CounterResetPolicy",
       "type": "string"

@@ -43,7 +43,10 @@ from .pixelated_bundle_contract import (
     validate_metadata,
 )
 from .pixelated_bundle_io import bundle_checksum, csv_rows, json_object, read_bundle
-from .pixelated_bundle_validation import validate_cross_file_identity
+from .pixelated_bundle_validation import (
+    validate_cross_file_identity,
+    validate_packet_loss_continuity,
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -225,6 +228,7 @@ def load_pixelated_measurement_samples(
         workload_id=workload_id,
         player_mode=player_mode,
     )
+    packet_loss_verified = validate_packet_loss_continuity(browser_rows)
     browser_indices = tuple(range(2, len(browser_rows) + 2))
     browser_times = _timestamps(browser_rows, browser_indices, "stream-telemetry.csv")
     elapsed_start, started_at = browser_times[0]
@@ -302,6 +306,17 @@ def load_pixelated_measurement_samples(
         )
     return PixelatedMeasurementSamples(
         comparison_case_id=comparison_case_id,
+        warnings=(
+            "Exported elapsed timestamps are wall-clock-derived; monotonic capture is unverified.",
+            *(
+                ()
+                if packet_loss_verified
+                else (
+                    "Historical archive lacks packet receipt and stream continuity evidence; "
+                    "not qualified under the packet-loss consistency gate.",
+                )
+            ),
+        ),
         private_acquisition="privateHealthyAcquisition" in manifest,
         recording_events=tuple(
             (row["event"], row["captured_at"], row["details_json"])

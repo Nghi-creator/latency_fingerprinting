@@ -1,6 +1,6 @@
 # N1 metric semantics and naming inventory
 
-**Canonical registry version:** `latency-metrics-v2.0.0`
+**Canonical registry version:** `latency-metrics-v2.1.0`
 **Definition semantic version:** `1.0.0` for each initial definition.
 
 This is the authoritative naming map for the N1 shadow measurement path.
@@ -80,7 +80,7 @@ each output has exactly one declaration in the output inventory below.
 | host.node_cpu_percent | engine-telemetry.csv/engine_runtime | node_cpu_percent | Median exported gauge samples | Exported sample statistic; not per-frame or time-weighted | host.node_cpu_percent | Node runtime process CPU time per elapsed interval; 100 percent is one core | percent | gauge | median | source_elapsed_ms | omit_missing_samples | none | P0-preserved; v2-deferred |
 | host.node_rss_mb | engine-telemetry.csv/engine_runtime | node_rss_mb | Median exported gauge samples | mb suffix actually means MiB | host.node_rss_mib | Node runtime resident memory in binary mebibytes | MiB | gauge | median | source_elapsed_ms | omit_missing_samples | none | P0-preserved; v2-deferred |
 | transport.jitter_ms | stream-telemetry.csv/browser_webrtc | jitter_ms | Median exported gauge samples | Exported sample statistic; not per-frame or time-weighted | transport.jitter_ms | Maximum supported inbound RTP jitter across audio and video streams | ms | gauge | median | source_elapsed_ms | omit_missing_samples | none | P0-preserved; v2-deferred |
-| transport.packets_lost_delta | stream-telemetry.csv/browser_webrtc | packets_lost_total | Median exported interval deltas including first-row zero | Cadence-dependent delta; aggregate lacks interval durations | transport.packets_lost_rate_per_s, transport.packets_lost_window_total | Producer rounded non-negative packet-loss count summed across inbound streams | packets/s, packets | cumulative_counter | time_weighted_rate, window_total | source_elapsed_ms | break_counter_continuity | reject_segment | v2-deferred |
+| transport.packets_lost_delta | stream-telemetry.csv/browser_webrtc | packets_lost_total | Median exported interval deltas including first-row zero | Cadence-dependent delta; aggregate lacks interval durations | transport.packets_lost_rate_per_s, transport.packets_lost_window_total | Producer non-negative RTP loss estimate; reconcile signed changes and clip only net loss | packets/s, packets | cumulative_counter | time_weighted_rate, window_total | source_elapsed_ms | break_counter_continuity | reconcile_estimated_loss | v2-deferred |
 | transport.round_trip_time_ms | stream-telemetry.csv/browser_webrtc | round_trip_time_ms | Median exported gauge samples | Exported sample statistic; not per-frame or time-weighted | transport.round_trip_time_ms | Selected candidate-pair current RTT | ms | gauge | median | source_elapsed_ms | omit_missing_samples | none | P0-preserved; v2-deferred |
 
 ## Proposed output inventory
