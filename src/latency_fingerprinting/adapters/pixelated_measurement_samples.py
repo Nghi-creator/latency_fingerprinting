@@ -78,6 +78,7 @@ class PixelatedMeasurementSamples:
         default_factory=lambda: MappingProxyType({})
     )
     private_acquisition: bool = False
+    recording_events: tuple[tuple[str, str, str], ...] = ()
 
 
 def _source_file(source: MetricSource) -> str:
@@ -295,6 +296,16 @@ def load_pixelated_measurement_samples(
         )
     return PixelatedMeasurementSamples(
         private_acquisition="privateHealthyAcquisition" in manifest,
+        recording_events=tuple(
+            (row["event"], row["captured_at"], row["details_json"])
+            for row in events
+            if row["event"]
+            in {
+                "research_warmup_started",
+                "research_recording_started",
+                "research_recording_completed",
+            }
+        ),
         source_local_phase_json=json.dumps(
             manifest["sourceLocalPhase"], sort_keys=True, allow_nan=False
         ).encode()

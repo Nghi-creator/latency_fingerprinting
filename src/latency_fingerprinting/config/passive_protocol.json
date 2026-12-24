@@ -2,5 +2,10 @@
   "heldout_runs_per_condition": 3,
   "warmup_ms": 15000,
   "window_count": 6,
-  "window_duration_ms": 10000
+  "window_duration_ms": 10000,
+  "min_samples_per_window": 9,
+  "max_samples_per_window": 11,
+  "min_samples_per_run": 60,
+  "max_sample_gap_ms": 1500,
+  "max_finalize_delay_ms": 7000
 }

@@ -45,6 +45,21 @@ def _slice(raw, bounds):
     anchors = {s.elapsed_ms: s.captured_at for s in browser.samples}
     if bounds.start_ms not in anchors or bounds.end_ms not in anchors:
         raise ValueError("exact browser boundary anchors are required")
+    supports, reasons = _slice_support(raw, series)
+    return replace(
+        raw,
+        started_at=anchors[bounds.start_ms],
+        ended_at=anchors[bounds.end_ms],
+        elapsed_start_ms=float(bounds.start_ms),
+        elapsed_end_ms=float(bounds.end_ms),
+        series=MappingProxyType(series),
+        adoption=replace(
+            raw.adoption, sources=MappingProxyType(supports), invalid_reason_codes=tuple(reasons)
+        ),
+    )
+
+
+def _slice_support(raw, series):
     supports = {}
     for source, original in raw.adoption.sources.items():
         selected = next(s.samples for s in series.values() if s.source == source)
@@ -79,17 +94,7 @@ def _slice(raw, bounds):
     ):
         if condition and code not in reasons:
             reasons.append(code)
-    return replace(
-        raw,
-        started_at=anchors[bounds.start_ms],
-        ended_at=anchors[bounds.end_ms],
-        elapsed_start_ms=float(bounds.start_ms),
-        elapsed_end_ms=float(bounds.end_ms),
-        series=MappingProxyType(series),
-        adoption=replace(
-            raw.adoption, sources=MappingProxyType(supports), invalid_reason_codes=tuple(reasons)
-        ),
-    )
+    return supports, reasons
 
 
 def ingest_pixelated_windows(

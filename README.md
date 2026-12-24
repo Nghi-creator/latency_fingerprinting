@@ -33,6 +33,18 @@ latency-fingerprint match-profiles --directory DATASET --snapshot snapshot.json 
 latency-fingerprint evaluate-profiles --directory DATASET --snapshot snapshot.json --mode final_test --output evaluation.json
 ```
 
+Before assembling a dataset, inspect the exact sample anchors and source availability
+from a native TAR (this does not qualify a run or generate observations):
+
+```sh
+latency-fingerprint inspect-pixelated-run --bundle RUN.tar --context CONTEXT.json \
+  --phase baseline --comparison-case-id CASE_ID --output preflight.json
+```
+
+If the producer records for 60 seconds but the observed samples lack the exact
+seven required boundary timestamps, ingestion of six consecutive windows is not
+possible under the current strict contract. Do not round, pad or invent data.
+
 Use `latency-fingerprint --help` and each command's `--help` for the current inputs.
 The passive pipeline has software-test verification; the historical research
 results are not empirical validation of the current seven-condition method.
@@ -48,3 +60,28 @@ results are not empirical validation of the current seven-condition method.
 
 Run `python -m pytest` for the active tests. Archived methods are not installed or
 imported by the current pipeline.
+
+
+### Fixed 60-second passive acquisition
+
+Use `inspect-pixelated-run` to inspect the recording event and per-source counts.
+The `fixed_recording_coverage` result is the live acquisition policy; the exact-anchor
+fields are retained only for the older exact-window adapter.
+
+```sh
+latency-fingerprint ingest-pixelated-run --bundle capture.tar --context context.json \
+  --phase baseline --comparison-case-id comparison-id --output passive-run.json
+```
+
+Method 1.3.0 uses the native recording-start event, six half-open 10-second
+windows, 9–11 valid rows per source per window, at least 60 per source in the
+full run and no inter-sample or run-edge gap exceeding 1.5 seconds. Captured UTC
+times remain unchanged; elapsed coordinates are derived from the common event
+start. Each measurement summary records the actual observed source span;
+counter rates use actual interval durations, never pretend those intervals span
+the entire nominal window, and do not count intervals crossing cut lines.
+Incomplete scoring metrics, unavailable source rows and invalid producer
+captures are rejected. The completion event may follow the fixed end while the
+last in-flight read is drained, but no samples outside the minute enter the run.
+This is a distinct versioned measurement method, not interchangeable with
+exact-anchor or source-local whole-phase observations.

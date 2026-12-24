@@ -6,7 +6,9 @@ from pydantic import Field, model_validator
 
 from ..config import read_config
 from ..contracts import ArtifactModel
+from ..models import MetricSource
 from ..models.observation import Observation
+from ..profile_matching.policy_release import SCORING_FEATURES
 from ..profiles.arithmetic import median
 from ..profiles.policy_release import FEATURE_NAMES
 
@@ -53,6 +55,37 @@ class PassiveRun(ArtifactModel):
                 or (i and w.clock.started_at != self.windows[i - 1].clock.ended_at)
             ):
                 raise ValueError("passive windows must be consecutive in one unchanged acquisition")
+        if first.capture_method.method_version == "1.3.0":
+            if first.clock.elapsed_start_ms != 0:
+                raise ValueError("fixed recording run must start at zero")
+            for w in self.windows:
+                if not w.validity.is_valid or any(
+                    w.measurements[name].summary.status.value != "complete"
+                    for name in SCORING_FEATURES
+                ):
+                    raise ValueError("fixed recording run requires complete scoring measurements")
+            for source in MetricSource:
+                if (
+                    sum(w.sources[source].available_row_count for w in self.windows)
+                    < _PROTOCOL["min_samples_per_run"]
+                ):
+                    raise ValueError("fixed recording run has insufficient valid source rows")
+                series = [
+                    next(
+                        w.measurements[name].summary
+                        for name in SCORING_FEATURES
+                        if w.measurements[name].summary.source == source
+                    )
+                    for w in self.windows
+                ]
+                rows = [row for summary in series for row in summary.usable_source_rows]
+                if rows != sorted(set(rows)):
+                    raise ValueError("fixed recording run reuses source rows")
+                if any(
+                    b.window_start_ms - a.window_end_ms > _PROTOCOL["max_sample_gap_ms"]
+                    for a, b in zip(series, series[1:], strict=False)
+                ):
+                    raise ValueError("fixed recording run has a boundary sampling gap")
         return self
 
     @property
