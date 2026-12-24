@@ -74,6 +74,8 @@ def _fixture(tmp_path, *, short=False):
             frames_decoded=100 + i * 60,
             frames_dropped=i,
             packets_lost_total=i,
+            packets_received_total=100 + i * 10,
+            packet_loss_stream_id="synthetic-stream",
             packets_lost_delta=1,
             freeze_count=i,
             freeze_duration_total_ms=i * 10,
@@ -180,3 +182,23 @@ def test_missing_final_engine_row_rejected(tmp_path, context_v2):
         ingest_pixelated_passive_run(
             bundle, context=context_v2, phase="degraded", comparison_case_id="controlled-case-001"
         )
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"packet_loss_stream_id": "other"},
+        {"packets_received_total": "0"},
+        {"packets_received_total": ""},
+        {"packets_received_total": "190", "packets_lost_total": "8"},
+        {"packets_received_total": "200.5"},
+    ],
+)
+def test_packet_evidence_across_window_boundary(tmp_path, context_v2, change):
+    bundle = _fixture(tmp_path)
+    path = bundle / "stream-telemetry.csv"
+    rows = _read(path)
+    rows[10].update(change)
+    _write(path, rows)
+    with pytest.raises(ValueError, match="packet evidence"):
+        ingest_pixelated_passive_run(bundle, context=context_v2, phase="degraded")

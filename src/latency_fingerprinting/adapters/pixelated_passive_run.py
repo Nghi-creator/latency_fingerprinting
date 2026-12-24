@@ -159,6 +159,7 @@ def ingest_pixelated_passive_run(
         phase=phase,
         comparison_case_id=comparison_case_id,
         include_adoption_metadata=True,
+        require_packet_evidence=True,
     )
     comparison_case_id = raw.comparison_case_id
     if raw.private_acquisition or raw.adoption.invalid_reason_codes:
@@ -233,7 +234,8 @@ def ingest_pixelated_passive_run(
             source_local=True,
         )
         if not window.validity.is_valid or any(
-            window.measurements[name].summary.status.value != "complete"
+            name not in window.measurements
+            or window.measurements[name].summary.status.value != "complete"
             for name in SCORING_FEATURES
         ):
             raise ValueError("required scoring metric incomplete")
