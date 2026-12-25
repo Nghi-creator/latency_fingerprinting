@@ -242,3 +242,33 @@ def test_cli_preflight_distinguishes_timing_from_strict_adoption(tmp_path, conte
     run = tmp_path / "run.json"
     assert main(["ingest-pixelated-run", *args, "--output", str(run)]) == int(fault is not None)
     assert run.exists() is (fault is None)
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "manual",
+        "research_run_cancelled",
+        "research_run_invalidated",
+        "connection_failed",
+        "bad_details",
+        "duplicate_key",
+    ],
+)
+def test_fixed_ingestion_rejects_interrupted_or_ambiguous_events(tmp_path, context_v2, fault):
+    bundle = _fixture(tmp_path)
+    path = bundle / "stream-events.csv"
+    rows = _read(path)
+    if fault == "manual":
+        rows[-1]["details_json"] = '{"completionKind":"manual"}'
+    elif fault == "bad_details":
+        rows[0]["details_json"] = "[]"
+    elif fault == "duplicate_key":
+        rows[-1]["details_json"] = '{"completionKind":"manual","completionKind":"automatic"}'
+    else:
+        rows.append(dict(rows[-1], event=fault, details_json="{}"))
+        summary = bundle / "summary.json"
+        summary.write_text(json.dumps(dict(json.loads(summary.read_text()), eventCount=len(rows))))
+    _write(path, rows)
+    with pytest.raises(ValueError):
+        ingest_pixelated_passive_run(bundle, context=context_v2, phase="degraded")

@@ -1,13 +1,12 @@
 """Fixed recording-event windows; actual source intervals, never rounded or padded."""
 
-import json
 from dataclasses import replace
 from datetime import timedelta
 from types import MappingProxyType
 
 from ..calibration.passive_run import PassiveRun
 from ..config import read_config
-from ..json_io import payload_hash
+from ..json_io import decode_bounded_json, payload_hash
 from ..models import (
     ContextKey,
     MetricSource,
@@ -40,9 +39,13 @@ def _recording_start(raw):
     warmup, start, completion = raw.recording_events
     w, s, e = (utc_datetime(event[1], source=event[0]) for event in (warmup, start, completion))
     duration = PROTOCOL["window_count"] * PROTOCOL["window_duration_ms"]
+    details = [decode_bounded_json(event[2]) for event in (warmup, start, completion)]
+    if not all(isinstance(item, dict) for item in details):
+        raise ValueError("invalid recording event details")
     if (
-        json.loads(warmup[2]).get("durationMs") != PROTOCOL["warmup_ms"]
-        or json.loads(start[2]).get("durationMs") != duration
+        details[2].get("completionKind") != "automatic"
+        or details[0].get("durationMs") != PROTOCOL["warmup_ms"]
+        or details[1].get("durationMs") != duration
         or not PROTOCOL["warmup_ms"]
         <= _ms(s - w)
         <= PROTOCOL["warmup_ms"] + PROTOCOL["max_sample_gap_ms"]

@@ -344,6 +344,11 @@ def load_pixelated_measurement_samples(
                 "research_warmup_started",
                 "research_recording_started",
                 "research_recording_completed",
+                "research_run_cancelled",
+                "research_run_invalidated",
+                "connection_failed",
+                "connection_disconnected",
+                "engine_error",
             }
         ),
         source_local_phase_json=json.dumps(
