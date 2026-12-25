@@ -8,6 +8,7 @@ from ..output import write_output
 from ..profile_matching.operations import _evaluate_profile_snapshot, _match_profile_snapshot
 from ..profile_matching.policy import ProfileMatchPolicy
 from ..profile_matching.policy_release import current_policy_payload
+from ..profiles.policy_release import passive_run_policy_payload
 from ..profiles.snapshot import ProfileSnapshot
 from .profile_commands import _Operands
 
@@ -17,6 +18,10 @@ def register_profile_matching_commands(subparsers):
         "show-passive-profile-policy", help="print the current passive profile policy"
     )
     policy_export.set_defaults(handler=_show_passive_policy)
+    match_export = subparsers.add_parser(
+        "show-passive-match-policy", help="print the current passive matching policy"
+    )
+    match_export.set_defaults(handler=_show_match_policy)
     for name in ("match-profiles", "evaluate-profiles"):
         parser = subparsers.add_parser(
             name,
@@ -75,4 +80,8 @@ def _run(args):
 
 
 def _show_passive_policy(_args):
+    sys.stdout.buffer.write(canonical_payload_bytes(passive_run_policy_payload()) + b"\n")
+
+
+def _show_match_policy(_args):
     sys.stdout.buffer.write(canonical_payload_bytes(current_policy_payload()) + b"\n")

@@ -158,6 +158,22 @@ def _inspect_run(args):
             anchors = {sample.elapsed_ms for sample in browser.samples}
             required = [args.start_ms + i * WINDOW_DURATION_MS for i in range(WINDOW_COUNT + 1)]
             missing = [anchor for anchor in required if anchor not in anchors]
+            # Reuse the actual adopter on the same pinned bytes. Timing alone cannot
+            # prove packet continuity or complete measurements in every window.
+            coverage = inspect_fixed_window_coverage(raw)
+            ingestible = False
+            if coverage["ready"]:
+                try:
+                    ingest_pixelated_passive_run(
+                        path,
+                        context=context,
+                        phase=PassiveWindowPhase(args.phase),
+                        comparison_case_id=args.comparison_case_id,
+                    )
+                except ValueError:
+                    pass  # Keep timing and support diagnostics for rejected captures.
+                else:
+                    ingestible = True
             metadata = raw.adoption
             report = {
                 "kind": "pixelated_protocol_preflight",
@@ -171,7 +187,8 @@ def _inspect_run(args):
                 "required_anchors_ms": required,
                 "missing_exact_browser_anchors_ms": missing,
                 "exact_anchor_check_passed": not missing,
-                "fixed_recording_coverage": inspect_fixed_window_coverage(raw),
+                "fixed_recording_coverage": coverage,
+                "fixed_run_ingestible": ingestible,
                 "private_acquisition_inspection_only": raw.private_acquisition,
                 "producer_invalid_reason_codes": list(metadata.invalid_reason_codes),
                 "sources": {

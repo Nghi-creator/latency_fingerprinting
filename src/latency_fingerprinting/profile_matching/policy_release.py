@@ -9,7 +9,7 @@ from ..profiles.policy_release import FEATURE_NAMES, passive_run_policy_payload
 _APPROVED = read_config("passive_match_policy.json")
 SCORING_FEATURES = tuple(_APPROVED["scoring_feature_names"])
 if (
-    not SCORING_FEATURES
+    len(SCORING_FEATURES) != 12
     or len(set(SCORING_FEATURES)) != len(SCORING_FEATURES)
     or not set(SCORING_FEATURES) <= set(FEATURE_NAMES)
 ):

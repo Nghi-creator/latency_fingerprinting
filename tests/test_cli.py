@@ -76,3 +76,31 @@ def test_no_historical_modules_on_current_import_path():
         "passive_gating",
     ):
         assert importlib.util.find_spec("latency_fingerprinting." + name) is None
+
+
+def test_exported_training_and_matching_policies_are_distinct(tmp_path, capsys):
+    from latency_fingerprinting.profile_matching.policy import ProfileMatchPolicy
+    from latency_fingerprinting.profiles.policy import ProfilePolicy
+
+    assert main(["show-passive-profile-policy"]) == 0
+    raw = capsys.readouterr().out
+    training = ProfilePolicy.model_validate_json(raw)
+    policy = tmp_path / "profile.json"
+    policy.write_text(raw)
+    assert (
+        main(
+            [
+                "create-profile-snapshot",
+                "--policy",
+                str(policy),
+                "--output",
+                str(tmp_path / "draft.json"),
+            ]
+        )
+        == 0
+    )
+    assert main(["show-passive-match-policy"]) == 0
+    matching = ProfileMatchPolicy.model_validate_json(capsys.readouterr().out)
+    assert matching.profile_policy_hash == training.content_hash
+    assert len(matching.scoring_feature_names) == 12
+    assert len(matching.diagnostic_feature_names) == 10

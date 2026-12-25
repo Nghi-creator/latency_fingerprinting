@@ -182,14 +182,18 @@ def _validate_packet_evidence(rows: Sequence[Mapping[str, str]]) -> None:
     """Check producer continuity before slicing, including between adjacent windows."""
     previous = None
     for index, row in enumerate(rows, 2):
-        stream = row.get("packet_loss_stream_id", "").strip()
+        stream = row.get("packet_loss_stream_id", "")
         counters = [row.get(key, "") for key in ("packets_received_total", "packets_lost_total")]
-        if not stream or any(
-            not value.isascii()
-            or not value.isdecimal()
-            or len(value) > 16
-            or int(value) > 2**53 - 1
-            for value in counters
+        if (
+            not stream
+            or stream != stream.strip()
+            or any(
+                not value.isascii()
+                or not value.isdecimal()
+                or len(value) > 16
+                or int(value) > 2**53 - 1
+                for value in counters
+            )
         ):
             raise PixelatedBundleError(f"invalid packet evidence at browser row {index}")
         received, lost = map(int, counters)
