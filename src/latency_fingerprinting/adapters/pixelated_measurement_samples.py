@@ -178,6 +178,36 @@ def _samples(
     return tuple(samples)
 
 
+def _validate_packet_evidence(rows: Sequence[Mapping[str, str]]) -> None:
+    """Check producer continuity before slicing, including between adjacent windows."""
+    previous = None
+    for index, row in enumerate(rows, 2):
+        stream = row.get("packet_loss_stream_id", "")
+        counters = [row.get(key, "") for key in ("packets_received_total", "packets_lost_total")]
+        if (
+            not stream
+            or stream != stream.strip()
+            or any(
+                not value.isascii()
+                or not value.isdecimal()
+                or len(value) > 16
+                or int(value) > 2**53 - 1
+                for value in counters
+            )
+        ):
+            raise PixelatedBundleError(f"invalid packet evidence at browser row {index}")
+        received, lost = map(int, counters)
+        if previous is not None:
+            identity, old_received, old_lost = previous
+            if (
+                stream != identity
+                or received < old_received
+                or old_lost - lost > received - old_received
+            ):
+                raise PixelatedBundleError(f"discontinuous packet evidence at browser row {index}")
+        previous = stream, received, lost
+
+
 def load_pixelated_measurement_samples(
     bundle_path: Path,
     *,
@@ -185,6 +215,7 @@ def load_pixelated_measurement_samples(
     comparison_case_id: str | None,
     context: ContextKey,
     include_adoption_metadata: bool = False,
+    require_packet_evidence: bool = False,
 ) -> PixelatedMeasurementSamples:
     """Validate the existing bundle envelope and extract canonical raw evidence once.
 
@@ -225,6 +256,8 @@ def load_pixelated_measurement_samples(
         workload_id=workload_id,
         player_mode=player_mode,
     )
+    if require_packet_evidence:
+        _validate_packet_evidence(browser_rows)
     browser_indices = tuple(range(2, len(browser_rows) + 2))
     browser_times = _timestamps(browser_rows, browser_indices, "stream-telemetry.csv")
     elapsed_start, started_at = browser_times[0]
@@ -311,6 +344,11 @@ def load_pixelated_measurement_samples(
                 "research_warmup_started",
                 "research_recording_started",
                 "research_recording_completed",
+                "research_run_cancelled",
+                "research_run_invalidated",
+                "connection_failed",
+                "connection_disconnected",
+                "engine_error",
             }
         ),
         source_local_phase_json=json.dumps(
