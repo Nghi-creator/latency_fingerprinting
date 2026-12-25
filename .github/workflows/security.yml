@@ -2,7 +2,7 @@ name: Security
 
 on:
   push:
-    branches: [main, phase_2]
+    branches: [main, research/thesis-validation]
   pull_request:
   schedule:
     - cron: "35 4 * * 1"
