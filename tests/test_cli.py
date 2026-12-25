@@ -104,3 +104,20 @@ def test_exported_training_and_matching_policies_are_distinct(tmp_path, capsys):
     assert matching.profile_policy_hash == training.content_hash
     assert len(matching.scoring_feature_names) == 12
     assert len(matching.diagnostic_feature_names) == 10
+
+
+def test_strict_scoring_guard_refuses_partial_or_empty_distances():
+    from types import SimpleNamespace
+
+    from latency_fingerprinting.commands.profile_matching_commands import _require_full_scoring
+    from latency_fingerprinting.profile_matching.policy_release import SCORING_FEATURES
+
+    def decision(names):
+        return SimpleNamespace(common_feature_names=names)
+
+    _require_full_scoring([decision(SCORING_FEATURES)])
+    for names in ((), SCORING_FEATURES[:-1], SCORING_FEATURES[:-1] + ("host.game_rss_mib",)):
+        with pytest.raises(ValueError, match="scoring"):
+            _require_full_scoring([decision(SCORING_FEATURES), decision(names)])
+    with pytest.raises(ValueError, match="scoring"):
+        _require_full_scoring([])

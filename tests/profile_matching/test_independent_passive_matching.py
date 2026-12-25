@@ -40,7 +40,13 @@ def test_match_and_evaluate_independent_heldout_runs(tmp_path):
 def test_native_commands_build_match_and_evaluate_passive_runs(tmp_path):
     path = passive_dataset(tmp_path / "dataset", heldout=True)
     profile_policy = tmp_path / "policy.json"
-    profile_policy.write_text(json.dumps(passive_run_policy_payload()))
+    export = subprocess.run(  # noqa: S603
+        [sys.executable, "-m", "latency_fingerprinting", "show-passive-profile-policy"],
+        capture_output=True,
+        check=True,
+    )
+    profile_policy.write_bytes(export.stdout)
+    assert json.loads(export.stdout) == passive_run_policy_payload()
     snapshot = tmp_path / "snapshot.json"
     match = tmp_path / "match.json"
     evaluation = tmp_path / "eval.json"
