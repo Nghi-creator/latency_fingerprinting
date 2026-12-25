@@ -267,6 +267,7 @@ def aggregate_counter(
     previous_usable = False
     fatal = False
     chronology_valid = True
+    estimated_loss = definition.counter_reset_policy is CounterResetPolicy.RECONCILE_ESTIMATED_LOSS
     for sample in samples:
         label = f"{definition.source} row {sample.source_row}"
         if sample.source_row in seen_rows:
@@ -310,7 +311,7 @@ def aggregate_counter(
             if previous_usable and chronology_valid:
                 delta = sample.value - previous.value
                 wrapped = False
-                if delta < 0:
+                if delta < 0 and not estimated_loss:
                     resets.append(sample.source_row)
                     if (
                         definition.counter_reset_policy
@@ -327,7 +328,7 @@ def aggregate_counter(
                         rejected.append(f"{label}: counter decreased; reset transition rejected")
                         if definition.counter_reset_policy is CounterResetPolicy.REJECT_SERIES:
                             fatal = True
-                if delta >= 0 and not fatal:
+                if (delta >= 0 or estimated_loss) and not fatal:
                     try:
                         if not math.isfinite(delta):
                             raise ValueError("counter subtraction exceeds the finite numeric range")
@@ -343,6 +344,7 @@ def aggregate_counter(
                                 delta=delta,
                                 rate=rate,
                                 wrapped=wrapped,
+                                loss_correction=estimated_loss and delta < 0,
                             )
                         )
                     except (OverflowError, ValueError) as error:
@@ -384,6 +386,11 @@ def aggregate_counter(
             if not math.isfinite(total) or not math.isfinite(observed):
                 raise ValueError("counter sum exceeds the finite numeric range")
             observed = min(duration, observed)
+            if estimated_loss:
+                # RFC 3550 reception-report loss is expected minus received,
+                # including late arrivals. Reconcile signed changes over the
+                # observed span before clipping net loss, never per interval.
+                total = max(0.0, total)
             rate = _counter_rate(total, observed, scale)
             value = (
                 total if definition.primary_aggregation is AggregationKind.WINDOW_TOTAL else rate

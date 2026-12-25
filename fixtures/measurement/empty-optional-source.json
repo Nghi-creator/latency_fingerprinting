@@ -31,7 +31,7 @@
     "kind": "synthetic",
     "purpose": "offline arithmetic regression; not experimental evidence"
   },
-  "registryVersion": "latency-metrics-v2.0.0",
+  "registryVersion": "latency-metrics-v2.1.0",
   "samples": [],
   "schemaVersion": "measurement-arithmetic-fixture-v1",
   "sourceMissingReason": "source has no supplied rows",

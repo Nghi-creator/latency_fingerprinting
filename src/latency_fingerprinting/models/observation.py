@@ -11,6 +11,7 @@ from pydantic import FieldSerializationInfo, field_serializer, field_validator, 
 from ..config import read_config
 from .measurement import (
     AggregationKind,
+    CounterResetPolicy,
     MetricKind,
     MetricSeriesStatus,
     MetricSeriesSummary,
@@ -116,10 +117,16 @@ def _validate_registered_summary(summary, definition, registry, clock, *, source
     else:
         reset_rows = set(summary.reset_source_rows)
         if any(
-            interval.wrapped or interval.end_source_row in reset_rows
+            interval.wrapped
+            or interval.end_source_row in reset_rows
+            or (
+                interval.loss_correction
+                and definition.counter_reset_policy
+                is not CounterResetPolicy.RECONCILE_ESTIMATED_LOSS
+            )
             for interval in summary.counter_intervals
         ):
-            # The only trusted release declares reject_segment without wrap widths.
+            # Only estimated RTP loss permits signed corrections. No counter wraps.
             raise ValueError("canonical reset transitions cannot be accepted or wrapped")
 
 

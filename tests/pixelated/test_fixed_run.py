@@ -239,6 +239,8 @@ def test_cli_preflight_distinguishes_timing_from_strict_adoption(tmp_path, conte
     assert report["fixed_recording_coverage"]["ready"]
     assert not report["exact_anchor_check_passed"]
     assert report["fixed_run_ingestible"] is (fault is None)
+    if fault in {"stream", "whitespace"}:
+        assert any("packet evidence" in warning for warning in report["warnings"])
     run = tmp_path / "run.json"
     assert main(["ingest-pixelated-run", *args, "--output", str(run)]) == int(fault is not None)
     assert run.exists() is (fault is None)

@@ -11,7 +11,7 @@ from .policy_release import passive_run_policy_payload
 
 
 class Registry(ProfileModel):
-    registry_version: Literal["latency-metrics-v2.0.0"]
+    registry_version: Literal["latency-metrics-v2.1.0"]
     content_hash: Hash
 
 

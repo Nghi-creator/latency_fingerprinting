@@ -91,5 +91,7 @@ the entire nominal window, and do not count intervals crossing cut lines.
 Incomplete scoring metrics, unavailable source rows and invalid producer
 captures are rejected. The completion event may follow the fixed end while the
 last in-flight read is drained, but no samples outside the minute enter the run.
+Registry 2.1.0 changes only the RTP estimated packet-loss rate and audit total. RFC 3550 section 6.4.1 defines cumulative loss as expected minus received, including late arrivals; it is not monotonic. Within each observed source span, sum signed adjacent differences and take max(0, net change) before calculating the rate. This preserves recovery corrections as signed audit intervals, retains source gaps and rejects ordinary counter resets. Prior derived observations must be re-ingested from their original TAR under the same registry before comparison. This is a net estimated loss metric, not a direct count of packets dropped by the relay.
+
 This is a distinct versioned measurement method, not interchangeable with
 exact-anchor or source-local whole-phase observations.

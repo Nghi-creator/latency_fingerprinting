@@ -7,7 +7,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 DEFAULT_FIXTURE_DIRECTORY = Path(__file__).resolve().parents[2] / "fixtures/measurement"
-REGISTRY_VERSION = "latency-metrics-v2.0.0"
+REGISTRY_VERSION = "latency-metrics-v2.1.0"
 RATE = "client.frames_decoded_rate_fps"
 TOTAL = "client.frames_decoded_window_total"
 GAUGE = "transport.jitter_ms"

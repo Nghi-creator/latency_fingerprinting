@@ -71,6 +71,7 @@ class CounterResetPolicy(StrEnum):
     REJECT_SEGMENT = "reject_segment"
     REJECT_SERIES = "reject_series"
     ALLOW_DECLARED_WRAPAROUND = "allow_declared_wraparound"
+    RECONCILE_ESTIMATED_LOSS = "reconcile_estimated_loss"
 
 
 class MetricSource(StrEnum):
@@ -219,6 +220,16 @@ class MetricDefinition(ContractModel):
             raise ValueError("counters cannot omit gaps without breaking continuity")
         if not self.non_negative:
             raise ValueError("cumulative counters must be non_negative")
+        if self.counter_reset_policy is CounterResetPolicy.RECONCILE_ESTIMATED_LOSS and (
+            self.source is not MetricSource.BROWSER_WEBRTC
+            or self.raw_fields != ("packets_lost_total",)
+            or self.name
+            not in {"transport.packets_lost_rate_per_s", "transport.packets_lost_window_total"}
+            or self.semantic_version != "2.0.0"
+        ):
+            raise ValueError(
+                "net loss reconciliation is only defined for RTP estimated packet loss"
+            )
         if not set(self.available_aggregations) <= COUNTER_AGGREGATIONS:
             raise ValueError("counters require counter aggregations")
         # Each definition has one output unit. A total and a rate need separate
@@ -309,7 +320,7 @@ def _counter_rate(delta: float, duration_ms: float, scale: float) -> float:
     numerator, numerator_exponent = math.frexp(delta)
     denominator, denominator_exponent = math.frexp(duration_ms)
     rate = math.ldexp(numerator / denominator * scale, numerator_exponent - denominator_exponent)
-    if not math.isfinite(rate) or (delta > 0 and rate == 0):
+    if not math.isfinite(rate) or (delta != 0 and rate == 0):
         raise ValueError("counter rate exceeds the finite representable numeric range")
     return rate
 
@@ -324,12 +335,20 @@ class CounterInterval(ContractModel):
     start_elapsed_ms: NonNegativeFiniteFloat
     end_elapsed_ms: NonNegativeFiniteFloat
     duration_ms: PositiveFiniteFloat
-    delta: NonNegativeFiniteFloat
-    rate: NonNegativeFiniteFloat
+    delta: FiniteFloat
+    rate: FiniteFloat
     wrapped: StrictBool = False
+    loss_correction: StrictBool = Field(default=False, exclude_if=lambda value: not value)
 
     @model_validator(mode="after")
     def validate_interval(self) -> CounterInterval:
+        if self.loss_correction:
+            if self.delta >= 0 or self.rate >= 0 or self.wrapped:
+                raise ValueError(
+                    "a loss correction must be a signed negative, non-wrapped interval"
+                )
+        elif self.delta < 0 or self.rate < 0:
+            raise ValueError("ordinary counter intervals must be non-negative")
         if self.start_source_row == self.end_source_row:
             raise ValueError("interval endpoints require distinct source rows")
         if self.end_elapsed_ms <= self.start_elapsed_ms or self.duration_ms != (
@@ -491,6 +510,13 @@ class MetricSeriesSummary(ContractModel):
             ):
                 raise ValueError("counter summary aggregations and units must agree")
             scale = 60000.0 if self.interval_rate_unit is MetricUnit.FREEZES_PER_MINUTE else 1000.0
+            estimated_loss = (
+                self.metric_name
+                in {"transport.packets_lost_rate_per_s", "transport.packets_lost_window_total"}
+                and self.semantic_version == "2.0.0"
+                and self.source is MetricSource.BROWSER_WEBRTC
+                and self.raw_fields == ("packets_lost_total",)
+            )
             previous_end = self.window_start_ms
             row_positions = {row: index for index, row in enumerate(self.usable_source_rows)}
             reset_rows = set(self.reset_source_rows)
@@ -515,6 +541,12 @@ class MetricSeriesSummary(ContractModel):
                     if row in row_times and row_times[row] != elapsed:
                         raise ValueError("a counter source row cannot have multiple timestamps")
                     row_times[row] = elapsed
+                if interval.loss_correction and (
+                    not estimated_loss or interval.end_source_row in reset_rows
+                ):
+                    raise ValueError(
+                        "only the versioned estimated loss metric accepts recovery corrections"
+                    )
                 if interval.wrapped and interval.end_source_row not in reset_rows:
                     raise ValueError("wrapped transitions require a reset audit row")
                 try:
@@ -541,6 +573,8 @@ class MetricSeriesSummary(ContractModel):
                     raise ValueError("counter aggregates require accepted interval evidence")
                 try:
                     total = math.fsum(item.delta for item in self.counter_intervals)
+                    if estimated_loss:
+                        total = max(0.0, total)
                     expected = (
                         total
                         if self.primary_aggregation is AggregationKind.WINDOW_TOTAL

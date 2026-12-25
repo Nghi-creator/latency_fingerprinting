@@ -63,7 +63,7 @@ def counter_payload(**changes: object) -> dict[str, object]:
 def registry_payload(**changes: object) -> dict[str, object]:
     return {
         "schemaVersion": "metric-registry-v1",
-        "registryVersion": "latency-metrics-v2.0.0",
+        "registryVersion": "latency-metrics-v2.1.0",
         "createdAt": "2026-10-06T00:00:00Z",
         "definitions": [gauge_payload(), counter_payload()],
         **changes,

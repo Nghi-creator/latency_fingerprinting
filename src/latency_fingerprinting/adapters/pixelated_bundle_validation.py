@@ -20,6 +20,47 @@ FORMAL_CAPTURE_EVENTS = frozenset(
 )
 
 
+PACKET_LOSS_EVIDENCE_FIELDS = frozenset({"packets_received_total", "packet_loss_stream_id"})
+
+
+def validate_packet_loss_continuity(rows: Sequence[Mapping[str, str]]) -> bool:
+    """Check every adjacent pair, including transitions between analysis windows.
+
+    Historical archives without either field are readable but lack this evidence.
+    Once either field is present, both must be present and valid in every row.
+    """
+    if not rows or not any(PACKET_LOSS_EVIDENCE_FIELDS & row.keys() for row in rows):
+        return False
+    prior: tuple[str, int, int] | None = None
+    for index, row in enumerate(rows, start=2):
+        label = f"packet evidence at stream-telemetry.csv row {index}"
+        stream_id = row.get("packet_loss_stream_id", "")
+        if not stream_id or stream_id != stream_id.strip() or len(stream_id) > 128:
+            raise PixelatedBundleError(
+                f"{label}: packet-loss stream identity is missing or invalid"
+            )
+        counters = []
+        for field in ("packets_received_total", "packets_lost_total"):
+            raw = row.get(field, "")
+            if not raw.isascii() or not raw.isdecimal() or len(raw) > 16:
+                raise PixelatedBundleError(f"{label}: {field} must be a non-negative integer")
+            count = int(raw)
+            if count > 2**53 - 1:
+                raise PixelatedBundleError(f"{label}: {field} exceeds the safe integer range")
+            counters.append(count)
+        received, lost = counters
+        if prior is not None:
+            prior_id, prior_received, prior_lost = prior
+            if stream_id != prior_id or received < prior_received:
+                raise PixelatedBundleError(f"{label}: packet-loss stream or receive counter reset")
+            if prior_lost - lost > received - prior_received:
+                raise PixelatedBundleError(
+                    f"{label}: packet-loss recovery exceeds received packets"
+                )
+        prior = stream_id, received, lost
+    return True
+
+
 def validate_cross_file_identity(
     summary: Mapping[str, Any],
     telemetry_rows: Sequence[Mapping[str, str]],

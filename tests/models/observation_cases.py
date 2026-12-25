@@ -69,7 +69,7 @@ def window_payload(*, phase="degraded", real=False, duration=2000, values=(0, 60
         "phase": phase,
         "provenance": "controlled_real" if real else "synthetic",
         "registry": {
-            "registry_version": "latency-metrics-v2.0.0",
+            "registry_version": "latency-metrics-v2.1.0",
             "content_hash": REGISTRY_CONTENT_HASH,
         },
         "capture_method": {

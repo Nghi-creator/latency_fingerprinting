@@ -43,7 +43,10 @@ from .pixelated_bundle_contract import (
     validate_metadata,
 )
 from .pixelated_bundle_io import bundle_checksum, csv_rows, json_object, read_bundle
-from .pixelated_bundle_validation import validate_cross_file_identity
+from .pixelated_bundle_validation import (
+    validate_cross_file_identity,
+    validate_packet_loss_continuity,
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -178,36 +181,6 @@ def _samples(
     return tuple(samples)
 
 
-def _validate_packet_evidence(rows: Sequence[Mapping[str, str]]) -> None:
-    """Check producer continuity before slicing, including between adjacent windows."""
-    previous = None
-    for index, row in enumerate(rows, 2):
-        stream = row.get("packet_loss_stream_id", "")
-        counters = [row.get(key, "") for key in ("packets_received_total", "packets_lost_total")]
-        if (
-            not stream
-            or stream != stream.strip()
-            or any(
-                not value.isascii()
-                or not value.isdecimal()
-                or len(value) > 16
-                or int(value) > 2**53 - 1
-                for value in counters
-            )
-        ):
-            raise PixelatedBundleError(f"invalid packet evidence at browser row {index}")
-        received, lost = map(int, counters)
-        if previous is not None:
-            identity, old_received, old_lost = previous
-            if (
-                stream != identity
-                or received < old_received
-                or old_lost - lost > received - old_received
-            ):
-                raise PixelatedBundleError(f"discontinuous packet evidence at browser row {index}")
-        previous = stream, received, lost
-
-
 def load_pixelated_measurement_samples(
     bundle_path: Path,
     *,
@@ -216,6 +189,7 @@ def load_pixelated_measurement_samples(
     context: ContextKey,
     include_adoption_metadata: bool = False,
     require_packet_evidence: bool = False,
+    inspection_only: bool = False,
 ) -> PixelatedMeasurementSamples:
     """Validate the existing bundle envelope and extract canonical raw evidence once.
 
@@ -256,8 +230,20 @@ def load_pixelated_measurement_samples(
         workload_id=workload_id,
         player_mode=player_mode,
     )
-    if require_packet_evidence:
-        _validate_packet_evidence(browser_rows)
+    packet_warning = (
+        "Historical archive lacks packet receipt and stream continuity evidence; "
+        "not qualified under the packet-loss consistency gate."
+    )
+    try:
+        packet_loss_verified = validate_packet_loss_continuity(browser_rows)
+    except PixelatedBundleError as exc:
+        if not inspection_only or require_packet_evidence:
+            raise
+        # Preserve timing diagnostics. The CLI separately attempts strict adoption.
+        packet_loss_verified = False
+        packet_warning = str(exc)
+    if require_packet_evidence and not packet_loss_verified:
+        raise PixelatedBundleError("missing packet evidence for fixed run")
     browser_indices = tuple(range(2, len(browser_rows) + 2))
     browser_times = _timestamps(browser_rows, browser_indices, "stream-telemetry.csv")
     elapsed_start, started_at = browser_times[0]
@@ -335,6 +321,10 @@ def load_pixelated_measurement_samples(
         )
     return PixelatedMeasurementSamples(
         comparison_case_id=comparison_case_id,
+        warnings=(
+            "Exported elapsed timestamps are wall-clock-derived; monotonic capture is unverified.",
+            *(() if packet_loss_verified else (packet_warning,)),
+        ),
         private_acquisition="privateHealthyAcquisition" in manifest,
         recording_events=tuple(
             (row["event"], row["captured_at"], row["details_json"])

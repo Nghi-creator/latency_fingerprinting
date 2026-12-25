@@ -149,6 +149,7 @@ def _inspect_run(args):
                 phase=PassiveWindowPhase(args.phase),
                 comparison_case_id=args.comparison_case_id,
                 include_adoption_metadata=True,
+                inspection_only=True,
             )
             browser = next(
                 series
@@ -178,6 +179,7 @@ def _inspect_run(args):
             report = {
                 "kind": "pixelated_protocol_preflight",
                 "inspection_only": True,
+                "warnings": list(raw.warnings),
                 "run_id": metadata.run_id,
                 "bundle_content_hash": "sha256:" + raw.checksum,
                 "clock_provenance": raw.clock_provenance,

@@ -2454,7 +2454,7 @@
           "type": "string"
         },
         "registry_version": {
-          "const": "latency-metrics-v2.0.0",
+          "const": "latency-metrics-v2.1.0",
           "title": "Registry Version",
           "type": "string"
         }
@@ -3317,7 +3317,7 @@
           "type": "string"
         },
         "registry_version": {
-          "const": "latency-metrics-v2.0.0",
+          "const": "latency-metrics-v2.1.0",
           "title": "Registry Version",
           "type": "string"
         }
