@@ -30,3 +30,14 @@ before fitting. A split partition lacking enough independent runs is incomplete.
 Do not relabel it to pool data. Fixed-run ingestion requires packet stream ID
 and received totals on every browser row. Historical bundles lacking those
 witnesses remain available to the general measurement reader.
+
+Before fitting, run `python experiments/plan.py --check-dataset DATASET`.
+It calls linked calibration inspection and requires one eligible, distinct
+independence group per planned slot in one compatibility partition, controlled
+fixed-recording provenance and a phase consistent with the reviewed label.
+On success it prints the dataset content hash. Record it together with the split
+ID and supply both through `--expected-dataset-content-hash` and
+`--expected-split-id` for downstream commands. Keep the original attempt ledger
+separate. A declared provenance value alone cannot establish physical reality.
+The checker cannot authenticate external witnesses or detect a falsely labeled
+fixture. Never use it as permission to promote qualification runs.
