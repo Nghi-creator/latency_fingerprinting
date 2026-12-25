@@ -9,6 +9,7 @@ from datetime import datetime
 from pathlib import Path
 from types import MappingProxyType
 
+from ..config import read_config
 from ..measurement.metric_registry import CANONICAL_METRIC_REGISTRY
 from ..models import (
     ContextKey,
@@ -182,6 +183,28 @@ def _samples(
     return tuple(samples)
 
 
+def _validate_fixed_configuration(metadata, manifest):
+    # Historical v2 exports can predate runConfiguration. When supplied, it
+    # must agree with the native receiver and the validated manifest.
+    if "runConfiguration" not in metadata:
+        return
+    config = metadata["runConfiguration"]
+    protocol = read_config("passive_protocol.json")
+    if (
+        not isinstance(config, dict)
+        or config.get("audioMuted") is not True
+        or type(config.get("audioVolume")) not in (int, float)
+        or config["audioVolume"] != 0
+        or config.get("warmupDurationMs") != protocol["warmup_ms"]
+        or config.get("recordingDurationMs")
+        != protocol["window_count"] * protocol["window_duration_ms"]
+        or config.get("phase") != manifest["phase"]
+        or config.get("streamProfileId") != metadata["streamProfile"]["id"]
+        or config.get("interventionLabel", "none") != "none"
+    ):
+        raise PixelatedBundleError("run configuration disagrees with fixed passive capture")
+
+
 def load_pixelated_measurement_samples(
     bundle_path: Path,
     *,
@@ -288,6 +311,7 @@ def load_pixelated_measurement_samples(
         allow_empty=metadata.get("scenario") == "browser_only_baseline",
     )
     if require_packet_evidence:
+        _validate_fixed_configuration(metadata, manifest)
         validate_dropped_frame_continuity(browser_rows, field="frames_dropped")
         validate_dropped_frame_continuity(
             source_rows[MetricSource.ENCODER_PIPELINE], field="frames_dropped_total"

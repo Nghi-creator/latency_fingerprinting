@@ -52,6 +52,15 @@ def _recording_start(raw):
         or not duration <= _ms(e - s) <= duration + PROTOCOL["max_finalize_delay_ms"]
     ):
         raise ValueError("recording events do not establish full protocol duration")
+    # Older captures omit counts. One compute poll emits two paired CSV rows.
+    for key, source in (
+        ("sampleCount", MetricSource.BROWSER_WEBRTC),
+        ("computeSampleCount", MetricSource.ENGINE_RUNTIME),
+    ):
+        if key in details[2]:
+            count = details[2][key]
+            if type(count) is not int or count != len(raw.available_source_rows[source]):
+                raise ValueError(f"recording completion count disagrees with {source.value}")
     return s, e
 
 
