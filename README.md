@@ -20,30 +20,29 @@ python -m pip install -e '.[dev]'
 
 1. Collect passive Pixelated observations in six consecutive 10-second windows
    per independent run, following the protocol in [config](src/latency_fingerprinting/config/).
-2. Assemble a calibration dataset with labeled run artifacts and independent
-   training and held-out groups. Current JSON contracts are in [schemas](schemas/).
+2. Reserve five independent training runs and three final-test runs for each
+   condition. See the [collection plan](experiments/README.md) for the 35 + 21
+   slots, provenance requirements and the pre-fit check. Current JSON contracts
+   are in [schemas](schemas/).
 3. Inspect the dataset, fit profiles on training groups and score separate
    held-out runs. For an already assembled dataset:
 
 ```sh
+python experiments/plan.py --check-dataset DATASET
 latency-fingerprint inspect-calibration --directory DATASET --output report.json
 latency-fingerprint show-passive-profile-policy > profile-policy.json
 latency-fingerprint build-profiles --directory DATASET --policy profile-policy.json --output snapshot.json
-latency-fingerprint match-profiles --directory DATASET --snapshot snapshot.json --query-entry-id ENTRY --output match.json
-latency-fingerprint evaluate-profiles --directory DATASET --snapshot snapshot.json --mode final_test --output evaluation.json
+latency-fingerprint match-profiles --directory DATASET --snapshot snapshot.json --query-entry-id ENTRY --require-all-scoring --output match.json
+latency-fingerprint evaluate-profiles --directory DATASET --snapshot snapshot.json --mode final_test --require-all-scoring --output evaluation.json
 ```
 
-Before assembling a dataset, inspect the exact sample anchors and source availability
-from a native TAR (this does not qualify a run or generate observations):
-
-```sh
-latency-fingerprint inspect-pixelated-run --bundle RUN.tar --context CONTEXT.json \
-  --phase baseline --comparison-case-id CASE_ID --output preflight.json
-```
-
-If the producer records for 60 seconds but the observed samples lack the exact
-seven required boundary timestamps, ingestion of six consecutive windows is not
-possible under the current strict contract. Do not round, pad or invent data.
+The training policy comes from `show-passive-profile-policy`. Use
+`show-passive-match-policy` for the separate policy consumed by the optional
+`--policy` argument of the matching and evaluation commands. The provisional
+matcher can exclude features with zero dispersion. The strict CLI flag above
+refuses to write a reduced-feature or empty result. Preserve failed checks and
+investigate the missing support. Do not impute, adjust thresholds or discard
+held-out attempts. The ten diagnostic features never contribute to distance.
 
 Use `latency-fingerprint --help` and each command's `--help` for the current inputs.
 The passive pipeline has software-test verification; the historical research
@@ -55,7 +54,7 @@ results are not empirical validation of the current seven-condition method.
 - [schemas](schemas/): exported current data contracts
 - [tests](tests/) and [fixtures](fixtures/): current regression coverage
 - [experiments](experiments/): current-method recorded evidence, as it is collected
-- [docs](docs/): architecture material pending the planned revision
+- [docs](docs/): current architecture and historical design references
 - [legacy](legacy/): previous experiments, method history and preserved findings
 
 Run `python -m pytest` for the active tests. Archived methods are not installed or
@@ -65,10 +64,15 @@ imported by the current pipeline.
 ### Fixed 60-second passive acquisition
 
 Use `inspect-pixelated-run` to inspect the recording event and per-source counts.
-The `fixed_recording_coverage` result is the live acquisition policy; the exact-anchor
-fields are retained only for the older exact-window adapter.
+The `fixed_recording_coverage` section checks timing and availability.
+Require `fixed_run_ingestible: true` for the strict measurement check. This also
+validates packet evidence, completion and all scoring summaries. Exact-anchor
+fields apply only to the older exact-window adapter. For normal playback use
+`baseline`, and for each fault use `degraded`.
 
 ```sh
+latency-fingerprint inspect-pixelated-run --bundle capture.tar --context context.json \
+  --phase baseline --output preflight.json
 latency-fingerprint ingest-pixelated-run --bundle capture.tar --context context.json \
   --phase baseline --output passive-run.json
 ```

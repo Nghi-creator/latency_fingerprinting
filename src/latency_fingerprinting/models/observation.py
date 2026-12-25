@@ -126,7 +126,7 @@ def _validate_registered_summary(summary, definition, registry, clock, *, source
             )
             for interval in summary.counter_intervals
         ):
-            # The only trusted release declares reject_segment without wrap widths.
+            # Only estimated RTP loss permits signed corrections. No counter wraps.
             raise ValueError("canonical reset transitions cannot be accepted or wrapped")
 
 

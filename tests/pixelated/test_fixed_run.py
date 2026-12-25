@@ -74,6 +74,8 @@ def _fixture(tmp_path, *, short=False):
             frames_decoded=100 + i * 60,
             frames_dropped=i,
             packets_lost_total=i,
+            packets_received_total=100 + i * 10,
+            packet_loss_stream_id="synthetic-stream",
             packets_lost_delta=1,
             freeze_count=i,
             freeze_duration_total_ms=i * 10,
@@ -180,3 +182,95 @@ def test_missing_final_engine_row_rejected(tmp_path, context_v2):
         ingest_pixelated_passive_run(
             bundle, context=context_v2, phase="degraded", comparison_case_id="controlled-case-001"
         )
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"packet_loss_stream_id": "other"},
+        {"packets_received_total": "0"},
+        {"packets_received_total": ""},
+        {"packets_received_total": "190", "packets_lost_total": "8"},
+        {"packets_received_total": "200.5"},
+    ],
+)
+def test_packet_evidence_across_window_boundary(tmp_path, context_v2, change):
+    bundle = _fixture(tmp_path)
+    path = bundle / "stream-telemetry.csv"
+    rows = _read(path)
+    rows[10].update(change)
+    _write(path, rows)
+    with pytest.raises(ValueError, match="packet evidence"):
+        ingest_pixelated_passive_run(bundle, context=context_v2, phase="degraded")
+
+
+def test_compatibility_groups_partition_identical_synthetic_inputs(tmp_path, context_v2):
+    from latency_fingerprinting.calibration.records import partition_id
+
+    bundle = _fixture(tmp_path)
+    partitions = set()
+    for group in ("synthetic-visible", "synthetic-hidden"):
+        context = context_v2.model_copy(update={"compatibility_group": group})
+        run = ingest_pixelated_passive_run(bundle, context=context, phase="degraded")
+        partitions.add(partition_id(run, "passive_run"))
+    assert len(partitions) == 2
+
+
+@pytest.mark.parametrize("fault", [None, "stream", "metric", "whitespace"])
+def test_cli_preflight_distinguishes_timing_from_strict_adoption(tmp_path, context_v2, fault):
+    bundle = _fixture(tmp_path)
+    path = bundle / "stream-telemetry.csv"
+    rows = _read(path)
+    if fault == "stream":
+        rows[10]["packet_loss_stream_id"] = "replacement"
+    elif fault == "whitespace":
+        rows[10]["packet_loss_stream_id"] += " "
+    elif fault == "metric":
+        rows[10]["jitter_ms"] = ""
+    _write(path, rows)
+    archive = tmp_path / "synthetic.tar"
+    write_tar(bundle, archive)
+    ctx = tmp_path / "ctx.json"
+    ctx.write_text(canonical_json(context_v2))
+    dest = tmp_path / "inspection.json"
+    args = ["--bundle", str(archive), "--context", str(ctx), "--phase", "degraded"]
+    assert main(["inspect-pixelated-run", *args, "--output", str(dest)]) == 0
+    report = json.loads(dest.read_text())
+    assert report["fixed_recording_coverage"]["ready"]
+    assert not report["exact_anchor_check_passed"]
+    assert report["fixed_run_ingestible"] is (fault is None)
+    if fault in {"stream", "whitespace"}:
+        assert any("packet evidence" in warning for warning in report["warnings"])
+    run = tmp_path / "run.json"
+    assert main(["ingest-pixelated-run", *args, "--output", str(run)]) == int(fault is not None)
+    assert run.exists() is (fault is None)
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "manual",
+        "research_run_cancelled",
+        "research_run_invalidated",
+        "connection_failed",
+        "bad_details",
+        "duplicate_key",
+    ],
+)
+def test_fixed_ingestion_rejects_interrupted_or_ambiguous_events(tmp_path, context_v2, fault):
+    bundle = _fixture(tmp_path)
+    path = bundle / "stream-events.csv"
+    rows = _read(path)
+    if fault == "manual":
+        rows[-1]["details_json"] = '{"completionKind":"manual"}'
+    elif fault == "bad_details":
+        rows[0]["details_json"] = "[]"
+    elif fault == "duplicate_key":
+        rows[-1]["details_json"] = '{"completionKind":"manual","completionKind":"automatic"}'
+    else:
+        rows.append(dict(rows[-1], event=fault, details_json="{}"))
+        summary = bundle / "summary.json"
+        summary.write_text(json.dumps(dict(json.loads(summary.read_text()), eventCount=len(rows))))
+    _write(path, rows)
+    with pytest.raises(ValueError):
+        ingest_pixelated_passive_run(bundle, context=context_v2, phase="degraded")

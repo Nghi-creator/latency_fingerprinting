@@ -33,15 +33,15 @@ def validate_packet_loss_continuity(rows: Sequence[Mapping[str, str]]) -> bool:
         return False
     prior: tuple[str, int, int] | None = None
     for index, row in enumerate(rows, start=2):
-        label = f"stream-telemetry.csv row {index}"
-        stream_id = row.get("packet_loss_stream_id", "").strip()
-        if not stream_id or len(stream_id) > 128:
+        label = f"packet evidence at stream-telemetry.csv row {index}"
+        stream_id = row.get("packet_loss_stream_id", "")
+        if not stream_id or stream_id != stream_id.strip() or len(stream_id) > 128:
             raise PixelatedBundleError(
                 f"{label}: packet-loss stream identity is missing or invalid"
             )
         counters = []
         for field in ("packets_received_total", "packets_lost_total"):
-            raw = row.get(field, "").strip()
+            raw = row.get(field, "")
             if not raw.isascii() or not raw.isdecimal() or len(raw) > 16:
                 raise PixelatedBundleError(f"{label}: {field} must be a non-negative integer")
             count = int(raw)

@@ -188,6 +188,8 @@ def load_pixelated_measurement_samples(
     comparison_case_id: str | None,
     context: ContextKey,
     include_adoption_metadata: bool = False,
+    require_packet_evidence: bool = False,
+    inspection_only: bool = False,
 ) -> PixelatedMeasurementSamples:
     """Validate the existing bundle envelope and extract canonical raw evidence once.
 
@@ -228,7 +230,20 @@ def load_pixelated_measurement_samples(
         workload_id=workload_id,
         player_mode=player_mode,
     )
-    packet_loss_verified = validate_packet_loss_continuity(browser_rows)
+    packet_warning = (
+        "Historical archive lacks packet receipt and stream continuity evidence; "
+        "not qualified under the packet-loss consistency gate."
+    )
+    try:
+        packet_loss_verified = validate_packet_loss_continuity(browser_rows)
+    except PixelatedBundleError as exc:
+        if not inspection_only or require_packet_evidence:
+            raise
+        # Preserve timing diagnostics. The CLI separately attempts strict adoption.
+        packet_loss_verified = False
+        packet_warning = str(exc)
+    if require_packet_evidence and not packet_loss_verified:
+        raise PixelatedBundleError("missing packet evidence for fixed run")
     browser_indices = tuple(range(2, len(browser_rows) + 2))
     browser_times = _timestamps(browser_rows, browser_indices, "stream-telemetry.csv")
     elapsed_start, started_at = browser_times[0]
@@ -308,14 +323,7 @@ def load_pixelated_measurement_samples(
         comparison_case_id=comparison_case_id,
         warnings=(
             "Exported elapsed timestamps are wall-clock-derived; monotonic capture is unverified.",
-            *(
-                ()
-                if packet_loss_verified
-                else (
-                    "Historical archive lacks packet receipt and stream continuity evidence; "
-                    "not qualified under the packet-loss consistency gate.",
-                )
-            ),
+            *(() if packet_loss_verified else (packet_warning,)),
         ),
         private_acquisition="privateHealthyAcquisition" in manifest,
         recording_events=tuple(
@@ -326,6 +334,11 @@ def load_pixelated_measurement_samples(
                 "research_warmup_started",
                 "research_recording_started",
                 "research_recording_completed",
+                "research_run_cancelled",
+                "research_run_invalidated",
+                "connection_failed",
+                "connection_disconnected",
+                "engine_error",
             }
         ),
         source_local_phase_json=json.dumps(

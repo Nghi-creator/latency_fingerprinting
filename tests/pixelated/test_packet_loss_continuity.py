@@ -23,6 +23,10 @@ def test_large_recovery_is_valid_when_supported_by_arrivals() -> None:
 @pytest.mark.parametrize(
     ("rows", "reason"),
     [
+        ([row(5, 100, " same")], "identity"),
+        ([row(5, 100, "x" * 129)], "identity"),
+        ([{**row(5, 100), "packets_received_total": "100 "}], "integer"),
+        ([row(5, 2**53)], "safe integer"),
         ([row(50, 100), row(1, 128)], "exceeds"),
         ([row(5, 100), row(0, 150, "replaced")], "reset"),
         ([row(5, 100), row(0, 90)], "reset"),

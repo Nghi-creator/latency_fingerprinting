@@ -76,3 +76,48 @@ def test_no_historical_modules_on_current_import_path():
         "passive_gating",
     ):
         assert importlib.util.find_spec("latency_fingerprinting." + name) is None
+
+
+def test_exported_training_and_matching_policies_are_distinct(tmp_path, capsys):
+    from latency_fingerprinting.profile_matching.policy import ProfileMatchPolicy
+    from latency_fingerprinting.profiles.policy import ProfilePolicy
+
+    assert main(["show-passive-profile-policy"]) == 0
+    raw = capsys.readouterr().out
+    training = ProfilePolicy.model_validate_json(raw)
+    policy = tmp_path / "profile.json"
+    policy.write_text(raw)
+    assert (
+        main(
+            [
+                "create-profile-snapshot",
+                "--policy",
+                str(policy),
+                "--output",
+                str(tmp_path / "draft.json"),
+            ]
+        )
+        == 0
+    )
+    assert main(["show-passive-match-policy"]) == 0
+    matching = ProfileMatchPolicy.model_validate_json(capsys.readouterr().out)
+    assert matching.profile_policy_hash == training.content_hash
+    assert len(matching.scoring_feature_names) == 12
+    assert len(matching.diagnostic_feature_names) == 10
+
+
+def test_strict_scoring_guard_refuses_partial_or_empty_distances():
+    from types import SimpleNamespace
+
+    from latency_fingerprinting.commands.profile_matching_commands import _require_full_scoring
+    from latency_fingerprinting.profile_matching.policy_release import SCORING_FEATURES
+
+    def decision(names):
+        return SimpleNamespace(common_feature_names=names)
+
+    _require_full_scoring([decision(SCORING_FEATURES)])
+    for names in ((), SCORING_FEATURES[:-1], SCORING_FEATURES[:-1] + ("host.game_rss_mib",)):
+        with pytest.raises(ValueError, match="scoring"):
+            _require_full_scoring([decision(SCORING_FEATURES), decision(names)])
+    with pytest.raises(ValueError, match="scoring"):
+        _require_full_scoring([])

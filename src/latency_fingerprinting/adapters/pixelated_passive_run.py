@@ -1,13 +1,12 @@
 """Fixed recording-event windows; actual source intervals, never rounded or padded."""
 
-import json
 from dataclasses import replace
 from datetime import timedelta
 from types import MappingProxyType
 
 from ..calibration.passive_run import PassiveRun
 from ..config import read_config
-from ..json_io import payload_hash
+from ..json_io import decode_bounded_json, payload_hash
 from ..models import (
     ContextKey,
     MetricSource,
@@ -40,9 +39,13 @@ def _recording_start(raw):
     warmup, start, completion = raw.recording_events
     w, s, e = (utc_datetime(event[1], source=event[0]) for event in (warmup, start, completion))
     duration = PROTOCOL["window_count"] * PROTOCOL["window_duration_ms"]
+    details = [decode_bounded_json(event[2]) for event in (warmup, start, completion)]
+    if not all(isinstance(item, dict) for item in details):
+        raise ValueError("invalid recording event details")
     if (
-        json.loads(warmup[2]).get("durationMs") != PROTOCOL["warmup_ms"]
-        or json.loads(start[2]).get("durationMs") != duration
+        details[2].get("completionKind") != "automatic"
+        or details[0].get("durationMs") != PROTOCOL["warmup_ms"]
+        or details[1].get("durationMs") != duration
         or not PROTOCOL["warmup_ms"]
         <= _ms(s - w)
         <= PROTOCOL["warmup_ms"] + PROTOCOL["max_sample_gap_ms"]
@@ -159,6 +162,7 @@ def ingest_pixelated_passive_run(
         phase=phase,
         comparison_case_id=comparison_case_id,
         include_adoption_metadata=True,
+        require_packet_evidence=True,
     )
     comparison_case_id = raw.comparison_case_id
     if raw.private_acquisition or raw.adoption.invalid_reason_codes:
@@ -233,7 +237,8 @@ def ingest_pixelated_passive_run(
             source_local=True,
         )
         if not window.validity.is_valid or any(
-            window.measurements[name].summary.status.value != "complete"
+            name not in window.measurements
+            or window.measurements[name].summary.status.value != "complete"
             for name in SCORING_FEATURES
         ):
             raise ValueError("required scoring metric incomplete")

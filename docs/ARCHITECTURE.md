@@ -1,4 +1,6 @@
-# Latency-fingerprinting architecture
+# Historical latency-fingerprinting architecture
+
+This earlier intervention design is preserved for reference. Use the [passive pipeline](README.md) for current work.
 
 The project separates a Python offline research core from the Pixelated
 TypeScript/Node, browser and camera runtime. Records and versioned bundles form
