@@ -2,11 +2,10 @@ name: CI
 
 on:
   push:
-    branches: [main, phase_2]
+    branches: [main, research/thesis-validation]
   pull_request:
     branches:
       - main
-      - phase_2
   workflow_dispatch:
 
 permissions:
