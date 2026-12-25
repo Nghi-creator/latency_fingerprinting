@@ -45,6 +45,7 @@ from .pixelated_bundle_contract import (
 from .pixelated_bundle_io import bundle_checksum, csv_rows, json_object, read_bundle
 from .pixelated_bundle_validation import (
     validate_cross_file_identity,
+    validate_dropped_frame_continuity,
     validate_packet_loss_continuity,
 )
 
@@ -286,6 +287,11 @@ def load_pixelated_measurement_samples(
         workload_id=workload_id,
         allow_empty=metadata.get("scenario") == "browser_only_baseline",
     )
+    if require_packet_evidence:
+        validate_dropped_frame_continuity(browser_rows, field="frames_dropped")
+        validate_dropped_frame_continuity(
+            source_rows[MetricSource.ENCODER_PIPELINE], field="frames_dropped_total"
+        )
     settings.update(engine_effective_settings(engine_rows))
     validate_engine_window_alignment(
         engine_rows,

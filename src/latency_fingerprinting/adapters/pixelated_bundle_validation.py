@@ -61,6 +61,21 @@ def validate_packet_loss_continuity(rows: Sequence[Mapping[str, str]]) -> bool:
     return True
 
 
+def validate_dropped_frame_continuity(rows: Sequence[Mapping[str, str]], *, field: str) -> None:
+    """Reject noninteger counts and resets across the whole fixed run, before slicing."""
+    previous: int | None = None
+    for index, row in enumerate(rows, start=1):
+        raw = row.get(field, "")
+        if not raw.isascii() or not raw.isdecimal() or len(raw) > 16:
+            raise PixelatedBundleError(f"{field} sample {index}: expected a non-negative integer")
+        count = int(raw)
+        if count > 2**53 - 1:
+            raise PixelatedBundleError(f"{field} sample {index}: exceeds the safe integer range")
+        if previous is not None and count < previous:
+            raise PixelatedBundleError(f"{field} sample {index}: counter reset")
+        previous = count
+
+
 def validate_cross_file_identity(
     summary: Mapping[str, Any],
     telemetry_rows: Sequence[Mapping[str, str]],

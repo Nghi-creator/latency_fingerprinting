@@ -274,3 +274,28 @@ def test_fixed_ingestion_rejects_interrupted_or_ambiguous_events(tmp_path, conte
     _write(path, rows)
     with pytest.raises(ValueError):
         ingest_pixelated_passive_run(bundle, context=context_v2, phase="degraded")
+
+
+@pytest.mark.parametrize(
+    ("file", "index", "field", "value"),
+    [
+        ("stream-telemetry.csv", 15, "frames_dropped", "0"),
+        ("stream-telemetry.csv", 10, "frames_dropped", "0"),
+        ("stream-telemetry.csv", 15, "frames_dropped", "15.25"),
+        ("stream-telemetry.csv", 15, "frames_dropped", str(2**53)),
+        ("engine-telemetry.csv", 31, "frames_dropped_total", "0"),
+        ("engine-telemetry.csv", 21, "frames_dropped_total", "0"),
+        ("engine-telemetry.csv", 31, "frames_dropped_total", "15.25"),
+        ("engine-telemetry.csv", 31, "frames_dropped_total", str(2**53)),
+    ],
+)
+def test_fixed_run_rejects_dropped_frame_counter_resets_and_invalid_counts(
+    tmp_path, context_v2, file, index, field, value
+):
+    bundle = _fixture(tmp_path)
+    path = bundle / file
+    rows = _read(path)
+    rows[index][field] = value
+    _write(path, rows)
+    with pytest.raises(ValueError, match=field):
+        ingest_pixelated_passive_run(bundle, context=context_v2, phase="degraded")
