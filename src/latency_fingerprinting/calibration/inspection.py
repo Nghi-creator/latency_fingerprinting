@@ -216,35 +216,23 @@ def register_calibration_command(subparsers):
     parser.add_argument("--expected-dataset-content-hash")
 
     def run(args):
-        from ..output import write_output
+        from ..output import InputOperands, write_output
 
         try:
-            _reject_input_output(args.directory, args.output)
-            result = inspect_calibration_dataset(
+            result, origin = _inspect_calibration_snapshot(
                 args.directory,
                 expected_split_id=args.expected_split_id,
                 expected_dataset_content_hash=args.expected_dataset_content_hash,
             )
+            operands = InputOperands()
+            operands.directories.add(origin)
+            operands.files.update(result.file_identities)
             write_output(
-                args.output, canonical_payload_bytes(result.report.model_dump(mode="json"))
+                args.output,
+                canonical_payload_bytes(result.report.model_dump(mode="json")),
+                target_guard=operands.protect_target,
             )
         except (OSError, ValueError):
             raise ValueError("inspect-calibration: invalid_input_or_output") from None
 
     parser.set_defaults(handler=run)
-
-
-def _reject_input_output(directory, output):
-    from ..adapters.pixelated_bundle_io import _open_bundle
-
-    source = _open_bundle(directory)
-    try:
-        parent = _open_bundle(output.absolute().parent)
-        try:
-            a, b = os.fstat(source), os.fstat(parent)
-            if (a.st_dev, a.st_ino) == (b.st_dev, b.st_ino):
-                raise ValueError("calibration output must be outside the input directory")
-        finally:
-            os.close(parent)
-    finally:
-        os.close(source)

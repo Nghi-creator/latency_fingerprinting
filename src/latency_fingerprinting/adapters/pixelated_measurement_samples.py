@@ -9,7 +9,7 @@ from datetime import datetime
 from pathlib import Path
 from types import MappingProxyType
 
-from ..config import read_config
+from ..config import PASSIVE_PROTOCOL, PASSIVE_RECORDING_DURATION_MS
 from ..measurement.metric_registry import CANONICAL_METRIC_REGISTRY
 from ..models import (
     ContextKey,
@@ -35,6 +35,7 @@ from .pixelated_bundle_common import (
     PixelatedBundleError,
     finite_number,
     interval_clocks_agree,
+    measurement_support_key,
     utc_datetime,
 )
 from .pixelated_bundle_contract import (
@@ -127,8 +128,7 @@ def _samples(
     measurement_support: Mapping[str, str],
 ) -> tuple[MeasurementSample, ...]:
     raw_field = definition.raw_fields[0]
-    head, *tail = raw_field.split("_")
-    support_key = f"{definition.source}.{head}{''.join(word.capitalize() for word in tail)}"
+    support_key = measurement_support_key(definition.source, raw_field)
     support = measurement_support.get(support_key)
     source_file = _source_file(definition.source)
     samples = []
@@ -189,15 +189,13 @@ def _validate_fixed_configuration(metadata, manifest):
     if "runConfiguration" not in metadata:
         return
     config = metadata["runConfiguration"]
-    protocol = read_config("passive_protocol.json")
     if (
         not isinstance(config, dict)
         or config.get("audioMuted") is not True
         or type(config.get("audioVolume")) not in (int, float)
         or config["audioVolume"] != 0
-        or config.get("warmupDurationMs") != protocol["warmup_ms"]
-        or config.get("recordingDurationMs")
-        != protocol["window_count"] * protocol["window_duration_ms"]
+        or config.get("warmupDurationMs") != PASSIVE_PROTOCOL["warmup_ms"]
+        or config.get("recordingDurationMs") != PASSIVE_RECORDING_DURATION_MS
         or config.get("phase") != manifest["phase"]
         or config.get("streamProfileId") != metadata["streamProfile"]["id"]
         or config.get("interventionLabel", "none") != "none"

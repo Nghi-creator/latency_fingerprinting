@@ -6,7 +6,48 @@ import uuid
 from pathlib import Path
 
 from .adapters.pixelated_bundle_io import _open_bundle
-from .json_io import MAX_CONTRACT_JSON_BYTES
+from .json_io import MAX_CONTRACT_JSON_BYTES, read_bounded_file
+
+
+def _identity(metadata):
+    return metadata.st_dev, metadata.st_ino
+
+
+class InputOperands:
+    """Track pinned input identities and guard the atomic output target."""
+
+    def __init__(self):
+        self.names, self.files, self.directories = set(), set(), set()
+
+    def read_bytes(self, path, maximum):
+        path = Path(path).absolute()
+        parent = _open_bundle(path.parent)
+        try:
+            descriptor = os.open(
+                path.name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=parent
+            )
+            try:
+                self.names.add((_identity(os.fstat(parent)), path.name))
+                self.files.add(_identity(os.fstat(descriptor)))
+                with os.fdopen(descriptor, "rb", closefd=False) as source:
+                    raw = read_bounded_file(source, maximum)
+            finally:
+                os.close(descriptor)
+        finally:
+            os.close(parent)
+        return raw
+
+    def read(self, path, model):
+        return model.model_validate_json(self.read_bytes(path, MAX_CONTRACT_JSON_BYTES))
+
+    def protect_target(self, parent, name, metadata):
+        origin = _identity(os.fstat(parent))
+        if (
+            origin in self.directories
+            or (origin, name) in self.names
+            or (metadata is not None and _identity(metadata) in self.files)
+        ):
+            raise ValueError("output overlaps an input")
 
 
 def write_output(path: Path, payload: bytes, *, target_guard=None):

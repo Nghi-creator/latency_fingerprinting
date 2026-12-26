@@ -4,6 +4,7 @@ import hashlib
 import json
 import re
 from importlib.resources import files
+from types import MappingProxyType
 
 
 def read_config(filename):
@@ -32,6 +33,41 @@ def _load():
 
 
 CONDITION_IDS, CONTROL_ID = _load()
+
+
+# One immutable protocol snapshot for every consumer in this process. A method release
+# must use the same declared capture boundaries in adoption, validation and planning.
+def _load_passive_protocol():
+    protocol = read_config("passive_protocol.json")
+    required = {
+        "heldout_runs_per_condition",
+        "warmup_ms",
+        "window_count",
+        "window_duration_ms",
+        "min_samples_per_window",
+        "max_samples_per_window",
+        "min_samples_per_run",
+        "max_sample_gap_ms",
+        "max_finalize_delay_ms",
+    }
+    if (
+        set(protocol) != required
+        or any(type(value) is not int or value <= 0 for value in protocol.values())
+        or not 1 <= protocol["window_count"] <= 256
+        or protocol["min_samples_per_window"] > protocol["max_samples_per_window"]
+        or protocol["min_samples_per_run"]
+        > protocol["window_count"] * protocol["max_samples_per_window"]
+    ):
+        raise ValueError("invalid passive measurement protocol")
+    return MappingProxyType(protocol)
+
+
+PASSIVE_PROTOCOL = _load_passive_protocol()
+FIXED_CAPTURE_METHOD_VERSION = "1.3.0"
+FIXED_TEMPORAL_CONTRACT = "recording_event_fixed_windows_v1"
+PASSIVE_RECORDING_DURATION_MS = (
+    PASSIVE_PROTOCOL["window_count"] * PASSIVE_PROTOCOL["window_duration_ms"]
+)
 
 
 # Shared eligibility gates are loaded here to avoid a calibration/profile import cycle.

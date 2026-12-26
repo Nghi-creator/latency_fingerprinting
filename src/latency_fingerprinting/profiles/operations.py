@@ -73,7 +73,11 @@ def _build_profile_snapshot(
         expected_split_id=expected_split_id,
         expected_dataset_content_hash=expected_dataset_content_hash,
     )
-    return _fit_inspected_profile_snapshot(inspected, policy, parent=parent), origin
+    return (
+        _fit_inspected_profile_snapshot(inspected, policy, parent=parent),
+        origin,
+        inspected.file_identities,
+    )
 
 
 def _fit_inspected_profile_snapshot(inspected, policy, *, parent=None):

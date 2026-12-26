@@ -6,6 +6,21 @@ from types import SimpleNamespace
 import pytest
 
 from experiments.plan import check_groups, slots
+from latency_fingerprinting.config import (
+    PASSIVE_PROTOCOL,
+    PASSIVE_RECORDING_DURATION_MS,
+    read_config,
+)
+
+
+def test_fixed_protocol_is_a_shared_immutable_snapshot():
+    assert dict(PASSIVE_PROTOCOL) == read_config("passive_protocol.json")
+    assert PASSIVE_RECORDING_DURATION_MS == 60_000
+    with pytest.raises(TypeError):
+        PASSIVE_PROTOCOL["window_count"] = 5
+    editable = read_config("passive_protocol.json")
+    editable["window_count"] = 5
+    assert PASSIVE_PROTOCOL["window_count"] == 6
 
 
 def test_schedule_has_independent_slots():

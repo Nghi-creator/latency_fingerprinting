@@ -5,7 +5,12 @@ from datetime import timedelta
 from types import MappingProxyType
 
 from ..calibration.passive_run import PassiveRun
-from ..config import read_config
+from ..config import (
+    FIXED_CAPTURE_METHOD_VERSION,
+    FIXED_TEMPORAL_CONTRACT,
+    PASSIVE_PROTOCOL,
+    PASSIVE_RECORDING_DURATION_MS,
+)
 from ..json_io import decode_bounded_json, payload_hash
 from ..models import (
     ContextKey,
@@ -20,9 +25,9 @@ from .pixelated_measurement_samples import load_pixelated_measurement_samples
 from .pixelated_observation import _adopt_samples
 from .pixelated_windows import _slice_support
 
-METHOD_VERSION = "1.3.0"
-TEMPORAL_CONTRACT = "recording_event_fixed_windows_v1"
-PROTOCOL = read_config("passive_protocol.json")
+METHOD_VERSION = FIXED_CAPTURE_METHOD_VERSION
+TEMPORAL_CONTRACT = FIXED_TEMPORAL_CONTRACT
+PROTOCOL = PASSIVE_PROTOCOL
 
 
 def _ms(delta):
@@ -38,7 +43,7 @@ def _recording_start(raw):
         raise ValueError("unique ordered warmup, recording start and completion required")
     warmup, start, completion = raw.recording_events
     w, s, e = (utc_datetime(event[1], source=event[0]) for event in (warmup, start, completion))
-    duration = PROTOCOL["window_count"] * PROTOCOL["window_duration_ms"]
+    duration = PASSIVE_RECORDING_DURATION_MS
     details = [decode_bounded_json(event[2]) for event in (warmup, start, completion)]
     if not all(isinstance(item, dict) for item in details):
         raise ValueError("invalid recording event details")
@@ -66,7 +71,7 @@ def _recording_start(raw):
 
 def _validate_sample_times(times):
     """Check one source's real times for counts, gaps and complete run coverage."""
-    duration = PROTOCOL["window_count"] * PROTOCOL["window_duration_ms"]
+    duration = PASSIVE_RECORDING_DURATION_MS
     size = PROTOCOL["window_duration_ms"]
     counts = [
         sum(i * size <= t < (i + 1) * size for t in times) for i in range(PROTOCOL["window_count"])
@@ -92,7 +97,7 @@ def inspect_fixed_window_coverage(raw):
         start, completion = _recording_start(raw)
     except ValueError as exc:
         return {"ready": False, "reason": str(exc), "sources": {}}
-    duration = PROTOCOL["window_count"] * PROTOCOL["window_duration_ms"]
+    duration = PASSIVE_RECORDING_DURATION_MS
     size = PROTOCOL["window_duration_ms"]
     report = {}
     for source in MetricSource:
@@ -177,7 +182,7 @@ def ingest_pixelated_passive_run(
     if raw.private_acquisition or raw.adoption.invalid_reason_codes:
         raise ValueError("producer capture is not valid for protocol adoption")
     start, completed = _recording_start(raw)
-    duration = PROTOCOL["window_count"] * PROTOCOL["window_duration_ms"]
+    duration = PASSIVE_RECORDING_DURATION_MS
     normalized = {}
     for name, series in raw.series.items():
         if any(
