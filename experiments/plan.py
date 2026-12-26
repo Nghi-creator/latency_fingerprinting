@@ -7,12 +7,18 @@ from collections import Counter
 from pathlib import Path
 
 from latency_fingerprinting.calibration import inspect_calibration_dataset
-from latency_fingerprinting.config import CONDITION_IDS, CONTROL_ID, PROFILE_GATES, read_config
+from latency_fingerprinting.config import (
+    CONDITION_IDS,
+    CONTROL_ID,
+    FIXED_CAPTURE_METHOD_VERSION,
+    PASSIVE_PROTOCOL,
+    PROFILE_GATES,
+)
 
 
 def slots():
     training = PROFILE_GATES["minimum_training_groups"]
-    final = read_config("passive_protocol.json")["heldout_runs_per_condition"]
+    final = PASSIVE_PROTOCOL["heldout_runs_per_condition"]
     if (len(CONDITION_IDS), training, final) != (7, 5, 3):
         raise ValueError("review collection plan after protocol change")
     for role, count in (("training", training), ("final_test", final)):
@@ -40,7 +46,7 @@ def check_dataset(path):
     for entry in inspected.dataset.entries:
         window = records[entry.artifact_id].windows[0]
         if (
-            window.capture_method.method_version != "1.3.0"
+            window.capture_method.method_version != FIXED_CAPTURE_METHOD_VERSION
             or window.provenance.value != "controlled_real"
         ):
             raise ValueError("expected controlled fixed-recording runs")

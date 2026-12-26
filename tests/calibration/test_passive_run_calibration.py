@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import os
 import subprocess
 import sys
 from datetime import UTC, datetime, timedelta
@@ -162,6 +163,26 @@ def test_passive_run_must_not_mix_acquisitions():
         PassiveRun.model_validate(raw)
 
 
+@pytest.mark.parametrize("changed", ["comparison_case_id", "context", "effective_settings"])
+def test_passive_run_rejects_cross_window_identity_and_typed_setting_drift(changed):
+    raw = run_payload("run-identity").model_dump(mode="json")
+    windows = raw["windows"]
+    if changed == "comparison_case_id":
+        windows[1]["comparison_case_id"] = "different-case"
+    else:
+
+        def settings(window):
+            if changed == "context":
+                return window["context"]["nominal_stream_profile"]
+            return window["effective_settings"]
+
+        for window in windows:
+            settings(window)["nested"] = [{"value": True}]
+        settings(windows[1])["nested"] = [{"value": 1}]
+    with pytest.raises(ValueError, match="one unchanged acquisition"):
+        PassiveRun.model_validate(raw)
+
+
 def test_native_calibration_and_build_accept_normal_and_fault_runs(tmp_path):
     path = passive_dataset(tmp_path / "dataset")
     inspected = inspect_calibration_dataset(path)
@@ -205,6 +226,47 @@ def test_existing_cli_inspects_and_builds_passive_dataset(tmp_path):
         assert result.returncode == 0, result.stderr
     assert json.loads(report.read_text())["schema_version"] == "calibration-report-v2"
     assert len(json.loads(snapshot.read_text())["profiles"]) == 2
+
+
+@pytest.mark.parametrize("command", ["inspect-calibration", "build-profiles"])
+def test_dataset_cli_will_not_replace_input_hardlink(tmp_path, command):
+    from latency_fingerprinting.cli import main
+
+    path = passive_dataset(tmp_path / "dataset")
+    manifest = path / "calibration-dataset.json"
+    dest = tmp_path / "input-alias.json"
+    os.link(manifest, dest)
+    before = manifest.read_bytes()
+    args = [command, "--directory", str(path), "--output", str(dest)]
+    if command == "build-profiles":
+        policy = tmp_path / "policy.json"
+        policy.write_bytes(canonical(passive_run_policy_payload()))
+        args += ["--policy", str(policy)]
+    assert main(args) == 1
+    assert manifest.read_bytes() == before
+    assert dest.read_bytes() == before
+
+
+def test_inspection_rejects_output_directory_swapped_with_inspected_input(tmp_path, monkeypatch):
+    from latency_fingerprinting import output
+    from latency_fingerprinting.cli import main
+
+    path = passive_dataset(tmp_path / "dataset")
+    manifest = "calibration-dataset.json"
+    before = (path / manifest).read_bytes()
+    destination = tmp_path / "destination"
+    destination.mkdir()
+    target = destination / manifest
+    real_write = output.write_output
+
+    def swapped(*args, **kwargs):
+        destination.rename(tmp_path / "destination-old")
+        path.rename(destination)
+        return real_write(*args, **kwargs)
+
+    monkeypatch.setattr(output, "write_output", swapped)
+    assert main(["inspect-calibration", "--directory", str(path), "--output", str(target)]) == 1
+    assert target.read_bytes() == before
 
 
 def test_active_calibration_rejects_retired_paired_dataset(tmp_path):

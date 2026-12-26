@@ -4,13 +4,12 @@ import sys
 from pathlib import Path
 
 from ..json_io import canonical_payload_bytes
-from ..output import write_output
+from ..output import InputOperands, write_output
 from ..profile_matching.operations import _evaluate_profile_snapshot, _match_profile_snapshot
 from ..profile_matching.policy import ProfileMatchPolicy
 from ..profile_matching.policy_release import SCORING_FEATURES, current_policy_payload
 from ..profiles.policy_release import passive_run_policy_payload
 from ..profiles.snapshot import ProfileSnapshot
-from .profile_commands import _Operands
 
 
 def register_profile_matching_commands(subparsers):
@@ -64,7 +63,7 @@ def _require_full_scoring(decisions):
 
 
 def _run(args):
-    operands = _Operands()
+    operands = InputOperands()
     try:
         snapshot = operands.read(args.snapshot, ProfileSnapshot)
         policy = (

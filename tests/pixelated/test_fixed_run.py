@@ -216,7 +216,7 @@ def test_compatibility_groups_partition_identical_synthetic_inputs(tmp_path, con
     assert len(partitions) == 2
 
 
-@pytest.mark.parametrize("fault", [None, "stream", "metric", "whitespace"])
+@pytest.mark.parametrize("fault", [None, "stream", "metric", "whitespace", "count", "unmuted"])
 def test_cli_preflight_distinguishes_timing_from_strict_adoption(tmp_path, context_v2, fault):
     bundle = _fixture(tmp_path)
     path = bundle / "stream-telemetry.csv"
@@ -228,6 +228,27 @@ def test_cli_preflight_distinguishes_timing_from_strict_adoption(tmp_path, conte
     elif fault == "metric":
         rows[10]["jitter_ms"] = ""
     _write(path, rows)
+    metadata_path = bundle / "run-metadata.json"
+    metadata = json.loads(metadata_path.read_text())
+    metadata["runConfiguration"] = {
+        "audioMuted": fault != "unmuted",
+        "audioVolume": 0,
+        "warmupDurationMs": 15000,
+        "recordingDurationMs": 60000,
+        "phase": "degraded",
+        "streamProfileId": metadata["streamProfile"]["id"],
+    }
+    metadata_path.write_text(json.dumps(metadata))
+    events = bundle / "stream-events.csv"
+    event_rows = _read(events)
+    event_rows[-1]["details_json"] = json.dumps(
+        {
+            "completionKind": "automatic",
+            "sampleCount": 60,
+            "computeSampleCount": 120 if fault == "count" else 60,
+        }
+    )
+    _write(events, event_rows)
     archive = tmp_path / "synthetic.tar"
     write_tar(bundle, archive)
     ctx = tmp_path / "ctx.json"
@@ -236,7 +257,7 @@ def test_cli_preflight_distinguishes_timing_from_strict_adoption(tmp_path, conte
     args = ["--bundle", str(archive), "--context", str(ctx), "--phase", "degraded"]
     assert main(["inspect-pixelated-run", *args, "--output", str(dest)]) == 0
     report = json.loads(dest.read_text())
-    assert report["fixed_recording_coverage"]["ready"]
+    assert report["fixed_recording_coverage"]["ready"] is (fault != "count")
     assert not report["exact_anchor_check_passed"]
     assert report["fixed_run_ingestible"] is (fault is None)
     if fault in {"stream", "whitespace"}:
@@ -298,4 +319,52 @@ def test_fixed_run_rejects_dropped_frame_counter_resets_and_invalid_counts(
     rows[index][field] = value
     _write(path, rows)
     with pytest.raises(ValueError, match=field):
+        ingest_pixelated_passive_run(bundle, context=context_v2, phase="degraded")
+
+
+@pytest.mark.parametrize(
+    "counts",
+    [
+        {"sampleCount": 59, "computeSampleCount": 60},
+        {"sampleCount": 60, "computeSampleCount": 120},
+        {"sampleCount": "60", "computeSampleCount": 60},
+    ],
+)
+def test_fixed_ingestion_rejects_conflicting_completion_counts(tmp_path, context_v2, counts):
+    bundle = _fixture(tmp_path)
+    events = bundle / "stream-events.csv"
+    rows = _read(events)
+    rows[-1]["details_json"] = json.dumps({"completionKind": "automatic", **counts})
+    _write(events, rows)
+    with pytest.raises(ValueError, match="completion count"):
+        ingest_pixelated_passive_run(bundle, context=context_v2, phase="degraded")
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"audioMuted": False},
+        {"audioVolume": False},
+        {"warmupDurationMs": 1000},
+        {"recordingDurationMs": 59000},
+        {"interventionLabel": "probe"},
+        {"phase": "healthy"},
+        {"streamProfileId": "other"},
+    ],
+)
+def test_fixed_ingestion_rejects_contradictory_native_configuration(tmp_path, context_v2, change):
+    bundle = _fixture(tmp_path)
+    path = bundle / "run-metadata.json"
+    metadata = json.loads(path.read_text())
+    metadata["runConfiguration"] = {
+        "audioMuted": True,
+        "audioVolume": 0,
+        "warmupDurationMs": 15000,
+        "recordingDurationMs": 60000,
+        "phase": "degraded",
+        "streamProfileId": metadata["streamProfile"]["id"],
+        **change,
+    }
+    path.write_text(json.dumps(metadata))
+    with pytest.raises(ValueError, match="run configuration"):
         ingest_pixelated_passive_run(bundle, context=context_v2, phase="degraded")

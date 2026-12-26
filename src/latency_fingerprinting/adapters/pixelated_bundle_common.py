@@ -13,6 +13,12 @@ class PixelatedBundleError(ValueError):
     """Raised when a bundle cannot safely produce a contract window."""
 
 
+def measurement_support_key(source: str, raw_field: str) -> str:
+    """Map one registry field to its producer manifest support declaration."""
+    head, *tail = raw_field.split("_")
+    return f"{source}.{head}{''.join(word.capitalize() for word in tail)}"
+
+
 def required_string(payload: Mapping[str, Any], key: str, source: str) -> str:
     value = payload.get(key)
     if not isinstance(value, str) or not value.strip():

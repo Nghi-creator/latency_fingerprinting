@@ -18,9 +18,8 @@ from ..calibration.passive_run import WINDOW_COUNT, WINDOW_DURATION_MS
 from ..json_io import canonical_json, canonical_payload_bytes, decode_bounded_json, load_model_file
 from ..models import ContextKey, MetricSource, PassiveWindowPhase, ProvenanceKind
 from ..models.support import ConfounderCode
-from ..output import write_output
+from ..output import InputOperands, write_output
 from ..profile_matching.policy_release import DIAGNOSTIC_FEATURES, SCORING_FEATURES
-from .profile_commands import _Operands
 
 
 def _arguments(parser, *, inspection_only=False, require_comparison_id=True):
@@ -105,7 +104,7 @@ class _Context:
 
 
 def _window(args):
-    operands = _Operands()
+    operands = InputOperands()
     try:
         context = operands.read(args.context, _Context)
         raw = operands.read_bytes(args.bundle, MAX_ARCHIVE_BYTES)
@@ -134,7 +133,7 @@ def _window(args):
 
 def _inspect_run(args):
     """Read a pinned native archive; report exact anchors, never create calibration evidence."""
-    operands = _Operands()
+    operands = InputOperands()
     try:
         if not 0 <= args.start_ms <= 2**53 - 1 - WINDOW_COUNT * WINDOW_DURATION_MS:
             raise ValueError("invalid protocol start")

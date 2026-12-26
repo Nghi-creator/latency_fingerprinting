@@ -8,7 +8,7 @@ from typing import Literal
 
 from pydantic import FieldSerializationInfo, field_serializer, field_validator, model_validator
 
-from ..config import read_config
+from ..config import FIXED_CAPTURE_METHOD_VERSION, FIXED_TEMPORAL_CONTRACT, PASSIVE_PROTOCOL
 from .measurement import (
     AggregationKind,
     CounterResetPolicy,
@@ -198,20 +198,19 @@ class Observation(RecordModel):
         if set(self.measurements) != set(definitions):
             raise ValueError("measurements must contain exactly the 31 registered outputs")
         method_version = self.capture_method.method_version
-        fixed = method_version == "1.3.0"
-        local = method_version in {"1.2.0", "1.3.0"}
+        fixed = method_version == FIXED_CAPTURE_METHOD_VERSION
+        local = method_version in {"1.2.0", FIXED_CAPTURE_METHOD_VERSION}
         marker = self.context.versions.get("pixelatedTemporalContract")
         expected_marker = {
             "1.2.0": "source_local_stable_phase_v1",
-            "1.3.0": "recording_event_fixed_windows_v1",
+            FIXED_CAPTURE_METHOD_VERSION: FIXED_TEMPORAL_CONTRACT,
         }.get(method_version)
         if (expected_marker is not None and marker != expected_marker) or (
             expected_marker is None
-            and marker in {"source_local_stable_phase_v1", "recording_event_fixed_windows_v1"}
+            and marker in {"source_local_stable_phase_v1", FIXED_TEMPORAL_CONTRACT}
         ):
             raise ValueError("temporal contract and capture method disagree")
-        protocol = read_config("passive_protocol.json") if fixed else None
-        if fixed and self.clock.duration_ms != protocol["window_duration_ms"]:
+        if fixed and self.clock.duration_ms != PASSIVE_PROTOCOL["window_duration_ms"]:
             raise ValueError("fixed window duration must match the protocol")
         if local and not 1000 <= self.clock.duration_ms <= 10000:
             raise ValueError("source-local phase must be 1–10 seconds")
@@ -249,16 +248,17 @@ class Observation(RecordModel):
                 elif not 1000 <= summary.window_duration_ms <= 10000:
                     raise ValueError("source-local duration must be 1–10 seconds")
             if fixed and (
-                not protocol["min_samples_per_window"]
+                not PASSIVE_PROTOCOL["min_samples_per_window"]
                 <= source.row_count
-                <= protocol["max_samples_per_window"]
+                <= PASSIVE_PROTOCOL["max_samples_per_window"]
                 or source.available_row_count != source.row_count
                 or summary.window_start_ms - self.clock.elapsed_start_ms
-                > protocol["max_sample_gap_ms"]
-                or self.clock.elapsed_end_ms - summary.window_end_ms > protocol["max_sample_gap_ms"]
+                > PASSIVE_PROTOCOL["max_sample_gap_ms"]
+                or self.clock.elapsed_end_ms - summary.window_end_ms
+                > PASSIVE_PROTOCOL["max_sample_gap_ms"]
                 or (
                     summary.cadence_maximum_ms is not None
-                    and summary.cadence_maximum_ms > protocol["max_sample_gap_ms"]
+                    and summary.cadence_maximum_ms > PASSIVE_PROTOCOL["max_sample_gap_ms"]
                 )
             ):
                 raise ValueError("fixed window sample coverage violates protocol")

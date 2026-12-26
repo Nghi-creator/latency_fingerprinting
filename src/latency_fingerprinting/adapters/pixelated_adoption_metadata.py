@@ -8,7 +8,7 @@ from typing import Any
 from ..measurement.metric_registry import CANONICAL_METRIC_REGISTRY
 from ..models import MetricSource, SourceSupport
 from ..models.support import ValidityReason
-from .pixelated_bundle_common import PixelatedBundleError
+from .pixelated_bundle_common import PixelatedBundleError, measurement_support_key
 from .pixelated_bundle_validation import validity_reasons as browser_validity_reasons
 
 
@@ -69,8 +69,7 @@ def adoption_metadata(
     raw_support = manifest["measurementSupport"]
     metrics = {}
     for definition in CANONICAL_METRIC_REGISTRY.definitions:
-        head, *tail = definition.raw_fields[0].split("_")
-        key = f"{definition.source}.{head}{''.join(word.capitalize() for word in tail)}"
+        key = measurement_support_key(definition.source, definition.raw_fields[0])
         metrics[definition.name] = raw_support.get(key)
     producer = manifest.get("producerVersion")
     if producer is not None and (not isinstance(producer, str) or not producer.strip()):

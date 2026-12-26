@@ -4,24 +4,17 @@ from typing import Annotated, Literal
 
 from pydantic import Field, model_validator
 
-from ..config import read_config
+from ..config import FIXED_CAPTURE_METHOD_VERSION, PASSIVE_PROTOCOL
 from ..contracts import ArtifactModel
 from ..models import MetricSource
 from ..models.observation import Observation
+from ..models.support import json_equal
 from ..profile_matching.policy_release import SCORING_FEATURES
 from ..profiles.arithmetic import median
 from ..profiles.policy_release import FEATURE_NAMES
 
-_PROTOCOL = read_config("passive_protocol.json")
-WINDOW_COUNT = _PROTOCOL["window_count"]
-WINDOW_DURATION_MS = _PROTOCOL["window_duration_ms"]
-if (
-    type(WINDOW_COUNT) is not int
-    or not 1 <= WINDOW_COUNT <= 256
-    or type(WINDOW_DURATION_MS) is not int
-    or WINDOW_DURATION_MS <= 0
-):
-    raise ValueError("invalid passive measurement protocol")
+WINDOW_COUNT = PASSIVE_PROTOCOL["window_count"]
+WINDOW_DURATION_MS = PASSIVE_PROTOCOL["window_duration_ms"]
 
 
 class PassiveRun(ArtifactModel):
@@ -40,7 +33,10 @@ class PassiveRun(ArtifactModel):
         for i, w in enumerate(self.windows):
             if (
                 w.run_id != first.run_id
-                or w.context != first.context
+                or w.comparison_case_id != first.comparison_case_id
+                or not json_equal(
+                    w.context.model_dump(mode="json"), first.context.model_dump(mode="json")
+                )
                 or w.source_artifact != first.source_artifact
                 or w.registry != first.registry
                 or w.capture_method != first.capture_method
@@ -49,13 +45,13 @@ class PassiveRun(ArtifactModel):
                 or w.clock.domain_id != first.clock.domain_id
                 or w.clock.basis != first.clock.basis
                 or w.clock.provenance != first.clock.provenance
-                or w.effective_settings != first.effective_settings
+                or not json_equal(w.effective_settings, first.effective_settings)
                 or w.clock.duration_ms != WINDOW_DURATION_MS
                 or w.clock.elapsed_start_ms != first.clock.elapsed_start_ms + i * WINDOW_DURATION_MS
                 or (i and w.clock.started_at != self.windows[i - 1].clock.ended_at)
             ):
                 raise ValueError("passive windows must be consecutive in one unchanged acquisition")
-        if first.capture_method.method_version == "1.3.0":
+        if first.capture_method.method_version == FIXED_CAPTURE_METHOD_VERSION:
             if first.clock.elapsed_start_ms != 0:
                 raise ValueError("fixed recording run must start at zero")
             for w in self.windows:
@@ -67,7 +63,7 @@ class PassiveRun(ArtifactModel):
             for source in MetricSource:
                 if (
                     sum(w.sources[source].available_row_count for w in self.windows)
-                    < _PROTOCOL["min_samples_per_run"]
+                    < PASSIVE_PROTOCOL["min_samples_per_run"]
                 ):
                     raise ValueError("fixed recording run has insufficient valid source rows")
                 series = [
@@ -82,7 +78,7 @@ class PassiveRun(ArtifactModel):
                 if rows != sorted(set(rows)):
                     raise ValueError("fixed recording run reuses source rows")
                 if any(
-                    b.window_start_ms - a.window_end_ms > _PROTOCOL["max_sample_gap_ms"]
+                    b.window_start_ms - a.window_end_ms > PASSIVE_PROTOCOL["max_sample_gap_ms"]
                     for a, b in zip(series, series[1:], strict=False)
                 ):
                     raise ValueError("fixed recording run has a boundary sampling gap")
