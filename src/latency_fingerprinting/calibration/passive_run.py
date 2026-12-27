@@ -4,12 +4,11 @@ from typing import Annotated, Literal
 
 from pydantic import Field, model_validator
 
-from ..config import FIXED_CAPTURE_METHOD_VERSION, PASSIVE_PROTOCOL
+from ..config import FIXED_CAPTURE_METHOD_VERSION, PASSIVE_PROTOCOL, SCORING_FEATURES
 from ..contracts import ArtifactModel
 from ..models import MetricSource
 from ..models.observation import Observation
 from ..models.support import json_equal
-from ..profile_matching.policy_release import SCORING_FEATURES
 from ..profiles.arithmetic import median
 from ..profiles.policy_release import FEATURE_NAMES
 

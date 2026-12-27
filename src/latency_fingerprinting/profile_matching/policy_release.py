@@ -4,16 +4,9 @@ from copy import deepcopy
 
 from ..config import read_config
 from ..json_io import payload_hash
-from ..profiles.policy_release import FEATURE_NAMES, passive_run_policy_payload
+from ..profiles.policy_release import FEATURE_NAMES, SCORING_FEATURES, passive_run_policy_payload
 
 _APPROVED = read_config("passive_match_policy.json")
-SCORING_FEATURES = tuple(_APPROVED["scoring_feature_names"])
-if (
-    len(SCORING_FEATURES) != 12
-    or len(set(SCORING_FEATURES)) != len(SCORING_FEATURES)
-    or not set(SCORING_FEATURES) <= set(FEATURE_NAMES)
-):
-    raise ValueError("invalid scoring feature subset")
 DIAGNOSTIC_FEATURES = tuple(name for name in FEATURE_NAMES if name not in SCORING_FEATURES)
 
 

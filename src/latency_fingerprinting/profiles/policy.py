@@ -7,7 +7,7 @@ from pydantic import Field, StrictBool, model_validator
 from ..calibration.contracts import Count, Hash, check_json_size
 from ..config import FEATURE_COUNT
 from .contracts import FeatureName, Finite, PolicyID, ProfileModel
-from .policy_release import passive_run_policy_payload
+from .policy_release import SCORING_FEATURES, passive_run_policy_payload
 
 
 class Registry(ProfileModel):
@@ -36,7 +36,7 @@ class StatisticsPolicy(ProfileModel):
     even_median: Literal["exact_binary64_midpoint_round_once"]
     absolute_deviation: Literal["exact_binary64_difference_round_once"]
     empty_feature: Literal["unavailable"]
-    zero_dispersion: Literal["exclude"]
+    zero_dispersion: Literal["retain"]
     dispersion_floor: None
     nonzero_to_zero: Literal["reject"]
     finite_arithmetic: Literal["reject_unrepresentable"]
@@ -47,8 +47,6 @@ class Gates(ProfileModel):
     minimum_training_groups: Count
     minimum_feature_groups: Count
     minimum_feature_availability: Threshold
-    minimum_active_features: Count
-    minimum_active_coverage: Threshold
 
 
 class Weights(ProfileModel):
@@ -61,12 +59,16 @@ class ProfilePolicy(ProfileModel):
     method_release: Literal["passive-profile-statistics-v2"]
     policy_id: PolicyID
     content_hash: Hash
-    policy_version: Literal["2.0.0"]
+    policy_version: Literal["2.2.0"]
     parameter_provenance: Literal["software_provisional"]
     calibration_method_release: Literal["passive-calibration-evidence-v2"]
     registry: Registry
     feature_names: Annotated[
         tuple[FeatureName, ...], Field(min_length=FEATURE_COUNT, max_length=FEATURE_COUNT)
+    ]
+    required_scoring_features: Annotated[
+        tuple[FeatureName, ...],
+        Field(min_length=len(SCORING_FEATURES), max_length=len(SCORING_FEATURES)),
     ]
     selection: SelectionPolicy
     statistics: StatisticsPolicy

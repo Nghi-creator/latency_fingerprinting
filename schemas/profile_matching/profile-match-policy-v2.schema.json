@@ -329,6 +329,11 @@
           "const": "exact_binary64_weighted_sum_and_division_round_once",
           "title": "Weighted Mean",
           "type": "string"
+        },
+        "zero_dispersion": {
+          "const": "unscorable",
+          "title": "Zero Dispersion",
+          "type": "string"
         }
       },
       "required": [
@@ -343,6 +348,7 @@
         "rank_order",
         "scale",
         "scale_floor",
+        "zero_dispersion",
         "shared_features",
         "standardized_deviation",
         "weighted_mean"
@@ -533,7 +539,7 @@
       "type": "string"
     },
     "policy_version": {
-      "const": "2.0.0",
+      "const": "2.2.0",
       "title": "Policy Version",
       "type": "string"
     },

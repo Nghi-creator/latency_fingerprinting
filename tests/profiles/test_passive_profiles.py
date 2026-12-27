@@ -25,3 +25,37 @@ def test_extreme_heldout_values_do_not_change_training_centers(tmp_path):
     assert len(profile.training_group_ids) == 5
     assert profile.features["host.game_cpu_percent"].center == 82.5
     assert profile.features["host.game_cpu_percent"].dispersion == 10
+
+
+def test_diagnostic_spread_does_not_gate_scoring_support(tmp_path):
+    from latency_fingerprinting.profile_matching.policy_release import (
+        DIAGNOSTIC_FEATURES,
+        SCORING_FEATURES,
+    )
+    from latency_fingerprinting.profiles.evidence import Candidate
+    from latency_fingerprinting.profiles.reconstruction import fit_profiles
+
+    path = passive_dataset(tmp_path / "dataset")
+    snapshot = build_profile_snapshot(path, passive_run_policy_payload())
+    report = snapshot.source_report
+    vectors = {item.entry_id: dict(item.feature_values) for item in snapshot.inputs}
+
+    def refit():
+        return [
+            Candidate.model_validate(row)
+            for row in fit_profiles(report, report.entries, vectors, snapshot.policy.content_hash)
+        ]
+
+    for row in vectors.values():
+        for name in DIAGNOSTIC_FEATURES:
+            row[name] = 0.0
+    profiles = refit()
+    for profile in profiles:
+        assert profile.state == "provisional"
+        assert all(profile.features[name].dispersion == 0 for name in DIAGNOSTIC_FEATURES)
+        assert all(profile.features[name].dispersion > 0 for name in SCORING_FEATURES)
+    first = report.entries[0]
+    vectors[first.entry_id][SCORING_FEATURES[0]] = None
+    failed = next(p for p in refit() if p.label == first.label)
+    assert failed.active_feature_count == 21
+    assert failed.reason_codes == ("insufficient_scoring_support",)

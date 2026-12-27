@@ -28,6 +28,7 @@ DECISION_REASONS = (
     calibration_excluded,
     "duplicate_evidence",
     "no_compatible_profiles",
+    "zero_scoring_dispersion",
     "insufficient_common_features",
     "insufficient_common_coverage",
     "no_competing_label",
@@ -40,6 +41,7 @@ CANDIDATE_REASONS = (
     "partition_mismatch",
     "profile_rejected",
     "source_overlap",
+    "zero_scoring_dispersion",
     "insufficient_common_features",
     "insufficient_common_coverage",
 )

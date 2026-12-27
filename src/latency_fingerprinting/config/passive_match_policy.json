@@ -25,7 +25,7 @@
       "denominator": 1,
       "numerator": 0
     },
-    "minimum_common_features": 0,
+    "minimum_common_features": 12,
     "minimum_scored_labels": 2
   },
   "limits": {
@@ -44,7 +44,7 @@
   "method_release": "passive-profile-matching-v2",
   "operating_mode": "offline_provisional",
   "parameter_provenance": "software_provisional",
-  "policy_version": "2.0.0",
+  "policy_version": "2.2.0",
   "schema_version": "profile-match-policy-v2",
   "scoring": {
     "absolute_deviation": "exact_binary64_difference_round_once",
@@ -64,7 +64,8 @@
     "scale_floor": null,
     "shared_features": "intersection_across_all_prequalified_labels",
     "standardized_deviation": "exact_binary64_ratio_round_once",
-    "weighted_mean": "exact_binary64_weighted_sum_and_division_round_once"
+    "weighted_mean": "exact_binary64_weighted_sum_and_division_round_once",
+    "zero_dispersion": "unscorable"
   },
   "scoring_feature_names": [
     "client.decode_time_mean_ms",

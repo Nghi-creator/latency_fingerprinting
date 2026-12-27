@@ -3,6 +3,7 @@
 from copy import deepcopy
 
 from ..config import REGISTRY_CONTENT_HASH, REGISTRY_VERSION, read_config
+from ..config import SCORING_FEATURES as SCORING_FEATURES
 from ..json_io import payload_hash
 
 _APPROVED = read_config("passive_profile_policy.json")
@@ -15,6 +16,7 @@ PROFILE_GATES = _APPROVED["gates"]
 
 def passive_run_policy_payload():
     payload = deepcopy(_APPROVED)
+    payload["required_scoring_features"] = list(SCORING_FEATURES)
     payload["registry"] = dict(
         registry_version=REGISTRY_VERSION, content_hash=REGISTRY_CONTENT_HASH
     )

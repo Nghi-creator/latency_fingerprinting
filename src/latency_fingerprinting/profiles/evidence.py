@@ -113,7 +113,7 @@ class Candidate(ProfileModel):
             ):
                 raise ValueError("feature source inventory disagrees with candidate")
         expected = candidate_support(
-            len(groups), sum(f.state == "supported" for f in self.features.values())
+            len(groups), {name for name, f in self.features.items() if f.state == "supported"}
         )
         if any(self.model_dump(mode="json")[key] != value for key, value in expected.items()):
             raise ValueError("candidate support does not reconstruct")

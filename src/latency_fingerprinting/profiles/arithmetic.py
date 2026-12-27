@@ -3,7 +3,7 @@
 import math
 from fractions import Fraction
 
-from .policy_release import FEATURE_COUNT, PROFILE_GATES
+from .policy_release import FEATURE_COUNT, FEATURE_NAMES, PROFILE_GATES, SCORING_FEATURES
 
 
 def _number(value):
@@ -76,8 +76,6 @@ def feature_statistics(group_values, denominator):
         < denominator * availability_gate["numerator"]
     ):
         reasons.append("insufficient_availability")
-    if dispersion == 0:
-        reasons.append("zero_dispersion")
     return dict(
         state="excluded" if reasons else "supported",
         reason_codes=reasons,
@@ -89,22 +87,21 @@ def feature_statistics(group_values, denominator):
     )
 
 
-def candidate_support(groups, active):
+def candidate_support(groups, supported):
+    """Count all measured features for reporting, require the named scoring subset."""
     if (
         type(groups) is not int
-        or type(active) is not int
         or not 0 <= groups <= 256
-        or not 0 <= active <= FEATURE_COUNT
+        or not isinstance(supported, (set, frozenset))
+        or not supported.issubset(FEATURE_NAMES)
     ):
         raise ValueError("invalid_profile_arithmetic")
+    active = len(supported)
     reasons = []
     if groups < PROFILE_GATES["minimum_training_groups"]:
         reasons.append("insufficient_training_groups")
-    if active < PROFILE_GATES["minimum_active_features"]:
-        reasons.append("insufficient_active_features")
-    coverage_gate = PROFILE_GATES["minimum_active_coverage"]
-    if active * coverage_gate["denominator"] < FEATURE_COUNT * coverage_gate["numerator"]:
-        reasons.append("insufficient_active_coverage")
+    if not supported.issuperset(SCORING_FEATURES):
+        reasons.append("insufficient_scoring_support")
     return dict(
         state="rejected" if reasons else "provisional",
         reason_codes=reasons,

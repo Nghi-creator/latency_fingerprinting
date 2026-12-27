@@ -289,3 +289,64 @@ def test_active_calibration_rejects_mixed_or_legacy_artifacts(tmp_path):
     raw["artifacts"][0]["kind"] = "analytical_response"
     with pytest.raises(ValueError):
         CalibrationDataset.model_validate(seal_dataset(raw))
+
+
+def scoring_coverage_dataset(path, monkeypatch):
+    """Use valid missing summaries, including paired audit totals for counters."""
+    from latency_fingerprinting.measurement.metric_registry import CANONICAL_METRIC_REGISTRY
+    from latency_fingerprinting.profile_matching.policy_release import DIAGNOSTIC_FEATURES
+
+    definitions = CANONICAL_METRIC_REGISTRY.definitions
+    diagnostic_inputs = {
+        (d.source, d.raw_fields) for d in definitions if d.name in DIAGNOSTIC_FEATURES
+    }
+    diagnostics = {d.name for d in definitions if (d.source, d.raw_fields) in diagnostic_inputs}
+    original = window_payload
+
+    def partial(**kwargs):
+        window = original(**kwargs)
+        # One missing window disqualifies that metric's run median.
+        value = kwargs["values"][1]
+        if value % 10:
+            return window
+        missing = original(**{**kwargs, "values": (None, None, None)})
+        names = {"host.game_cpu_percent"} if value == 160 else diagnostics
+        for name in names:
+            window["measurements"][name] = missing["measurements"][name]
+        return window
+
+    monkeypatch.setattr(sys.modules[__name__], "window_payload", partial)
+    return passive_dataset(path, heldout=True)
+
+
+def test_only_named_scoring_metrics_determine_run_coverage(tmp_path, monkeypatch):
+    from latency_fingerprinting.calibration.report import EntryInspection
+    from latency_fingerprinting.profile_matching import match_profile_snapshot
+    from latency_fingerprinting.profile_matching.policy_release import current_policy_payload
+
+    path = scoring_coverage_dataset(tmp_path / "coverage", monkeypatch)
+    report = inspect_calibration_dataset(path).report
+    entries = {e.entry_id: e for e in report.entries}
+    good, bad = entries["run-0-0"], entries["run-1-0"]
+    assert good.eligible and good.eligible_feature_count == 12
+    assert good.missing_scoring_features == ()
+    for invalid in (["host.camera_rss_mib"], ["host.game_cpu_percent"] * 2):
+        with pytest.raises(ValueError):
+            EntryInspection.model_validate(
+                {**bad.model_dump(), "missing_scoring_features": invalid}
+            )
+    assert not bad.eligible and bad.eligible_feature_count == 21
+    assert bad.reason_codes == ("insufficient_passive_features",)
+    assert bad.missing_scoring_features == ("host.game_cpu_percent",)
+    with pytest.raises(ValueError):
+        EntryInspection.model_validate({**bad.model_dump(), "missing_scoring_features": []})
+    snapshot = build_profile_snapshot(path, passive_run_policy_payload())
+    control = next(p for p in snapshot.profiles if p.label == CONTROL_ID)
+    assert control.state == "provisional" and control.active_feature_count == 12
+    assert len(control.features) == 22
+    other = next(p for p in snapshot.profiles if p.label != CONTROL_ID)
+    assert other.state == "rejected" and len(other.training_group_ids) == 4
+    result = match_profile_snapshot(
+        path, snapshot, current_policy_payload(), query_entry_id="run-0-5"
+    )
+    assert len(result.decision.common_feature_names) == 12

@@ -113,7 +113,7 @@ def test_strict_scoring_guard_refuses_partial_or_empty_distances():
     from latency_fingerprinting.profile_matching.policy_release import SCORING_FEATURES
 
     def decision(names):
-        return SimpleNamespace(common_feature_names=names)
+        return SimpleNamespace(common_feature_names=names, reason_codes=())
 
     _require_full_scoring([decision(SCORING_FEATURES)])
     for names in ((), SCORING_FEATURES[:-1], SCORING_FEATURES[:-1] + ("host.game_rss_mib",)):

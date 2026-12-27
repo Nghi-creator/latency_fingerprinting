@@ -25,11 +25,6 @@
     "transport.round_trip_time_ms"
   ],
   "gates": {
-    "minimum_active_coverage": {
-      "denominator": 4,
-      "numerator": 3
-    },
-    "minimum_active_features": 17,
     "minimum_feature_availability": {
       "denominator": 5,
       "numerator": 4
@@ -39,7 +34,7 @@
   },
   "method_release": "passive-profile-statistics-v2",
   "parameter_provenance": "software_provisional",
-  "policy_version": "2.0.0",
+  "policy_version": "2.2.0",
   "schema_version": "profile-policy-v2",
   "selection": {
     "exclude_duplicates": true,
@@ -60,7 +55,7 @@
     "finite_arithmetic": "reject_unrepresentable",
     "nonzero_to_zero": "reject",
     "within_group": "median",
-    "zero_dispersion": "exclude"
+    "zero_dispersion": "retain"
   },
   "weights": {
     "excluded": 0.0,

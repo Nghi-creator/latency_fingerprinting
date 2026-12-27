@@ -11,6 +11,7 @@ from latency_fingerprinting.profiles.arithmetic import (
     feature_statistics,
     median,
 )
+from latency_fingerprinting.profiles.policy_release import FEATURE_NAMES, SCORING_FEATURES
 
 VECTORS = json.loads(
     (
@@ -41,14 +42,26 @@ def test_exact_binary64_rounding(case):
 def test_feature_stats_against_frozen_independent_oracle(case):
     values = [median(group) for group in case["groups"] if group]
     expected = {k: v for k, v in case["expected"].items() if k != "group_medians"}
+    # Preserve the original arithmetic oracle. Only the two old zero-MAD
+    # eligibility expectations changed in policy 2.1.
+    if case["case_id"] == "constant":
+        expected.update(state="supported", reason_codes=[], weight=1.0)
+    elif case["case_id"] == "one_observation":
+        expected["reason_codes"] = ["insufficient_group_support", "insufficient_availability"]
     assert feature_statistics(values, len(case["groups"])) == expected
 
 
-@pytest.mark.parametrize("case", VECTORS["candidate_cases"], ids=lambda case: case["case_id"])
-def test_candidate_gates(case):
-    result = candidate_support(case["training_groups"], case["active_features"])
-    assert result["state"] == case["expected_state"]
-    assert result["reason_codes"] == case["expected_reasons"]
+def test_support_depends_on_feature_identity_instead_of_count():
+    scoring = set(SCORING_FEATURES)
+    assert candidate_support(5, scoring)["state"] == "provisional"
+    assert candidate_support(5, set(FEATURE_NAMES))["state"] == "provisional"
+    for missing in scoring:
+        result = candidate_support(5, set(FEATURE_NAMES) - {missing})
+        assert result["reason_codes"] == ["insufficient_scoring_support"]
+    assert candidate_support(4, set())["reason_codes"] == [
+        "insufficient_training_groups",
+        "insufficient_scoring_support",
+    ]
 
 
 @pytest.mark.parametrize(
