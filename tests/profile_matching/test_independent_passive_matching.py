@@ -1,6 +1,7 @@
 """Native matching of independent artificial held-outs; no real accuracy claim."""
 
 import json
+import math
 import subprocess
 import sys
 
@@ -95,11 +96,38 @@ def test_native_commands_build_match_and_evaluate_passive_runs(tmp_path):
     assert json.loads(evaluation.read_text())["counts"]["correct_groups"] == 2
 
 
-def test_old_matching_policy_is_rejected():
+@pytest.mark.parametrize(
+    ("best", "gap", "expected"),
+    [
+        (4.0, 0.15, []),
+        (math.nextafter(4.0, math.inf), 0.15, ["distance_exceeded"]),
+        (4.0, math.nextafter(0.15, 0.0), ["ambiguous_labels"]),
+        (1.0, 0.16, []),
+        (0.0, 0.0, ["ambiguous_labels"]),
+        (0.0, None, ["no_competing_label"]),
+    ],
+)
+def test_approved_acceptance_boundaries(best, gap, expected):
+    from latency_fingerprinting.profile_matching.passive_distance import acceptance_failures
+
+    gates = current_policy_payload()["gates"]
+    assert (
+        acceptance_failures(
+            best,
+            gap,
+            max_fit=gates["maximum_best_distance"],
+            min_margin=gates["minimum_absolute_margin"],
+        )
+        == expected
+    )
+
+
+@pytest.mark.parametrize("version", ["1.3.0", "2.2.0"])
+def test_old_matching_policy_is_rejected(version):
     from latency_fingerprinting.profile_matching import ProfileMatchPolicy
 
     policy = current_policy_payload()
-    policy["policy_version"] = "1.3.0"
+    policy["policy_version"] = version
     with pytest.raises(ValueError):
         ProfileMatchPolicy.model_validate(policy)
 

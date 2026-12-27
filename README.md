@@ -38,9 +38,15 @@ latency-fingerprint evaluate-profiles --directory DATASET --snapshot snapshot.js
 
 The training policy comes from `show-passive-profile-policy`. Use
 `show-passive-match-policy` for the separate policy consumed by the optional
-`--policy` argument of the matching and evaluation commands. Profile and match policies
-2.2.0 require new inspection reports, exported policies and rebuilt snapshots. Preserve earlier
-artifacts and rebuild from the same reviewed training sources.
+`--policy` argument of the matching and evaluation commands. Profile policy 2.2.0
+still applies. When upgrading from match policy 2.2.0, re-export any explicit
+match policy and keep existing compatible training snapshots. Preserve prior
+results and use fresh output paths.
+
+Match policy 2.3.0 requires a best distance at most 4.0 and an absolute
+runner-up gap of at least 0.15 (second distance minus best). Equality passes both
+checks. These provisional thresholds apply after scoring and coverage checks.
+There is no separate novelty veto.
 
 Every run retains all 22 measurement slots. Each named scoring metric must
 be supported, complete and valued in every window. Reports list missing scoring

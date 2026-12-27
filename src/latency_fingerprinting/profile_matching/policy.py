@@ -108,7 +108,7 @@ class ProfileMatchPolicy(MatchModel):
     operating_mode: Literal["offline_provisional"]
     parameter_provenance: Literal["software_provisional"]
     policy_id: str
-    policy_version: Literal["2.2.0"]
+    policy_version: Literal["2.3.0"]
     scoring_feature_names: (
         Annotated[
             tuple[FeatureName, ...],
