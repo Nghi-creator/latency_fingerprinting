@@ -227,8 +227,8 @@ def test_run_preflight_reports_exact_missing_bounds_without_adopting(tmp_path, c
     assert report["required_anchors_ms"] == [0, 10000, 20000, 30000, 40000, 50000, 60000]
     assert report["missing_exact_browser_anchors_ms"] == [20000, 30000, 40000, 50000, 60000]
     assert report["exact_anchor_check_passed"] is False
-    assert len(report["scoring_metrics"]) == 12
-    assert len(report["diagnostic_metrics"]) == 10
+    assert len(report["scoring_metrics"]) == 13
+    assert len(report["diagnostic_metrics"]) == 9
     assert archive.read_bytes() == before
     assert capsys.readouterr() == ("", "")
     # Prevent output from replacing an input even through a hardlink.

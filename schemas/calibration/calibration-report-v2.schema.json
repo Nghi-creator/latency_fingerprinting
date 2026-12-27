@@ -166,6 +166,7 @@
                   "encoder.queue_level_buffers",
                   "host.camera_cpu_percent",
                   "host.game_cpu_percent",
+                  "host.game_rss_mib",
                   "host.node_cpu_percent",
                   "transport.jitter_ms",
                   "transport.packets_lost_rate_per_s",
@@ -173,7 +174,7 @@
                 ],
                 "type": "string"
               },
-              "maxItems": 12,
+              "maxItems": 13,
               "type": "array"
             },
             {

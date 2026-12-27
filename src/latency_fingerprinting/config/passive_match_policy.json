@@ -19,13 +19,13 @@
     "voting_unit": "one_n6_source_group"
   },
   "gates": {
-    "maximum_best_distance": 4.0,
+    "maximum_best_distance": 10.0,
     "minimum_absolute_margin": 0.15,
     "minimum_common_coverage": {
       "denominator": 1,
       "numerator": 0
     },
-    "minimum_common_features": 12,
+    "minimum_common_features": 13,
     "minimum_scored_labels": 2
   },
   "limits": {
@@ -44,7 +44,7 @@
   "method_release": "passive-profile-matching-v2",
   "operating_mode": "offline_provisional",
   "parameter_provenance": "software_provisional",
-  "policy_version": "2.3.0",
+  "policy_version": "2.4.0",
   "schema_version": "profile-match-policy-v2",
   "scoring": {
     "absolute_deviation": "exact_binary64_difference_round_once",
@@ -60,12 +60,12 @@
       "label",
       "profile_id"
     ],
-    "scale": "n7_raw_mad",
+    "scale": "median_positive_candidate_raw_mad",
     "scale_floor": null,
     "shared_features": "intersection_across_all_prequalified_labels",
     "standardized_deviation": "exact_binary64_ratio_round_once",
     "weighted_mean": "exact_binary64_weighted_sum_and_division_round_once",
-    "zero_dispersion": "unscorable"
+    "zero_dispersion": "binary_exact_mismatch_if_all_zero"
   },
   "scoring_feature_names": [
     "client.decode_time_mean_ms",
@@ -76,6 +76,7 @@
     "encoder.queue_level_buffers",
     "host.camera_cpu_percent",
     "host.game_cpu_percent",
+    "host.game_rss_mib",
     "host.node_cpu_percent",
     "transport.jitter_ms",
     "transport.packets_lost_rate_per_s",

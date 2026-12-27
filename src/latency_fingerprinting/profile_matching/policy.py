@@ -75,9 +75,9 @@ class ProfileMatchPolicyScoring(MatchModel):
     rank_order: Annotated[
         tuple[Literal["distance", "label", "profile_id"], ...], Field(max_length=3)
     ]
-    scale: Literal["n7_raw_mad"]
+    scale: Literal["median_positive_candidate_raw_mad"]
     scale_floor: None
-    zero_dispersion: Literal["unscorable"]
+    zero_dispersion: Literal["binary_exact_mismatch_if_all_zero"]
     shared_features: Literal["intersection_across_all_prequalified_labels"]
     standardized_deviation: Literal["exact_binary64_ratio_round_once"]
     weighted_mean: Literal["exact_binary64_weighted_sum_and_division_round_once"]
@@ -108,7 +108,7 @@ class ProfileMatchPolicy(MatchModel):
     operating_mode: Literal["offline_provisional"]
     parameter_provenance: Literal["software_provisional"]
     policy_id: str
-    policy_version: Literal["2.3.0"]
+    policy_version: Literal["2.4.0"]
     scoring_feature_names: (
         Annotated[
             tuple[FeatureName, ...],

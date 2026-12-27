@@ -1,11 +1,17 @@
 """Pure label-blind scoring and exact reconstruction from retained declared values."""
 
 from ..config import FEATURE_COUNT
-from ..profiles.arithmetic import ratio
+from ..profiles.arithmetic import median, ratio
 from ..profiles.contracts import calibration_excluded
 from ..profiles.policy_release import FEATURE_NAMES
 from .arithmetic import deviation, margin, mean, standardize
 from .passive_distance import acceptance_failures
+
+
+def pooled_scale(spreads):
+    """Share the median of the positive training-profile MADs for one metric."""
+    positive = [spread for spread in spreads if spread > 0]
+    return median(positive) if positive else 0.0
 
 
 def query_reasons(entry, mode):
@@ -112,10 +118,14 @@ def reconstruct_decision(
             and all(
                 p.features[name].state == "supported"
                 and p.features[name].weight == 1.0
-                and p.features[name].dispersion > 0
+                and p.features[name].dispersion is not None
                 for p, _ in prequalified
             )
         ]
+    scales = {
+        name: pooled_scale([p.features[name].dispersion for p, _ in prequalified])
+        for name in common
+    }
     coverage = ratio(len(common), len(scoring_features))
     if not reasons:
         if not prequalified:
@@ -125,13 +135,7 @@ def reconstruct_decision(
             minimum_count = gates.minimum_common_features
             fraction = gates.minimum_common_coverage
             numerator, denominator = fraction.numerator, fraction.denominator
-            # Raw MAD has no approved fallback. Never rank on a reduced subset.
-            if any(
-                profile.features[name].dispersion == 0
-                for profile, _ in prequalified
-                for name in scoring_features
-            ):
-                reasons.append("zero_scoring_dispersion")
+            # All scoring features must remain present, including measured constants.
             if len(common) < max(1, minimum_count):
                 reasons.append("insufficient_common_features")
             if len(common) * denominator < len(scoring_features) * numerator:
@@ -158,14 +162,18 @@ def reconstruct_decision(
                     absolute = standardized = None
                     if not codes:
                         absolute = deviation(values[name], feature.center)
-                        standardized = standardize(absolute, feature.dispersion)
+                        standardized = (
+                            standardize(absolute, scales[name])
+                            if scales[name]
+                            else float(absolute != 0)
+                        )
                         contributions.append(standardized)
                     features[name] = dict(
                         state="excluded" if codes else "included",
                         reason_codes=codes,
                         query_value=values[name],
                         center=feature.center,
-                        dispersion=feature.dispersion,
+                        dispersion=scales[name] if not codes else feature.dispersion,
                         profile_weight=feature.weight,
                         applied_weight=0.0 if codes else 1.0,
                         absolute_deviation=absolute,

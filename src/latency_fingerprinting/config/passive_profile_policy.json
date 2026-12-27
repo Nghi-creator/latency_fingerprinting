@@ -34,7 +34,7 @@
   },
   "method_release": "passive-profile-statistics-v2",
   "parameter_provenance": "software_provisional",
-  "policy_version": "2.2.0",
+  "policy_version": "2.3.0",
   "schema_version": "profile-policy-v2",
   "selection": {
     "exclude_duplicates": true,

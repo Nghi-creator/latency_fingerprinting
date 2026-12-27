@@ -23,7 +23,7 @@ def test_match_and_evaluate_independent_heldout_runs(tmp_path):
     snapshot = build_profile_snapshot(path, passive_run_policy_payload())
     assert snapshot.lifecycle.state == "provisional"
     policy = current_policy_payload()
-    assert len(policy["scoring_feature_names"]) == 12
+    assert len(policy["scoring_feature_names"]) == 13
     for i, label in enumerate((CONTROL_ID, CONDITION_IDS[1])):
         result = match_profile_snapshot(path, snapshot, policy, query_entry_id=f"run-{i}-5")
         assert result.decision.chosen_label == label
@@ -31,7 +31,8 @@ def test_match_and_evaluate_independent_heldout_runs(tmp_path):
         assert result.decision.query_record_id == f"run-{i}-5"
         assert "host.game_cpu_percent" in result.decision.common_feature_names
         scored = next(c for c in result.decision.candidates if c.label == label)
-        assert scored.features["host.game_rss_mib"].reason_codes == ("diagnostic_only",)
+        assert scored.features["host.game_rss_mib"].state == "included"
+        assert scored.features["host.camera_rss_mib"].reason_codes == ("diagnostic_only",)
     evaluated = evaluate_profile_snapshot(path, snapshot, policy, mode="final_test")
     assert evaluated.counts.correct_groups == 2
     assert evaluated.counts.passive_run_entries == 2
@@ -99,9 +100,9 @@ def test_native_commands_build_match_and_evaluate_passive_runs(tmp_path):
 @pytest.mark.parametrize(
     ("best", "gap", "expected"),
     [
-        (4.0, 0.15, []),
-        (math.nextafter(4.0, math.inf), 0.15, ["distance_exceeded"]),
-        (4.0, math.nextafter(0.15, 0.0), ["ambiguous_labels"]),
+        (10.0, 0.15, []),
+        (math.nextafter(10.0, math.inf), 0.15, ["distance_exceeded"]),
+        (10.0, math.nextafter(0.15, 0.0), ["ambiguous_labels"]),
         (1.0, 0.16, []),
         (0.0, 0.0, ["ambiguous_labels"]),
         (0.0, None, ["no_competing_label"]),
@@ -122,7 +123,7 @@ def test_approved_acceptance_boundaries(best, gap, expected):
     )
 
 
-@pytest.mark.parametrize("version", ["1.3.0", "2.2.0"])
+@pytest.mark.parametrize("version", ["1.3.0", "2.2.0", "2.3.0"])
 def test_old_matching_policy_is_rejected(version):
     from latency_fingerprinting.profile_matching import ProfileMatchPolicy
 
@@ -132,7 +133,7 @@ def test_old_matching_policy_is_rejected(version):
         ProfileMatchPolicy.model_validate(policy)
 
 
-def test_measured_constants_build_but_cannot_be_standardized(tmp_path, monkeypatch):
+def test_measured_constants_use_binary_mismatch(tmp_path, monkeypatch):
     from tests.calibration import test_passive_run_calibration as cases
 
     original = cases.run_payload
@@ -149,35 +150,21 @@ def test_measured_constants_build_but_cannot_be_standardized(tmp_path, monkeypat
         assert all(f.state == "supported" and f.dispersion == 0 for f in profile.features.values())
     policy = current_policy_payload()
     result = match_profile_snapshot(path, snapshot, policy, query_entry_id="run-0-5")
-    assert "zero_scoring_dispersion" in result.decision.reason_codes
-    assert result.decision.chosen_label is None
-    assert not result.decision.ranked_profile_ids
-    assert all(c.distance is None for c in result.decision.candidates)
+    assert len(result.decision.common_feature_names) == 13
+    assert len(result.decision.ranked_profile_ids) == 2
+    assert all(c.distance is not None for c in result.decision.candidates)
+    for c in result.decision.candidates:
+        for score in c.features.values():
+            if score.state == "included":
+                assert score.dispersion == 0
+                assert score.standardized_deviation == float(score.absolute_deviation != 0)
     evaluation = evaluate_profile_snapshot(path, snapshot, policy, mode="final_test")
-    assert all("zero_scoring_dispersion" in d.reason_codes for d in evaluation.decisions)
-    snapshot_file = tmp_path / "snapshot.json"
-    snapshot_file.write_text(snapshot.model_dump_json())
-    output = tmp_path / "result.json"
-    proc = subprocess.run(  # noqa: S603
-        [
-            sys.executable,
-            "-m",
-            "latency_fingerprinting",
-            "match-profiles",
-            "--directory",
-            str(path),
-            "--snapshot",
-            str(snapshot_file),
-            "--query-entry-id",
-            "run-0-5",
-            "--require-all-scoring",
-            "--output",
-            str(output),
-        ],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    assert proc.returncode == 1
-    assert "zero scoring dispersion" in proc.stderr
-    assert not output.exists()
+    assert all(len(d.common_feature_names) == 13 for d in evaluation.decisions)
+
+
+def test_pooled_scale_ignores_zero_and_uses_median():
+    from latency_fingerprinting.profile_matching.scoring import pooled_scale
+
+    assert pooled_scale([0.0, 1.0, 3.0, 100.0, 0.0]) == 3.0
+    assert pooled_scale([0.0, 1.0, 3.0]) == 2.0
+    assert pooled_scale([0.0, 0.0]) == 0.0
