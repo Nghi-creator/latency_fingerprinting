@@ -38,25 +38,36 @@ latency-fingerprint evaluate-profiles --directory DATASET --snapshot snapshot.js
 
 The training policy comes from `show-passive-profile-policy`. Use
 `show-passive-match-policy` for the separate policy consumed by the optional
-`--policy` argument of the matching and evaluation commands. Profile and match policies
-2.2.0 require new inspection reports, exported policies and rebuilt snapshots. Preserve earlier
-artifacts and rebuild from the same reviewed training sources.
+`--policy` argument of the matching and evaluation commands. Profile policy 2.3.0
+requires thirteen scoring features. Re-export policy and rebuild snapshots when upgrading;
+preserve prior results and use fresh output paths.
+
+Match policy 2.5.0 requires a best distance at most 10.0 and an absolute
+runner-up gap of at least 0.15 (second distance minus best). Equality passes both.
+There is no novelty veto. The thirteen scoring metrics include game process RSS.
 
 Every run retains all 22 measurement slots. Each named scoring metric must
 be supported, complete and valued in every window. Reports list missing scoring
 metrics in policy order. The total measured count is descriptive. Missing
 diagnostic values cannot disqualify a run or replace a missing scoring value.
 Source integrity, window validity, provenance and independence still apply.
-Each of the 12 named scoring metrics needs at least five contributing independent
+Each of the 13 named scoring metrics needs at least five contributing independent
 groups and 80% availability. A valid zero MAD remains supported. The snapshot's
 active count and coverage describe supported measurements across all 22.
 Neither gates profile eligibility. Diagnostic variability never enters distance.
 
-Raw MAD cannot standardize a zero spread. If any compatible prequalified profile
-has zero MAD on a scoring metric, the matcher returns unknown with
-`zero_scoring_dispersion` and no ranks. Missing query terms also prevent a
-partial score. The strict flag refuses to write an incomplete result.
-Preserve failures and inspect the snapshot. No fallback scale is approved.
+For each scoring metric, share the median of strictly positive raw MADs across
+compatible prequalified profiles. If all MADs are zero, exact agreement contributes
+zero and disagreement contributes one. Distances average all thirteen terms equally.
+For each compatible condition, compare the query with every independent training
+group's complete median vector and retain the smallest whole-vector distance.
+The stored condition median and raw MAD remain available for scale calculation.
+Ties among training groups use their identifier; the runner-up is a different
+condition, not another run of the winning condition. Results identify the
+selected training group. The nearest-group alternative remains provisional.
+Missing measurements still prevent a partial score. The strict flag refuses incomplete
+scoring. Game RSS is provisional: its repeatability was observed in a fixed-order
+testbed; broader conditions need independent validation.
 
 Use `latency-fingerprint --help` and each command's `--help` for the current inputs.
 The passive pipeline has software-test verification; the historical research

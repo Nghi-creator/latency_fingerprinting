@@ -279,7 +279,7 @@
           "type": "null"
         },
         "label_aggregation": {
-          "const": "one_candidate_per_exact_partition_label",
+          "const": "nearest_training_group_per_exact_partition_label",
           "title": "Label Aggregation",
           "type": "string"
         },
@@ -307,7 +307,7 @@
           "type": "array"
         },
         "scale": {
-          "const": "n7_raw_mad",
+          "const": "median_positive_candidate_raw_mad",
           "title": "Scale",
           "type": "string"
         },
@@ -331,7 +331,7 @@
           "type": "string"
         },
         "zero_dispersion": {
-          "const": "unscorable",
+          "const": "binary_exact_mismatch_if_all_zero",
           "title": "Zero Dispersion",
           "type": "string"
         }
@@ -466,8 +466,8 @@
             ],
             "type": "string"
           },
-          "maxItems": 10,
-          "minItems": 10,
+          "maxItems": 9,
+          "minItems": 9,
           "type": "array"
         },
         {
@@ -539,7 +539,7 @@
       "type": "string"
     },
     "policy_version": {
-      "const": "2.2.0",
+      "const": "2.5.0",
       "title": "Policy Version",
       "type": "string"
     },
@@ -593,8 +593,8 @@
             ],
             "type": "string"
           },
-          "maxItems": 12,
-          "minItems": 12,
+          "maxItems": 13,
+          "minItems": 13,
           "type": "array"
         },
         {

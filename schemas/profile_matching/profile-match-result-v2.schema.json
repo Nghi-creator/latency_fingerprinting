@@ -637,6 +637,18 @@
           "title": "Label",
           "type": "string"
         },
+        "matched_training_group_id": {
+          "anyOf": [
+            {
+              "pattern": "^(?:group-[a-f0-9]{64})$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Matched Training Group Id"
+        },
         "partition_id": {
           "pattern": "^(?:partition-[a-f0-9]{64})$",
           "title": "Partition Id",
@@ -694,6 +706,7 @@
         "state",
         "reason_codes",
         "features",
+        "matched_training_group_id",
         "weight_sum",
         "distance"
       ],
@@ -778,6 +791,7 @@
                   "encoder.queue_level_buffers",
                   "host.camera_cpu_percent",
                   "host.game_cpu_percent",
+                  "host.game_rss_mib",
                   "host.node_cpu_percent",
                   "transport.jitter_ms",
                   "transport.packets_lost_rate_per_s",
@@ -785,7 +799,7 @@
                 ],
                 "type": "string"
               },
-              "maxItems": 12,
+              "maxItems": 13,
               "type": "array"
             },
             {
@@ -1616,8 +1630,8 @@
                 ],
                 "type": "string"
               },
-              "maxItems": 10,
-              "minItems": 10,
+              "maxItems": 9,
+              "minItems": 9,
               "type": "array"
             },
             {
@@ -1689,7 +1703,7 @@
           "type": "string"
         },
         "policy_version": {
-          "const": "2.2.0",
+          "const": "2.5.0",
           "title": "Policy Version",
           "type": "string"
         },
@@ -1743,8 +1757,8 @@
                 ],
                 "type": "string"
               },
-              "maxItems": 12,
-              "minItems": 12,
+              "maxItems": 13,
+              "minItems": 13,
               "type": "array"
             },
             {
@@ -2059,7 +2073,7 @@
           "type": "null"
         },
         "label_aggregation": {
-          "const": "one_candidate_per_exact_partition_label",
+          "const": "nearest_training_group_per_exact_partition_label",
           "title": "Label Aggregation",
           "type": "string"
         },
@@ -2087,7 +2101,7 @@
           "type": "array"
         },
         "scale": {
-          "const": "n7_raw_mad",
+          "const": "median_positive_candidate_raw_mad",
           "title": "Scale",
           "type": "string"
         },
@@ -2111,7 +2125,7 @@
           "type": "string"
         },
         "zero_dispersion": {
-          "const": "unscorable",
+          "const": "binary_exact_mismatch_if_all_zero",
           "title": "Zero Dispersion",
           "type": "string"
         }
@@ -2269,7 +2283,7 @@
           "type": "string"
         },
         "policy_version": {
-          "const": "2.2.0",
+          "const": "2.3.0",
           "title": "Policy Version",
           "type": "string"
         },
@@ -2304,8 +2318,8 @@
             ],
             "type": "string"
           },
-          "maxItems": 12,
-          "minItems": 12,
+          "maxItems": 13,
+          "minItems": 13,
           "title": "Required Scoring Features",
           "type": "array"
         },

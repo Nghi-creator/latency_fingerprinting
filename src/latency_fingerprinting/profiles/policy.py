@@ -59,7 +59,7 @@ class ProfilePolicy(ProfileModel):
     method_release: Literal["passive-profile-statistics-v2"]
     policy_id: PolicyID
     content_hash: Hash
-    policy_version: Literal["2.2.0"]
+    policy_version: Literal["2.3.0"]
     parameter_provenance: Literal["software_provisional"]
     calibration_method_release: Literal["passive-calibration-evidence-v2"]
     registry: Registry

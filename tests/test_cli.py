@@ -102,8 +102,8 @@ def test_exported_training_and_matching_policies_are_distinct(tmp_path, capsys):
     assert main(["show-passive-match-policy"]) == 0
     matching = ProfileMatchPolicy.model_validate_json(capsys.readouterr().out)
     assert matching.profile_policy_hash == training.content_hash
-    assert len(matching.scoring_feature_names) == 12
-    assert len(matching.diagnostic_feature_names) == 10
+    assert len(matching.scoring_feature_names) == 13
+    assert len(matching.diagnostic_feature_names) == 9
 
 
 def test_strict_scoring_guard_refuses_partial_or_empty_distances():
@@ -116,7 +116,7 @@ def test_strict_scoring_guard_refuses_partial_or_empty_distances():
         return SimpleNamespace(common_feature_names=names, reason_codes=())
 
     _require_full_scoring([decision(SCORING_FEATURES)])
-    for names in ((), SCORING_FEATURES[:-1], SCORING_FEATURES[:-1] + ("host.game_rss_mib",)):
+    for names in ((), SCORING_FEATURES[:-1], SCORING_FEATURES[:-1] + ("host.camera_rss_mib",)):
         with pytest.raises(ValueError, match="scoring"):
             _require_full_scoring([decision(SCORING_FEATURES), decision(names)])
     with pytest.raises(ValueError, match="scoring"):

@@ -56,14 +56,10 @@ class _IncompleteScoring(ValueError):
 
 
 def _require_full_scoring(decisions):
-    if any("zero_scoring_dispersion" in d.reason_codes for d in decisions):
-        raise _IncompleteScoring(
-            "zero scoring dispersion: raw MAD cannot standardize all twelve metrics"
-        )
     if not decisions or any(
         tuple(decision.common_feature_names) != SCORING_FEATURES for decision in decisions
     ):
-        raise _IncompleteScoring("expected all twelve common scoring features for every decision")
+        raise _IncompleteScoring("expected all thirteen common scoring features for every decision")
 
 
 def _run(args):

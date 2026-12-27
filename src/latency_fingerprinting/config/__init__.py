@@ -77,7 +77,7 @@ _FEATURE_NAMES = tuple(_PROFILE["feature_names"])
 FEATURE_COUNT = len(_FEATURE_NAMES)
 SCORING_FEATURES = tuple(read_config("passive_match_policy.json")["scoring_feature_names"])
 if (
-    len(SCORING_FEATURES) != 12
+    len(SCORING_FEATURES) != 13
     or len(set(SCORING_FEATURES)) != len(SCORING_FEATURES)
     or not set(SCORING_FEATURES) <= set(_FEATURE_NAMES)
 ):

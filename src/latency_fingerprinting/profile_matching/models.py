@@ -76,6 +76,7 @@ class CandidateScore(MatchModel):
         ]
         | None
     )
+    matched_training_group_id: GroupID | None
     weight_sum: Annotated[Finite, Field(gt=0, le=FEATURE_COUNT)] | None
     distance: Nonnegative | None
 

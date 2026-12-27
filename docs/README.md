@@ -13,7 +13,7 @@ that an actuator caused a symptom.
 2. Follow the [CLI procedure](../README.md#fixed-60-second-passive-acquisition).
    Check recording events and three source clocks, then validate same-stream
    packet continuity before splitting rows into six half-open windows. Within
-   each window all twelve scoring metrics must be complete. Extra diagnostic
+   each window all thirteen scoring metrics must be complete. Extra diagnostic
    measurements remain available for audit.
 3. Keep the six windows together. A run contributes a median per feature.
    Reconstruct independence groups from session, run, source hash, derivation
