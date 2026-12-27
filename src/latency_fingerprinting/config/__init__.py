@@ -70,9 +70,18 @@ PASSIVE_RECORDING_DURATION_MS = (
 )
 
 
-# Shared eligibility gates are loaded here to avoid a calibration/profile import cycle.
-PROFILE_GATES = read_config("passive_profile_policy.json")["gates"]
-FEATURE_COUNT = len(read_config("passive_profile_policy.json")["feature_names"])
+# Share the named scoring inventory without importing the profile or matcher models.
+_PROFILE = read_config("passive_profile_policy.json")
+PROFILE_GATES = _PROFILE["gates"]
+_FEATURE_NAMES = tuple(_PROFILE["feature_names"])
+FEATURE_COUNT = len(_FEATURE_NAMES)
+SCORING_FEATURES = tuple(read_config("passive_match_policy.json")["scoring_feature_names"])
+if (
+    len(SCORING_FEATURES) != 12
+    or len(set(SCORING_FEATURES)) != len(SCORING_FEATURES)
+    or not set(SCORING_FEATURES) <= set(_FEATURE_NAMES)
+):
+    raise ValueError("invalid scoring feature subset")
 _REGISTRY = read_config("metric_registry.json")
 REGISTRY_CONTENT_HASH = (
     "sha256:"

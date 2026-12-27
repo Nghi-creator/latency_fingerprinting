@@ -5,7 +5,7 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 
-from ..config import PROFILE_GATES
+from ..config import SCORING_FEATURES
 from ..json_io import canonical_payload_bytes, decode_bounded_json, payload_hash
 from .bundle_io import DatasetSnapshot
 from .contracts import AGGREGATE_BYTES, REASONS, ROLES
@@ -110,6 +110,7 @@ def _report(dataset, lineage, records):
             reason_codes=[],
             representative_entry_id=entry.entry_id,
             eligible_feature_count=None,
+            missing_scoring_features=None,
         )
         if entry.input_kind == "missing":
             item["reason_codes"] = ["missing_measurements"]
@@ -152,11 +153,12 @@ def _evidence_reasons(entry, record, lineage, group, item):
     if window.provenance.value == "synthetic":
         reasons.append("synthetic_only")
     invalid = any(not w.validity.is_valid or w.confounder_codes for w in record.windows)
-    count = sum(value is not None for value in feature_values(record).values())
-    item["eligible_feature_count"] = count
+    values = feature_values(record)
+    item["eligible_feature_count"] = sum(v is not None for v in values.values())
+    item["missing_scoring_features"] = [name for name in SCORING_FEATURES if values[name] is None]
     if invalid:
         reasons.append("invalid_passive_run")
-    if count < PROFILE_GATES["minimum_active_features"]:
+    if item["missing_scoring_features"]:
         reasons.append("insufficient_passive_features")
     return reasons
 

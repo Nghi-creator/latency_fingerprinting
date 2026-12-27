@@ -102,3 +102,54 @@ def test_old_matching_policy_is_rejected():
     policy["policy_version"] = "1.3.0"
     with pytest.raises(ValueError):
         ProfileMatchPolicy.model_validate(policy)
+
+
+def test_measured_constants_build_but_cannot_be_standardized(tmp_path, monkeypatch):
+    from tests.calibration import test_passive_run_calibration as cases
+
+    original = cases.run_payload
+
+    def constant(name, offset, phase):
+        return original(name, 0, phase)
+
+    monkeypatch.setattr(cases, "run_payload", constant)
+    path = passive_dataset(tmp_path / "constant", heldout=True)
+    snapshot = build_profile_snapshot(path, passive_run_policy_payload())
+    assert snapshot.lifecycle.state == "provisional"
+    for profile in snapshot.profiles:
+        assert len(profile.features) == 22
+        assert all(f.state == "supported" and f.dispersion == 0 for f in profile.features.values())
+    policy = current_policy_payload()
+    result = match_profile_snapshot(path, snapshot, policy, query_entry_id="run-0-5")
+    assert "zero_scoring_dispersion" in result.decision.reason_codes
+    assert result.decision.chosen_label is None
+    assert not result.decision.ranked_profile_ids
+    assert all(c.distance is None for c in result.decision.candidates)
+    evaluation = evaluate_profile_snapshot(path, snapshot, policy, mode="final_test")
+    assert all("zero_scoring_dispersion" in d.reason_codes for d in evaluation.decisions)
+    snapshot_file = tmp_path / "snapshot.json"
+    snapshot_file.write_text(snapshot.model_dump_json())
+    output = tmp_path / "result.json"
+    proc = subprocess.run(  # noqa: S603
+        [
+            sys.executable,
+            "-m",
+            "latency_fingerprinting",
+            "match-profiles",
+            "--directory",
+            str(path),
+            "--snapshot",
+            str(snapshot_file),
+            "--query-entry-id",
+            "run-0-5",
+            "--require-all-scoring",
+            "--output",
+            str(output),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode == 1
+    assert "zero scoring dispersion" in proc.stderr
+    assert not output.exists()

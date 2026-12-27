@@ -4,7 +4,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field, StrictBool, model_validator
 
-from ..config import FEATURE_COUNT, PROFILE_GATES
+from ..config import FEATURE_COUNT, SCORING_FEATURES
 from ..json_io import payload_hash
 from .contracts import (
     REASONS,
@@ -56,6 +56,10 @@ class EntryInspection(CalibrationModel):
     eligible: StrictBool
     reason_codes: Annotated[tuple[Reason, ...], Field(max_length=len(REASONS))]
     representative_entry_id: Alias
+    missing_scoring_features: (
+        Annotated[tuple[Literal[*SCORING_FEATURES], ...], Field(max_length=len(SCORING_FEATURES))]
+        | None
+    )
     eligible_feature_count: Annotated[int, Field(strict=True, ge=0, le=FEATURE_COUNT)] | None
 
     @model_validator(mode="after")
@@ -70,6 +74,7 @@ class EntryInspection(CalibrationModel):
                 or self.partition_id is not None
                 or self.label is not None
                 or self.eligible_feature_count is not None
+                or self.missing_scoring_features is not None
                 or self.reason_codes != ("missing_measurements",)
                 or self.representative_entry_id != self.entry_id
             ):
@@ -79,10 +84,16 @@ class EntryInspection(CalibrationModel):
             raise ValueError("measured evidence requires group, role and partition")
         if "missing_measurements" in self.reason_codes:
             raise ValueError("measured entry cannot claim missing input")
-        if self.eligible_feature_count is None or (
-            (self.eligible_feature_count < PROFILE_GATES["minimum_active_features"])
-            != ("insufficient_passive_features" in self.reason_codes)
-        ):
+        missing = self.missing_scoring_features
+        if missing is None or self.eligible_feature_count is None:
+            raise ValueError("measured entry requires feature coverage")
+        unique_order(missing, SCORING_FEATURES.index)
+        # Total availability is descriptive. It must be possible given the named gaps.
+        measured_scoring = len(SCORING_FEATURES) - len(missing)
+        maximum_measured = FEATURE_COUNT - len(missing)
+        if not measured_scoring <= self.eligible_feature_count <= maximum_measured:
+            raise ValueError("measured count contradicts scoring coverage")
+        if bool(missing) != ("insufficient_passive_features" in self.reason_codes):
             raise ValueError("passive feature support contradicts eligibility")
         if self.label is None and "label_unverified" not in self.reason_codes:
             raise ValueError("missing label requires unverified support")
@@ -201,12 +212,14 @@ class CalibrationReport(CalibrationModel):
                     representative.group_id,
                     representative.partition_id,
                     representative.eligible_feature_count,
+                    representative.missing_scoring_features,
                 )
                 != (
                     entry.input_kind,
                     entry.group_id,
                     entry.partition_id,
                     entry.eligible_feature_count,
+                    entry.missing_scoring_features,
                 )
             ):
                 raise ValueError("invalid duplicate representative")

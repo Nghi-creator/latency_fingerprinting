@@ -38,11 +38,25 @@ latency-fingerprint evaluate-profiles --directory DATASET --snapshot snapshot.js
 
 The training policy comes from `show-passive-profile-policy`. Use
 `show-passive-match-policy` for the separate policy consumed by the optional
-`--policy` argument of the matching and evaluation commands. The provisional
-matcher can exclude features with zero dispersion. The strict CLI flag above
-refuses to write a reduced-feature or empty result. Preserve failed checks and
-investigate the missing support. Do not impute, adjust thresholds or discard
-held-out attempts. The ten diagnostic features never contribute to distance.
+`--policy` argument of the matching and evaluation commands. Profile and match policies
+2.2.0 require new inspection reports, exported policies and rebuilt snapshots. Preserve earlier
+artifacts and rebuild from the same reviewed training sources.
+
+Every run retains all 22 measurement slots. Each named scoring metric must
+be supported, complete and valued in every window. Reports list missing scoring
+metrics in policy order. The total measured count is descriptive. Missing
+diagnostic values cannot disqualify a run or replace a missing scoring value.
+Source integrity, window validity, provenance and independence still apply.
+Each of the 12 named scoring metrics needs at least five contributing independent
+groups and 80% availability. A valid zero MAD remains supported. The snapshot's
+active count and coverage describe supported measurements across all 22.
+Neither gates profile eligibility. Diagnostic variability never enters distance.
+
+Raw MAD cannot standardize a zero spread. If any compatible prequalified profile
+has zero MAD on a scoring metric, the matcher returns unknown with
+`zero_scoring_dispersion` and no ranks. Missing query terms also prevent a
+partial score. The strict flag refuses to write an incomplete result.
+Preserve failures and inspect the snapshot. No fallback scale is approved.
 
 Use `latency-fingerprint --help` and each command's `--help` for the current inputs.
 The passive pipeline has software-test verification; the historical research

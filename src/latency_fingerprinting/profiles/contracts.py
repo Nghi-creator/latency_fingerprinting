@@ -33,12 +33,10 @@ FEATURE_REASONS = (
     "missing_measurements",
     "insufficient_group_support",
     "insufficient_availability",
-    "zero_dispersion",
 )
 CANDIDATE_REASONS = (
     "insufficient_training_groups",
-    "insufficient_active_features",
-    "insufficient_active_coverage",
+    "insufficient_scoring_support",
 )
 
 

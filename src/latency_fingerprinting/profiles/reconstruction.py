@@ -1,5 +1,6 @@
 """Reconstruct every profile and denominator from selected immutable input values."""
 
+from ..config import SCORING_FEATURES
 from ..json_io import payload_hash
 from .arithmetic import candidate_support, feature_statistics, median
 from .policy_release import FEATURE_NAMES
@@ -16,11 +17,11 @@ def reconstruct(report, inputs, policy_hash):
         if list(item.reason_codes) != reasons[entry.entry_id]:
             raise ValueError("profile selection does not reconstruct")
         if item.selected:
-            if (
-                sum(value is not None for value in item.feature_values.values())
-                != entry.eligible_feature_count
-            ):
+            measured = sum(value is not None for value in item.feature_values.values())
+            if measured != entry.eligible_feature_count:
                 raise ValueError("selected feature count disagrees with the calibration report")
+            if any(item.feature_values[name] is None for name in SCORING_FEATURES):
+                raise ValueError("selected entry lacks required scoring measurements")
             vectors[entry.entry_id] = item.feature_values
             selected.append(entry)
     profiles = fit_profiles(report, selected, vectors, policy_hash)
@@ -85,7 +86,7 @@ def fit_profiles(report, selected, vectors, policy_hash):
             selected_entry_ids=[entry.entry_id for entry in members],
             features=features,
             **candidate_support(
-                len(group_ids), sum(f["state"] == "supported" for f in features.values())
+                len(group_ids), {name for name, f in features.items() if f["state"] == "supported"}
             ),
         )
         profile["profile_id"] = (

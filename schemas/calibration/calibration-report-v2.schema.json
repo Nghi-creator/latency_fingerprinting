@@ -153,6 +153,35 @@
           ],
           "title": "Label"
         },
+        "missing_scoring_features": {
+          "anyOf": [
+            {
+              "items": {
+                "enum": [
+                  "client.decode_time_mean_ms",
+                  "client.frames_dropped_rate_fps",
+                  "client.jitter_buffer_delay_mean_ms",
+                  "client.received_bitrate_kbps",
+                  "encoder.frames_dropped_rate_fps",
+                  "encoder.queue_level_buffers",
+                  "host.camera_cpu_percent",
+                  "host.game_cpu_percent",
+                  "host.node_cpu_percent",
+                  "transport.jitter_ms",
+                  "transport.packets_lost_rate_per_s",
+                  "transport.round_trip_time_ms"
+                ],
+                "type": "string"
+              },
+              "maxItems": 12,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Missing Scoring Features"
+        },
         "partition_id": {
           "anyOf": [
             {
@@ -218,6 +247,7 @@
         "eligible",
         "reason_codes",
         "representative_entry_id",
+        "missing_scoring_features",
         "eligible_feature_count"
       ],
       "title": "EntryInspection",

@@ -66,6 +66,8 @@ def reconstruct_decision(
         or sum(v is not None for v in values.values()) != entry.eligible_feature_count
     ):
         raise ValueError("query feature count mismatch")
+    elif any(values[name] is None for name in policy.scoring_feature_names):
+        raise ValueError("eligible query lacks required scoring measurements")
     if mode == "leave_training_group_out" and refit_id is None and not reasons:
         raise ValueError("available fold query requires computed refit")
     profiles = evidence.snapshot.profiles if profiles is None else profiles
@@ -123,7 +125,13 @@ def reconstruct_decision(
             minimum_count = gates.minimum_common_features
             fraction = gates.minimum_common_coverage
             numerator, denominator = fraction.numerator, fraction.denominator
-            # A distance is undefined on an empty shared-feature set.
+            # Raw MAD has no approved fallback. Never rank on a reduced subset.
+            if any(
+                profile.features[name].dispersion == 0
+                for profile, _ in prequalified
+                for name in scoring_features
+            ):
+                reasons.append("zero_scoring_dispersion")
             if len(common) < max(1, minimum_count):
                 reasons.append("insufficient_common_features")
             if len(common) * denominator < len(scoring_features) * numerator:
