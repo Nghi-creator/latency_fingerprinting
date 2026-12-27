@@ -42,7 +42,7 @@ The training policy comes from `show-passive-profile-policy`. Use
 requires thirteen scoring features. Re-export policy and rebuild snapshots when upgrading;
 preserve prior results and use fresh output paths.
 
-Match policy 2.4.0 requires a best distance at most 10.0 and an absolute
+Match policy 2.5.0 requires a best distance at most 10.0 and an absolute
 runner-up gap of at least 0.15 (second distance minus best). Equality passes both.
 There is no novelty veto. The thirteen scoring metrics include game process RSS.
 
@@ -59,6 +59,12 @@ Neither gates profile eligibility. Diagnostic variability never enters distance.
 For each scoring metric, share the median of strictly positive raw MADs across
 compatible prequalified profiles. If all MADs are zero, exact agreement contributes
 zero and disagreement contributes one. Distances average all thirteen terms equally.
+For each compatible condition, compare the query with every independent training
+group's complete median vector and retain the smallest whole-vector distance.
+The stored condition median and raw MAD remain available for scale calculation.
+Ties among training groups use their identifier; the runner-up is a different
+condition, not another run of the winning condition. Results identify the
+selected training group. The nearest-group alternative remains provisional.
 Missing measurements still prevent a partial score. The strict flag refuses incomplete
 scoring. Game RSS is provisional: its repeatability was observed in a fixed-order
 testbed; broader conditions need independent validation.

@@ -637,6 +637,18 @@
           "title": "Label",
           "type": "string"
         },
+        "matched_training_group_id": {
+          "anyOf": [
+            {
+              "pattern": "^(?:group-[a-f0-9]{64})$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Matched Training Group Id"
+        },
         "partition_id": {
           "pattern": "^(?:partition-[a-f0-9]{64})$",
           "title": "Partition Id",
@@ -694,6 +706,7 @@
         "state",
         "reason_codes",
         "features",
+        "matched_training_group_id",
         "weight_sum",
         "distance"
       ],
@@ -1690,7 +1703,7 @@
           "type": "string"
         },
         "policy_version": {
-          "const": "2.4.0",
+          "const": "2.5.0",
           "title": "Policy Version",
           "type": "string"
         },
@@ -2060,7 +2073,7 @@
           "type": "null"
         },
         "label_aggregation": {
-          "const": "one_candidate_per_exact_partition_label",
+          "const": "nearest_training_group_per_exact_partition_label",
           "title": "Label Aggregation",
           "type": "string"
         },

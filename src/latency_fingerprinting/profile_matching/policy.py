@@ -69,7 +69,7 @@ class ProfileMatchPolicyScoring(MatchModel):
     distance: Literal["positive_weight_mean_absolute_standardized_deviation"]
     finite_arithmetic: Literal["reject_unrepresentable"]
     imputation: None
-    label_aggregation: Literal["one_candidate_per_exact_partition_label"]
+    label_aggregation: Literal["nearest_training_group_per_exact_partition_label"]
     margin: Literal["rounded_score_difference_round_once"]
     nonzero_to_zero: Literal["reject"]
     rank_order: Annotated[
@@ -108,7 +108,7 @@ class ProfileMatchPolicy(MatchModel):
     operating_mode: Literal["offline_provisional"]
     parameter_provenance: Literal["software_provisional"]
     policy_id: str
-    policy_version: Literal["2.4.0"]
+    policy_version: Literal["2.5.0"]
     scoring_feature_names: (
         Annotated[
             tuple[FeatureName, ...],

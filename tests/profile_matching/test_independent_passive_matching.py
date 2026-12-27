@@ -123,7 +123,7 @@ def test_approved_acceptance_boundaries(best, gap, expected):
     )
 
 
-@pytest.mark.parametrize("version", ["1.3.0", "2.2.0", "2.3.0"])
+@pytest.mark.parametrize("version", ["1.3.0", "2.2.0", "2.3.0", "2.4.0"])
 def test_old_matching_policy_is_rejected(version):
     from latency_fingerprinting.profile_matching import ProfileMatchPolicy
 
@@ -168,3 +168,30 @@ def test_pooled_scale_ignores_zero_and_uses_median():
     assert pooled_scale([0.0, 1.0, 3.0, 100.0, 0.0]) == 3.0
     assert pooled_scale([0.0, 1.0, 3.0]) == 2.0
     assert pooled_scale([0.0, 0.0]) == 0.0
+
+
+def test_nearest_individual_run_not_condition_median(tmp_path):
+    path = passive_dataset(tmp_path / "nearest", heldout=True, heldout_offsets={0: 30})
+    snapshot = build_profile_snapshot(path, passive_run_policy_payload())
+    result = match_profile_snapshot(
+        path, snapshot, current_policy_payload(), query_entry_id="run-0-5"
+    )
+    decision = result.decision
+    assert decision.chosen_label == CONTROL_ID
+    assert decision.best_distance == 0
+    candidate = next(c for c in decision.candidates if c.label == CONTROL_ID)
+    profile = next(p for p in snapshot.profiles if p.label == CONTROL_ID)
+    assert candidate.matched_training_group_id in profile.training_group_ids
+    for name in decision.common_feature_names:
+        row = next(
+            g
+            for g in profile.features[name].group_values
+            if g.group_id == candidate.matched_training_group_id
+        )
+        assert candidate.features[name].center == row.median
+        assert candidate.features[name].center == decision.query_feature_values[name]
+    assert (
+        candidate.features["host.game_rss_mib"].center
+        != profile.features["host.game_rss_mib"].center
+    )
+    assert decision.runner_up_label != decision.best_label

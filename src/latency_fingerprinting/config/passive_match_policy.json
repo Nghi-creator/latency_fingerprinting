@@ -44,7 +44,7 @@
   "method_release": "passive-profile-matching-v2",
   "operating_mode": "offline_provisional",
   "parameter_provenance": "software_provisional",
-  "policy_version": "2.4.0",
+  "policy_version": "2.5.0",
   "schema_version": "profile-match-policy-v2",
   "scoring": {
     "absolute_deviation": "exact_binary64_difference_round_once",
@@ -52,7 +52,7 @@
     "distance": "positive_weight_mean_absolute_standardized_deviation",
     "finite_arithmetic": "reject_unrepresentable",
     "imputation": null,
-    "label_aggregation": "one_candidate_per_exact_partition_label",
+    "label_aggregation": "nearest_training_group_per_exact_partition_label",
     "margin": "rounded_score_difference_round_once",
     "nonzero_to_zero": "reject",
     "rank_order": [

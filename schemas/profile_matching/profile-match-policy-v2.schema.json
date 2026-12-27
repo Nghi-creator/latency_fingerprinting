@@ -279,7 +279,7 @@
           "type": "null"
         },
         "label_aggregation": {
-          "const": "one_candidate_per_exact_partition_label",
+          "const": "nearest_training_group_per_exact_partition_label",
           "title": "Label Aggregation",
           "type": "string"
         },
@@ -539,7 +539,7 @@
       "type": "string"
     },
     "policy_version": {
-      "const": "2.4.0",
+      "const": "2.5.0",
       "title": "Policy Version",
       "type": "string"
     },

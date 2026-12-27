@@ -14,6 +14,32 @@ def pooled_scale(spreads):
     return median(positive) if positive else 0.0
 
 
+def contribution(query_value, center, scale):
+    absolute = deviation(query_value, center)
+    standardized = standardize(absolute, scale) if scale else float(absolute != 0)
+    return absolute, standardized
+
+
+def nearest_training_group(profile, values, common, scales):
+    """Choose one whole independent training group, never a mix of its metrics."""
+    group_centers = {
+        name: {row.group_id: row.median for row in profile.features[name].group_values}
+        for name in common
+    }
+    candidates = []
+    for group_id in profile.training_group_ids:
+        if any(group_id not in group_centers[name] for name in common):
+            raise ValueError("eligible training group lacks required scoring measurements")
+        distance = mean(
+            [
+                contribution(values[name], group_centers[name][group_id], scales[name])[1]
+                for name in common
+            ]
+        )
+        candidates.append((distance, group_id))
+    return min(candidates)
+
+
 def query_reasons(entry, mode):
     if entry.input_kind == "missing":
         return ["missing_measurements"]
@@ -102,6 +128,7 @@ def reconstruct_decision(
             state="excluded",
             reason_codes=codes,
             features=None,
+            matched_training_group_id=None,
             weight_sum=None,
             distance=None,
         )
@@ -146,7 +173,8 @@ def reconstruct_decision(
                 if reasons:
                     row["reason_codes"] = list(reasons)
                     continue
-                features, contributions = {}, []
+                distance, group_id = nearest_training_group(profile, values, common, scales)
+                features = {}
                 for name in FEATURE_NAMES:
                     feature = profile.features[name]
                     codes = []
@@ -159,20 +187,17 @@ def reconstruct_decision(
                             codes.append("profile_feature_excluded")
                         if not codes and name not in common:
                             codes.append("not_common_feature")
+                    center = next(
+                        (g.median for g in feature.group_values if g.group_id == group_id), None
+                    )
                     absolute = standardized = None
                     if not codes:
-                        absolute = deviation(values[name], feature.center)
-                        standardized = (
-                            standardize(absolute, scales[name])
-                            if scales[name]
-                            else float(absolute != 0)
-                        )
-                        contributions.append(standardized)
+                        absolute, standardized = contribution(values[name], center, scales[name])
                     features[name] = dict(
                         state="excluded" if codes else "included",
                         reason_codes=codes,
                         query_value=values[name],
-                        center=feature.center,
+                        center=center,
                         dispersion=scales[name] if not codes else feature.dispersion,
                         profile_weight=feature.weight,
                         applied_weight=0.0 if codes else 1.0,
@@ -183,8 +208,9 @@ def reconstruct_decision(
                 row.update(
                     state="scored",
                     features=features,
+                    matched_training_group_id=group_id,
                     weight_sum=float(len(common)),
-                    distance=mean(contributions),
+                    distance=distance,
                 )
     ranked = sorted(
         (r for r in rows if r["state"] == "scored"),
