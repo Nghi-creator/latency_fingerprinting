@@ -15,6 +15,7 @@ from .calibration.passive_run import PassiveRun
 from .commands.measurement_commands import register_measurement_commands
 from .commands.profile_commands import register_profile_commands
 from .commands.profile_matching_commands import register_profile_matching_commands
+from .contracts import ArtifactModel
 from .json_io import canonical_json, read_bounded_text, strict_json_loads
 from .measurement.metric_registry import (
     DEFAULT_METRIC_REGISTRY_PATH,
@@ -47,13 +48,20 @@ def _write_json(payload: Any) -> None:
 
 
 def _validate(args: argparse.Namespace) -> None:
-    payload = strict_json_loads(read_bounded_text(args.path))
+    text = read_bounded_text(args.path)
+    payload = strict_json_loads(text)
     if not isinstance(payload, dict):
         raise ValueError("JSON root must be an object")
     version = payload.get("schemaVersion", payload.get("schema_version"))
     if not isinstance(version, str) or version not in ROOT_MODELS:
         raise ValueError("unsupported current schema version")
-    sys.stdout.write(canonical_json(ROOT_MODELS[version].model_validate(payload)))
+    model = ROOT_MODELS[version]
+    record = (
+        model.model_validate_json(text)
+        if issubclass(model, ArtifactModel)
+        else model.model_validate(payload)
+    )
+    sys.stdout.write(canonical_json(record))
 
 
 def _export_schemas(args: argparse.Namespace) -> None:

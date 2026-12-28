@@ -121,3 +121,30 @@ def test_strict_scoring_guard_refuses_partial_or_empty_distances():
             _require_full_scoring([decision(SCORING_FEATURES), decision(names)])
     with pytest.raises(ValueError, match="scoring"):
         _require_full_scoring([])
+
+
+def test_validate_and_file_loader_enforce_passive_artifact_depth_limit(tmp_path, capsys):
+    import json
+
+    from latency_fingerprinting.calibration.passive_run import PassiveRun
+    from latency_fingerprinting.json_io import load_model_file
+    from tests.calibration.test_passive_run_calibration import run_payload
+
+    payload = run_payload("run-depth-test").model_dump(mode="json")
+    nested = 0
+    for _ in range(35):
+        nested = {"nested": nested}
+    for window in payload["windows"]:
+        window["effective_settings"]["extra"] = nested
+    path = tmp_path / "run.json"
+    raw = json.dumps(payload)
+    path.write_text(raw, encoding="utf-8")
+    # The strict artifact decoder used by the calibration inspector rejects it.
+    with pytest.raises(ValueError, match="depth 32"):
+        PassiveRun.model_validate_json(raw)
+
+    assert main(["validate", str(path)]) == 1
+    out, err = capsys.readouterr()
+    assert not out and "depth 32" in err and "Traceback" not in err
+    with pytest.raises(ValueError, match="depth 32"):
+        load_model_file(path, PassiveRun)

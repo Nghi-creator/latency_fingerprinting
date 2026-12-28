@@ -19,6 +19,7 @@ from .pixelated_bundle_privacy import (
     validate_event_privacy,
     validate_manifest_privacy,
     validate_metadata_privacy,
+    validate_summary_privacy,
 )
 
 V2_REQUIRED_FILES = frozenset(
@@ -342,6 +343,7 @@ def validate_summary(
 ) -> None:
     if type(summary.get("schemaVersion")) is not int or summary["schemaVersion"] != 2:
         raise PixelatedBundleError("v2 summary.json requires schemaVersion 2")
+    validate_summary_privacy(summary)
     validity = summary.get("validity")
     if not isinstance(validity, dict) or not isinstance(validity.get("isValid"), bool):
         raise PixelatedBundleError("v2 summary.json requires validity state")

@@ -26,6 +26,15 @@ def validate_manifest_privacy(manifest: Mapping[str, Any]) -> None:
         {item for item in omitted if isinstance(item, str)}
     ):
         raise PixelatedBundleError("bundle manifest privacy omissions are incomplete")
+    forbidden = _forbidden_private_key(manifest, include_notes=True)
+    if forbidden is not None:
+        raise PixelatedBundleError(f"v2 bundle manifest must omit privacy field {forbidden!r}")
+
+
+def validate_summary_privacy(summary: Mapping[str, Any]) -> None:
+    forbidden = _forbidden_private_key(summary, include_notes=True)
+    if forbidden is not None:
+        raise PixelatedBundleError(f"v2 summary must omit privacy field {forbidden!r}")
 
 
 def validate_metadata_privacy(metadata: Mapping[str, Any]) -> None:
