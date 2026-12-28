@@ -50,6 +50,30 @@ def _open_bundle(path: Path) -> int:
         os.close(parent_fd)
 
 
+class _StrictTarInfo(tarfile.TarInfo):
+    """Do not let invalid later headers masquerade as the end of an archive."""
+
+    @classmethod
+    def fromtarfile(cls, archive):
+        try:
+            member = super().fromtarfile(archive)
+        except (tarfile.InvalidHeaderError, tarfile.TruncatedHeaderError) as error:
+            # TarFile.next() normally suppresses these errors after member zero.
+            raise tarfile.ReadError("invalid logical TAR header") from error
+        declared_size = member.pax_headers.get("size")
+        if member.size < 0 or (
+            declared_size is not None
+            and (
+                not declared_size.isascii()
+                or not declared_size.isdecimal()
+                or len(declared_size) > 10
+                or int(declared_size) != member.size
+            )
+        ):
+            raise tarfile.ReadError("invalid logical TAR member size")
+        return member
+
+
 def _read_tar(source, readable_files: Set[str]) -> dict[str, bytes]:
     archive_size = os.fstat(source.fileno()).st_size
     if archive_size > MAX_ARCHIVE_BYTES:
@@ -63,7 +87,9 @@ def _read_tar(source, readable_files: Set[str]) -> dict[str, bytes]:
         expanded = bounded_tar_bytes(
             payload, declared_limit=MAX_ARCHIVE_DECLARED_BYTES, member_limit=MAX_ARCHIVE_MEMBERS
         )
-        with tarfile.open(fileobj=io.BytesIO(expanded), mode="r:") as archive:
+        with tarfile.open(
+            fileobj=io.BytesIO(expanded), mode="r:", tarinfo=_StrictTarInfo
+        ) as archive:
             return _read_tar_members(archive, readable_files)
     except (OSError, tarfile.TarError) as error:
         raise PixelatedBundleError(f"cannot read TAR archive: {error}") from error

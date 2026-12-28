@@ -25,9 +25,20 @@ that an actuator caused a symptom.
    Freeze the split and profile revision before final-test scoring. Check
    the common feature inventory and retain abstentions and exclusions.
 
+## Experiment results
+
+See [experiment results](experiment_results.md) for the frozen seven-condition
+study, cohort roles, method comparison, cross-layer ablation and limitations.
+The completed qualification evidence uses 84 calibration and 28 evaluation
+captures. The top-level README and original 35 + 21 collection-plan checker
+remain as frozen, hash-bound procedure references; that plan does not
+describe or validate the larger completed cohort. Earlier archived studies
+are not validation of the current method, and the controlled qualification
+results do not establish generalization.
+
 ## Earlier designs and evidence
 
-- [Architecture](ARCHITECTURE.md) and [diagram](diagrams/latency-fingerprinting-architecture.png): historical design references only.
+- [Architecture](architecture.md) and [diagram](diagrams/latency-fingerprinting-architecture.png): historical design references only.
 - [Historical research and design documents](../legacy/docs/pre-passive/): previous methods, experiment write-ups, measurement rules, and their limitations.
 - [Recorded experimental evidence](../legacy/experiments/pre-passive/): earlier recorded studies and the failed probe approach.
 

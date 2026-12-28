@@ -368,3 +368,19 @@ def test_fixed_ingestion_rejects_contradictory_native_configuration(tmp_path, co
     path.write_text(json.dumps(metadata))
     with pytest.raises(ValueError, match="run configuration"):
         ingest_pixelated_passive_run(bundle, context=context_v2, phase="degraded")
+
+
+@pytest.mark.parametrize("fault", ["different_source_rows", "incomplete_source_rows"])
+def test_fixed_record_rejects_inconsistent_scoring_evidence(tmp_path, context_v2, fault):
+    bundle = _fixture(tmp_path)
+    run = ingest_pixelated_passive_run(bundle, context=context_v2, phase="degraded")
+    payload = run.model_dump(mode="json", by_alias=True)
+    summary = payload["windows"][1]["measurements"]["host.game_rss_mib"]["summary"]
+    if fault == "different_source_rows":
+        summary["usableSourceRows"] = [row + 1000 for row in summary["usableSourceRows"]]
+    else:
+        summary["usableSourceRows"].pop(1)
+        summary["usableSampleCount"] -= 1
+        summary["acceptedIntervalCount"] -= 1
+    with pytest.raises(ValueError, match="fixed recording.*scoring source"):
+        PassiveRun.model_validate(payload)

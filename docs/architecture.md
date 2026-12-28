@@ -1,6 +1,6 @@
 # Historical latency-fingerprinting architecture
 
-This earlier intervention design is preserved for reference. Use the [passive pipeline](README.md) for current work.
+This earlier intervention design is preserved for reference. Use the [passive pipeline](README.md) for current work. The historical package paths, schemas, CLI commands and bridges described below are not installed or supported by the current runtime; see the [archive guide](../legacy/README.md) for reproduction.
 
 The project separates a Python offline research core from the Pixelated
 TypeScript/Node, browser and camera runtime. Records and versioned bundles form
@@ -70,10 +70,10 @@ JSON I/O and raw bundle validators remain outside P0 because current stages use
 them too. Contract version numbers describe individual formats: a `v1` metric
 registry or policy is not automatically a P0 implementation.
 
-See the [registry](measurement/CANONICAL_REGISTRY.md),
-[observation contract](measurement/OBSERVATION_V2_CONTRACT.md),
-[analytical contract](analysis/N3_ANALYTICAL_CONTRACT.md) and
-[matching guide](analysis/N3_MATCHING.md).
+See the [registry](../legacy/docs/pre-passive/measurement/CANONICAL_REGISTRY.md),
+[observation contract](../legacy/docs/pre-passive/measurement/OBSERVATION_V2_CONTRACT.md),
+[analytical contract](../legacy/docs/pre-passive/analysis/N3_ANALYTICAL_CONTRACT.md) and
+[matching guide](../legacy/docs/pre-passive/analysis/N3_MATCHING.md).
 
 ## Stage observability
 
@@ -87,9 +87,9 @@ negative durations, sampling and loss stay explicit. No export or core call runs
 inside frame callbacks. N2 stage timing remains unavailable; standalone N4 traces
 are not silently promoted into N3 features.
 
-See the [trace contract](observability/N4_TRACE_CONTRACT.md),
-[adoption guide](observability/N4_TRACE_ADOPTION.md) and
-[timing reconstruction](observability/N4_TIMING_RECONSTRUCTION.md).
+See the [trace contract](../legacy/docs/pre-passive/observability/N4_TRACE_CONTRACT.md),
+[adoption guide](../legacy/docs/pre-passive/observability/N4_TRACE_ADOPTION.md) and
+[timing reconstruction](../legacy/docs/pre-passive/observability/N4_TIMING_RECONSTRUCTION.md).
 
 ## Scenario experiments
 
@@ -100,40 +100,40 @@ verifies exact artifact membership, hashes, ownership and effect arithmetic.
 
 An action starting does not establish a measured effect. Hashes and declared source
 IDs do not prove scientific independence or causality. See the
-[experiment contract](scenarios/N5_EXPERIMENT_CONTRACT.md),
-[lifecycle](scenarios/N5_RUN_LIFECYCLE.md) and
-[campaign workflow](scenarios/N5_CAMPAIGN_WORKFLOW.md).
+[experiment contract](../legacy/docs/pre-passive/scenarios/N5_EXPERIMENT_CONTRACT.md),
+[lifecycle](../legacy/docs/pre-passive/scenarios/N5_RUN_LIFECYCLE.md) and
+[campaign workflow](../legacy/docs/pre-passive/scenarios/N5_CAMPAIGN_WORKFLOW.md).
 
 ## Calibration and profiles
 
 N6 inspects linked evidence, connected source groups and frozen split assignments.
 N7 fits training-only group medians and raw-MAD profiles, retaining exclusions and
 explicit immutable lifecycle revisions. Supported profiles remain provisional.
-See [calibration inspection](calibration/N6_INSPECTION.md) and
-[profile building](profiles/N7_COMMANDS.md).
+See [calibration inspection](../legacy/docs/pre-passive/calibration/N6_INSPECTION.md) and
+profile building (historical `docs/profiles/N7_COMMANDS.md` at commit `ac7d41f`).
 
-The additive [N8 matching method](profile_matching/N8_MATCH_CONTRACT.md) specifies
+The additive [N8 matching method](../legacy/docs/pre-passive/profile_matching/N8_MATCH_CONTRACT.md) specifies
 offline label comparisons on a shared feature mask and whole-source-group refits
-for evaluation. [Standalone N8 models](profile_matching/N8_MODELS.md) reconstruct
-retained scoring/evaluation declarations. [Linked N8 operations](profile_matching/N8_COMMANDS.md)
+for evaluation. [Standalone N8 models](../legacy/docs/pre-passive/profile_matching/N8_MODELS.md) reconstruct
+retained scoring/evaluation declarations. Linked N8 operations (historical `docs/profile_matching/N8_COMMANDS.md` at commit `ac7d41f`)
 share one N6 inspection for fresh training verification and query extraction.
 Existing point-fingerprint matching keeps its separate behavior.
 
-The [N9 passive-gating design](passive_gating/N9_PASSIVE_CONTRACT.md) separates
+The [N9 passive-gating design](../legacy/docs/pre-passive/passive_gating/N9_PASSIVE_CONTRACT.md) separates
 healthy training-group FPS baselines from a single declared elapsed replay stream.
 It implements persistence, recovery, explicit stale ticks and bounded offline probe
 proposals. Current N2 elapsed time is wall-clock-derived and has no monotonic
-guarantee. [Immutable N9 models and pure operations](passive_gating/N9_MODELS.md)
-reconstruct retained N6/N2 declarations. [Linked operations](passive_gating/N9_COMMANDS.md)
+guarantee. [Immutable N9 models and pure operations](../legacy/docs/pre-passive/passive_gating/N9_MODELS.md)
+reconstruct retained N6/N2 declarations. Linked operations (historical `docs/passive_gating/N9_COMMANDS.md` at commit `ac7d41f`)
 use one N6 inspection to rebuild the exact baseline and verify source-extracted
 queries. Dedicated commands protect inputs and write private atomic output. The
-[frozen N9 corpus](passive_gating/N9_FIXTURES.md) verifies complete independent
+frozen N9 corpus (historical `docs/passive_gating/N9_FIXTURES.md` at commit `ac7d41f`) verifies complete independent
 results and original source bytes in both CI Python jobs and the installed wheel.
-The [N10 forensic evidence root](live_probes/N10_MODELS.md) adds immutable,
+The [N10 forensic evidence root](../legacy/docs/pre-passive/live_probes/N10_MODELS.md) adds immutable,
 content-bound declarations and pure counter/setting inspection. It retains partial
 outcomes and unverified receiver/quality state without live authority.
 Live producer control remains outside the implemented boundary. The
-[N10 capability inventory](live_probes/N10_CAPABILITY_INVENTORY.md) separates
+[N10 capability inventory](../legacy/docs/pre-passive/live_probes/N10_CAPABILITY_INVENTORY.md) separates
 read-only target property metadata from live application/restoration proof.
 
 ## File and numeric boundaries

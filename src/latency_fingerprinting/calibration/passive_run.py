@@ -59,6 +59,20 @@ class PassiveRun(ArtifactModel):
                     for name in SCORING_FEATURES
                 ):
                     raise ValueError("fixed recording run requires complete scoring measurements")
+                # All scoring metrics from one poll share the same physical rows.
+                # A retained summary cannot claim completeness using a different
+                # row inventory (including a smaller but numerically full span).
+                source_rows = {}
+                for name in SCORING_FEATURES:
+                    summary = w.measurements[name].summary
+                    rows = summary.usable_source_rows
+                    source = summary.source
+                    if (
+                        len(rows) != w.sources[source].available_row_count
+                        or summary.accepted_interval_count != len(rows) - 1
+                        or source_rows.setdefault(source, rows) != rows
+                    ):
+                        raise ValueError("fixed recording run has inconsistent scoring source rows")
             for source in MetricSource:
                 if (
                     sum(w.sources[source].available_row_count for w in self.windows)

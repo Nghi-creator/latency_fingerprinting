@@ -101,3 +101,21 @@ def test_lzma_dictionary_memory_is_bounded(tmp_path):
     path.write_bytes(b"\x5d" + (256 * 1024 * 1024).to_bytes(4, "little") + b"\xff" * 8 + bytes(16))
     with pytest.raises(PixelatedBundleError, match="cannot decode bounded TAR"):
         pixelated_bundle_io.read_bundle(path, readable_files=set(), required_files=set())
+
+
+def test_invalid_pax_after_required_members_is_not_silently_ignored(tmp_path):
+    stream = io.BytesIO()
+    with tarfile.open(fileobj=stream, mode="w", format=tarfile.PAX_FORMAT) as archive:
+        good = tarfile.TarInfo("test.json")
+        good.size = 2
+        archive.addfile(good, io.BytesIO(b"{}"))
+        bad = tarfile.TarInfo("extra.json")
+        bad.size = 2
+        bad.pax_headers = {"size": "-1"}
+        archive.addfile(bad, io.BytesIO(b"{}"))
+    path = tmp_path / "malformed-pax.tar"
+    path.write_bytes(stream.getvalue())
+    with pytest.raises(PixelatedBundleError, match="TAR"):
+        pixelated_bundle_io.read_bundle(
+            path, readable_files={"test.json"}, required_files={"test.json"}
+        )
