@@ -119,3 +119,30 @@ def test_invalid_pax_after_required_members_is_not_silently_ignored(tmp_path):
         pixelated_bundle_io.read_bundle(
             path, readable_files={"test.json"}, required_files={"test.json"}
         )
+
+
+@pytest.mark.parametrize("compress", COMPRESSORS)
+@pytest.mark.parametrize("fault", ["hidden_member", "partial_header", "truncated_member"])
+def test_torn_or_hidden_archive_tail_is_rejected(tmp_path, context, compress, fault):
+    bundle = copy_bundle(tmp_path)
+    path = tmp_path / "bundle.tar"
+    write_tar(bundle, path)
+    raw = path.read_bytes()
+    if fault == "hidden_member":
+        # A second archive after the first end marker is silently ignored by tarfile.
+        extra = tarfile.TarInfo("../unexpected.json")
+        raw += extra.tobuf() + bytes(1024)
+    else:
+        with tarfile.open(fileobj=io.BytesIO(raw), mode="r:") as archive:
+            final = archive.getmembers()[-1]
+            end = final.offset_data + (final.size + 511) // 512 * 512
+        raw = raw[:end]
+        if fault == "partial_header":
+            raw += b"incomplete header"
+        else:
+            extra = tarfile.TarInfo("optional.json")
+            extra.size = 1024
+            raw += extra.tobuf() + b"incomplete content"
+    path.write_bytes(compress(raw))
+    with pytest.raises(PixelatedBundleError, match="TAR"):
+        ingest(path, context)
