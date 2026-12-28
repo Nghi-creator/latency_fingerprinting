@@ -64,5 +64,5 @@ PY
 
 Generation has no ambient timestamps, randomness, runtime data or aggregation
 calls. Existing P0 fixtures and controlled-run artifacts are independent and unchanged.
-The [N1 fixture guide](../../docs/measurement/ARITHMETIC_FIXTURES.md) records the
-verification boundary and next step.
+The original N1 fixture guide (`docs/measurement/ARITHMETIC_FIXTURES.md` at
+commit `ac7d41f`) records the historical verification boundary and next step.

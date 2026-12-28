@@ -90,3 +90,24 @@ def test_outlier_overflow_fails_even_with_no_supported_features():
     case = VECTORS["feature_overflow_case"]
     with pytest.raises(ValueError, match="^invalid_profile_arithmetic$"):
         feature_statistics([row[0] for row in case["groups"]], 3)
+
+
+def test_profile_support_gates_are_one_immutable_release():
+    from latency_fingerprinting.config import PROFILE_GATES as config_gates
+    from latency_fingerprinting.profiles.policy_release import (
+        PROFILE_GATES as policy_gates,
+    )
+    from latency_fingerprinting.profiles.policy_release import (
+        passive_run_policy_payload,
+    )
+
+    original = passive_run_policy_payload()
+    for gates in (config_gates, policy_gates):
+        with pytest.raises(TypeError):
+            gates["minimum_training_groups"] = 1
+        with pytest.raises(TypeError):
+            gates["minimum_feature_availability"]["numerator"] = 1
+    assert config_gates is policy_gates
+    editable = passive_run_policy_payload()
+    editable["gates"]["minimum_training_groups"] = 1
+    assert passive_run_policy_payload() == original

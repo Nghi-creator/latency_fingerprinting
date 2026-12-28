@@ -71,4 +71,8 @@ def bounded_tar_bytes(payload: bytes, *, declared_limit: int, member_limit: int)
                 "TAR declared contents exceed the archive size limit (physical headers)"
             )
         offset += 512 + (member.size + 511) // 512 * 512
+    # A standard end marker may be followed by zero padding, never another
+    # header or nonzero payload that logical TAR iteration would ignore.
+    if offset + 512 <= len(expanded) and any(memoryview(expanded)[offset:]):
+        raise PixelatedBundleError("nonzero data after TAR end marker")
     return expanded

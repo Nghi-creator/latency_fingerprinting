@@ -405,3 +405,18 @@ def test_v2_schema_versions_reject_float_equivalents(kind: str) -> None:
             )
         else:
             validate_summary({"schemaVersion": 2.0}, [], telemetry_count=0, duration_ms=0)
+
+
+@pytest.mark.parametrize("filename", ["bundle-manifest.json", "summary.json"])
+@pytest.mark.parametrize("key", ["ENGINE_TOKEN", "rawPeerId", "username"])
+def test_sanitized_bundle_rejects_private_nested_keys_in_manifest_and_summary(
+    tmp_path: Path, context_v2: ContextKey, filename: str, key: str
+) -> None:
+    bundle = copy_v2_bundle(tmp_path)
+    path = bundle / filename
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    payload["extra"] = {"nested": [{key: "synthetic-secret-not-real"}]}
+    path.write_text(json.dumps(payload), encoding="utf-8")
+
+    with pytest.raises(PixelatedBundleError, match="privacy field"):
+        ingest(bundle, context_v2)

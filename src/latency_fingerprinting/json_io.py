@@ -174,9 +174,14 @@ def load_json_file(path: Path, *, maximum_bytes: int = MAX_CONTRACT_JSON_BYTES) 
 
 
 def load_model_file(path: Path, model: type[ModelT]) -> ModelT:
-    """Load a contract model without Pydantic's duplicate-key JSON ambiguity."""
+    """Load a contract model using its bounded, duplicate-key-safe reader."""
 
-    return model.model_validate(load_json_file(path))
+    from .contracts import ArtifactModel
+
+    text = read_bounded_text(path)
+    if issubclass(model, ArtifactModel):
+        return model.model_validate_json(text)
+    return model.model_validate(strict_json_loads(text))
 
 
 __all__ = [

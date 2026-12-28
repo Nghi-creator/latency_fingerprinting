@@ -82,3 +82,10 @@ def test_current_export_schema_versions_and_inventory():
         assert version in name
         assert schema["additionalProperties"] is False
     assert set(SCHEMA_MODELS.values()) == set(ROOT_MODELS.values())
+
+
+def test_schema_check_rejects_retired_extra_schema(tmp_path: Path) -> None:
+    export_schemas(tmp_path)
+    stale = tmp_path / "obsolete.schema.json"
+    stale.write_text("{}\n", encoding="utf-8")
+    assert schema_drift(tmp_path) == {stale: None}

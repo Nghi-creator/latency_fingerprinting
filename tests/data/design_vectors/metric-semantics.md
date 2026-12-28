@@ -136,7 +136,7 @@ All eight P0 delta features are `recomputable_from_raw` when suitable raw counte
 and elapsed samples exist, and `not_recoverable_from_aggregate` when only frozen P0
 records remain. No median interval delta is renamed or numerically reinterpreted
 as a rate or total. Unsupported sources and rejected series stay explicit in the
-[measurement inspection report](MEASUREMENT_INSPECTION.md). The first packet-loss delta is producer-inserted zero;
+[measurement inspection report](../../../legacy/docs/pre-passive/measurement/MEASUREMENT_INSPECTION.md). The first packet-loss delta is producer-inserted zero;
 N1 derives from `packets_lost_total` and requires two usable samples for an interval.
 
 The supported gauge source values already carry producer assumptions: received
@@ -189,18 +189,18 @@ no event-count metric is introduced in this slice.
 ## Source mappings and validation
 
 The mappings are checked against
-[`pixelated_bundle_metrics.py`](../../legacy/src/latency_fingerprinting/p0/adapters/pixelated_bundle_metrics.py),
-[P0 feature configuration](../../legacy/src/latency_fingerprinting/p0/feature_config.py),
+[`pixelated_bundle_metrics.py`](../../../legacy/src/latency_fingerprinting/p0/adapters/pixelated_bundle_metrics.py),
+[P0 feature configuration](../../../legacy/src/latency_fingerprinting/p0/feature_config.py),
 and the headers in
-[`valid-v2`](../../tests/data/pixelated_bundle/valid-v2/stream-telemetry.csv).
+[`valid-v2`](../pixelated_bundle/valid-v2/stream-telemetry.csv).
 P0 packet baseline/reset validation is in
-[`pixelated_bundle_validation.py`](../../src/latency_fingerprinting/adapters/pixelated_bundle_validation.py).
+[`pixelated_bundle_validation.py`](../../../src/latency_fingerprinting/adapters/pixelated_bundle_validation.py).
 
-[`test_metric_inventory.py`](../../tests/measurement/test_metric_inventory.py)
+[`test_metric_inventory.py`](../../measurement/test_metric_inventory.py)
 checks adapter/config completeness, unique output declarations, raw-field coverage,
 units, counter source selection, and context exclusion. It reads these tables directly
 so documentation drift fails without adding a second runtime registry prematurely.
 The implementation provides the strict registry models documented in
-[`REGISTRY_MODELS.md`](REGISTRY_MODELS.md). The implementation includes the
-[`canonical registry`](CANONICAL_REGISTRY.md) and tests comparing its names and
+[`REGISTRY_MODELS.md`](../../../legacy/docs/pre-passive/measurement/REGISTRY_MODELS.md). The implementation includes the
+[`canonical registry`](../../../legacy/docs/pre-passive/measurement/CANONICAL_REGISTRY.md) and tests comparing its names and
 definitions to these declarations.

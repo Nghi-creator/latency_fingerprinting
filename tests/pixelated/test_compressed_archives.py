@@ -101,3 +101,48 @@ def test_lzma_dictionary_memory_is_bounded(tmp_path):
     path.write_bytes(b"\x5d" + (256 * 1024 * 1024).to_bytes(4, "little") + b"\xff" * 8 + bytes(16))
     with pytest.raises(PixelatedBundleError, match="cannot decode bounded TAR"):
         pixelated_bundle_io.read_bundle(path, readable_files=set(), required_files=set())
+
+
+def test_invalid_pax_after_required_members_is_not_silently_ignored(tmp_path):
+    stream = io.BytesIO()
+    with tarfile.open(fileobj=stream, mode="w", format=tarfile.PAX_FORMAT) as archive:
+        good = tarfile.TarInfo("test.json")
+        good.size = 2
+        archive.addfile(good, io.BytesIO(b"{}"))
+        bad = tarfile.TarInfo("extra.json")
+        bad.size = 2
+        bad.pax_headers = {"size": "-1"}
+        archive.addfile(bad, io.BytesIO(b"{}"))
+    path = tmp_path / "malformed-pax.tar"
+    path.write_bytes(stream.getvalue())
+    with pytest.raises(PixelatedBundleError, match="TAR"):
+        pixelated_bundle_io.read_bundle(
+            path, readable_files={"test.json"}, required_files={"test.json"}
+        )
+
+
+@pytest.mark.parametrize("compress", COMPRESSORS)
+@pytest.mark.parametrize("fault", ["hidden_member", "partial_header", "truncated_member"])
+def test_torn_or_hidden_archive_tail_is_rejected(tmp_path, context, compress, fault):
+    bundle = copy_bundle(tmp_path)
+    path = tmp_path / "bundle.tar"
+    write_tar(bundle, path)
+    raw = path.read_bytes()
+    if fault == "hidden_member":
+        # A second archive after the first end marker is silently ignored by tarfile.
+        extra = tarfile.TarInfo("../unexpected.json")
+        raw += extra.tobuf() + bytes(1024)
+    else:
+        with tarfile.open(fileobj=io.BytesIO(raw), mode="r:") as archive:
+            final = archive.getmembers()[-1]
+            end = final.offset_data + (final.size + 511) // 512 * 512
+        raw = raw[:end]
+        if fault == "partial_header":
+            raw += b"incomplete header"
+        else:
+            extra = tarfile.TarInfo("optional.json")
+            extra.size = 1024
+            raw += extra.tobuf() + b"incomplete content"
+    path.write_bytes(compress(raw))
+    with pytest.raises(PixelatedBundleError, match="TAR"):
+        ingest(path, context)

@@ -1,4 +1,4 @@
-"""Deterministic JSON Schemas for legacy and versioned data contracts."""
+"""Deterministic JSON Schemas for current versioned data contracts."""
 
 from __future__ import annotations
 
@@ -82,7 +82,7 @@ def rendered_schemas() -> dict[str, str]:
 
 
 def schema_file_path(output_directory: Path, filename: str) -> Path:
-    """Resolve the split checkout inventory; portable exports retain all logical keys."""
+    """Resolve the current logical schema path inside an export directory."""
     return output_directory / filename
 
 
@@ -120,12 +120,16 @@ def export_schemas(output_directory: Path = DEFAULT_SCHEMA_DIRECTORY) -> tuple[P
     return paths
 
 
-def schema_drift(output_directory: Path = DEFAULT_SCHEMA_DIRECTORY) -> dict[Path, str]:
-    """Return files whose contents differ from the current Pydantic models."""
+def schema_drift(output_directory: Path = DEFAULT_SCHEMA_DIRECTORY) -> dict[Path, str | None]:
+    """Return missing or mismatching schemas, and stale extra schemas as None."""
 
-    drift: dict[Path, str] = {}
-    for filename, expected in rendered_schemas().items():
+    drift: dict[Path, str | None] = {}
+    schemas = rendered_schemas()
+    for filename, expected in schemas.items():
         path = schema_file_path(output_directory, filename)
         if not path.is_file() or path.read_text(encoding="utf-8") != expected:
             drift[path] = expected
+    for path in output_directory.rglob("*.schema.json"):
+        if path.relative_to(output_directory).as_posix() not in schemas:
+            drift[path] = None
     return drift

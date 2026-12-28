@@ -3,6 +3,7 @@
 import hashlib
 import json
 import re
+from copy import deepcopy
 from importlib.resources import files
 from types import MappingProxyType
 
@@ -72,7 +73,20 @@ PASSIVE_RECORDING_DURATION_MS = (
 
 # Share the named scoring inventory without importing the profile or matcher models.
 _PROFILE = read_config("passive_profile_policy.json")
-PROFILE_GATES = _PROFILE["gates"]
+# Prevent consumers from mutating the approved arithmetic gates, including the
+# nested ratio, while still returning detached JSON payloads for serialization.
+PROFILE_GATES = MappingProxyType(
+    {
+        name: MappingProxyType(deepcopy(value)) if isinstance(value, dict) else value
+        for name, value in _PROFILE["gates"].items()
+    }
+)
+
+
+def profile_policy_config():
+    return deepcopy(_PROFILE)
+
+
 _FEATURE_NAMES = tuple(_PROFILE["feature_names"])
 FEATURE_COUNT = len(_FEATURE_NAMES)
 SCORING_FEATURES = tuple(read_config("passive_match_policy.json")["scoring_feature_names"])
